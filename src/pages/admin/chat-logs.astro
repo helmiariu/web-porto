@@ -213,20 +213,9 @@ const userSessions = Object.values(userSessionsMap).sort((a: any, b: any) => {
 ---
 
 <DashboardLayout title="Riwayat Chat AI - Porto Astro Admin">
-  <div class="space-y-6">
-    <div>
-      <h1 class="text-3xl font-bold tracking-tight text-foreground">
-        Riwayat Chat AI
-      </h1>
-      <p class="text-sm text-muted-foreground">
-        Pantau dan baca seluruh percakapan pengunjung dengan asisten AI Anda.
-      </p>
-    </div>
-
-    <ChatLogsDashboard
-      client:load
-      initialGuestSessions={guestSessions as any}
-      initialUserSessions={userSessions as any}
-    />
-  </div>
+  <ChatLogsDashboard
+    client:load
+    initialGuestSessions={guestSessions as any}
+    initialUserSessions={userSessions as any}
+  />
 </DashboardLayout>
