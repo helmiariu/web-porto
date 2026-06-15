@@ -25,23 +25,21 @@ export const onRequest = defineMiddleware(async (context, next) => {
             // 3. OPTIMASI (Sangat Penting!): Jangan biarkan proses simpan database memperlambat loading web.
             // Kita gunakan runtime.waitUntil() agar query SQL berjalan di latar belakang (background process)
             // setelah halaman web sukses dikirim ke pengunjung.
+            const cfCtx = context.locals?.cfContext;
             const runtime = context.locals?.runtime;
-            if (runtime && typeof runtime.waitUntil === "function") {
-                runtime.waitUntil(
-                    db.prepare(
-                        "INSERT INTO web_analytics (page_path, country, user_agent) VALUES (?1, ?2, ?3)"
-                    )
-                        .bind(pagePath, country, userAgent)
-                        .run()
-                        .catch((err: any) => console.error("Gagal menyimpan analitik:", err))
-                );
+            const insertPromise = db.prepare(
+                "INSERT INTO web_analytics (page_path, country, user_agent) VALUES (?1, ?2, ?3)"
+            )
+                .bind(pagePath, country, userAgent)
+                .run()
+                .catch((err: any) => console.error("Gagal menyimpan analitik:", err));
+
+            if (cfCtx && typeof cfCtx.waitUntil === "function") {
+                cfCtx.waitUntil(insertPromise);
+            } else if (runtime && typeof runtime.waitUntil === "function") {
+                runtime.waitUntil(insertPromise);
             } else {
-                await db.prepare(
-                    "INSERT INTO web_analytics (page_path, country, user_agent) VALUES (?1, ?2, ?3)"
-                )
-                    .bind(pagePath, country, userAgent)
-                    .run()
-                    .catch((err: any) => console.error("Gagal menyimpan analitik:", err));
+                await insertPromise;
             }
         }
     }

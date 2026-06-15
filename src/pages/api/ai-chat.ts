@@ -14,10 +14,11 @@ export const POST: APIRoute = async (context) => {
     });
 
     // Daftarkan Promise tersebut ke lifecycle runtime (waitUntil) agar thread worker tetap hidup
+    const cfCtx = context.locals?.cfContext;
     const runtime = context.locals?.runtime;
-    if (runtime?.ctx?.waitUntil) {
-        runtime.ctx.waitUntil(dbSavePromise);
-    } else if (runtime?.waitUntil) {
+    if (cfCtx && typeof cfCtx.waitUntil === "function") {
+        cfCtx.waitUntil(dbSavePromise);
+    } else if (runtime && typeof runtime.waitUntil === "function") {
         runtime.waitUntil(dbSavePromise);
     }
 
