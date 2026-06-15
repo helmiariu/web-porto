@@ -80,3 +80,24 @@ tugas 1
 semua berfungsi, namun saya akan koreksi sistem penyimpanan chat ai saat pengguna tidak login, buat isi chat hanya tersimpanan saat tab di buka, ketika tab ditutup chat akan terhapus dan ketika membuka tab baru isi chat akan kosong juga, skenario 1 ketika pengguna tidak login, memulai chat dengan ai kemudian ditengah percakapan pengguna melakukan login maka isi chat akan 0 lagi, kondisi 2 ketika pengguna login dan melakukan chat ai kemudian pengguna logout maka chat akan 0 setelah logout tapi data tersimpan di d1 dan ketika pengguna login kembali maka riwayat chat akan ditampilkan lagi selama pengguna belum menekan tombol hapus. sistem ini sama dengan web chat ai terbesar sekarang seperti gemini, chatgpt etc
 tugas 2
 karena terdapat head di chatcontainer maka (penjajaran Tepat di Top Viewport: Target scroll maxAllowedScrollTop diatur tepat pada anchorOffsetTop pertanyaan user terakhir (.chat-message-user), membuat posisi pertanyaan terkunci stabil di bagian paling atas layar.) pertanyaan user terakhir jadi tertutup head, bagaimana pendapat anda apakah apakah head di hilangkan juga posisi tombol hapus dipindah, atau posisi pertanyaan di turunkan posisinya dari head?
+
+
+bertindaklah sebagai expert ui ux dan fullstack developer
+tugas 1
+buat fitur checkbox dan checkbox all pada halaman admin riwayat chat AI pada @chatlogsdashboard untuk menghapus riwayat chat langsung ke D1, buatkan alert sebelum admin benar benar menghapusnya, buat dengan tampilan react standar website modern dunia
+tugas 2
+terapkan react-markdown remark-gfm react-syntax-highlighter untuk isi percakapan yang terbuka, buatkan tombol x untuk menutup bagian chat yang terbuka sehingga saat default halaman baru dibuka tidak ada section yang dipilih tapi jangan tutup section percakapan yang terbuka saat admin berpindah halaman, reset saat tab di tutup
+tugas 3
+buat panel riwayat chat AI supaya nyaman dibaca dan dimanage oleh admin menggunakan prinsip UI UX pada web web modern
+buatkan plan apa yang akan anda kerjakan
+
+
+perbaiki Detail Chat (Kolom Kanan) ada di bawah sidebar sekarang di mode desktop dan hilangkan icon sparkles, buat saja seperti gaya desain web chat ai gemini, chatgpt etc
+
+Kamu meletakkan <Toaster client:load/> dan <AlertDialog> di dalam <div className="grid ...">.
+
+Saat Astro melakukan proses rendering komponen React yang memiliki directive seperti client:load, Astro akan membungkusnya secara diam-diam menggunakan elemen HTML khusus bernama <astro-island>.
+
+Di dalam hukum CSS Grid, semua elemen anak langsung (direct child) akan dianggap sebagai kolom yang mengambil ruang.
+
+Akibatnya, <astro-island> milik Toaster dan Dialog memakan 2 kolom awal tanpa terlihat. Saat Sidebar mencoba mengambil 5 kolom (total sudah 7 kolom terpakai), Detail Chat yang membutuhkan 7 kolom tidak kebagian ruang (7 + 7 = 14 kolom). Karena batas maksimum grid hanya 12 kolom (lg:grid-cols-12), Detail Chat otomatis "dilempar" ke baris bawahnya.
