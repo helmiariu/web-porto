@@ -3,7 +3,7 @@ import type { APIRoute } from "astro";
 import { getKV, getGeminiApiKey, getDB } from "@lib/cloudflare";
 import { getSession } from "auth-astro/server";
 import { drizzle } from "drizzle-orm/d1";
-import { eq } from "drizzle-orm";
+import { eq, and, gt } from "drizzle-orm";
 import { aiChatMessages, users } from "../../db/schema";
 
 export const POST: APIRoute = async (context) => {
@@ -354,8 +354,8 @@ export const GET: APIRoute = async (context) => {
                 if (results && results.length > 0) {
                     dbUserId = results[0].id;
                 }
-            } catch (dbUserError) {
-                console.error("⚠️ Gagal mencari ID user di database:", dbUserError);
+            } catch (dbUserError: any) {
+                console.error("⚠️ Gagal mencari ID user di database:", dbUserError?.message || dbUserError);
             }
         }
 
@@ -370,8 +370,6 @@ export const GET: APIRoute = async (context) => {
         const rawDb = getDB();
         const db = drizzle(rawDb);
         let query;
-
-        const { gt, and, eq } = await import("drizzle-orm");
 
         if (dbUserId) {
             // Pengguna login: ambil pesan miliknya (berdasarkan userId)
