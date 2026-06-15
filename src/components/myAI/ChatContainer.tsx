@@ -19,17 +19,18 @@ const INITIAL_MESSAGES: Message[] = [
   }
 ];
 
-const STORAGE_KEY = "myai_chat_history";
+const CACHE_USER_KEY = "myai_chat_cache_user";
+const CACHE_ANON_KEY = "myai_chat_cache_anon";
 const SESSION_KEY = "myai_chat_session_id";
 
 const getOrCreateSessionId = () => {
   if (typeof window === "undefined") return "";
-  let id = localStorage.getItem(SESSION_KEY);
+  let id = sessionStorage.getItem(SESSION_KEY);
   if (!id) {
     id = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
       ? crypto.randomUUID()
       : Math.random().toString(36).substring(2) + Date.now().toString(36);
-    localStorage.setItem(SESSION_KEY, id);
+    sessionStorage.setItem(SESSION_KEY, id);
   }
   return id;
 };
@@ -42,7 +43,8 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({ isLoggedIn = false
   const [messages, setMessages] = React.useState<Message[]>(() => {
     if (typeof window !== "undefined") {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const key = isLoggedIn ? CACHE_USER_KEY : CACHE_ANON_KEY;
+        const saved = sessionStorage.getItem(key);
         if (saved) {
           const parsed = JSON.parse(saved);
           return parsed.map((msg: any) => ({
@@ -51,7 +53,7 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({ isLoggedIn = false
           }));
         }
       } catch (error) {
-        console.error("Failed to load chat history from localStorage:", error);
+        console.error("Failed to load chat history from sessionStorage:", error);
       }
     }
     return [];
@@ -60,20 +62,47 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({ isLoggedIn = false
   const [isLoading, setIsLoading] = React.useState(false);
   const bottomRef = React.useRef<HTMLDivElement | null>(null);
 
-  React.useEffect(() => {
-    setSessionId(getOrCreateSessionId());
-  }, []);
+  // Store previous isLoggedIn in a ref to detect actual changes (transitions)
+  const prevIsLoggedInRef = React.useRef(isLoggedIn);
 
-  // Auto-save messages to localStorage whenever they change
+  // Auto-save messages to sessionStorage whenever they change
   React.useEffect(() => {
     if (typeof window !== "undefined") {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+        const key = isLoggedIn ? CACHE_USER_KEY : CACHE_ANON_KEY;
+        sessionStorage.setItem(key, JSON.stringify(messages));
       } catch (error) {
-        console.error("Failed to save chat history to localStorage:", error);
+        console.error("Failed to save chat history to sessionStorage:", error);
       }
     }
-  }, [messages]);
+  }, [messages, isLoggedIn]);
+
+  // Handle initialization and auth state transitions
+  React.useEffect(() => {
+    if (typeof window !== "undefined") {
+      const prevIsLoggedIn = prevIsLoggedInRef.current;
+      if (prevIsLoggedIn !== isLoggedIn) {
+        // Auth transition (Login -> Logout or Anon -> Login)
+        // 1. Generate new session ID
+        const newId = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : Math.random().toString(36).substring(2) + Date.now().toString(36);
+        sessionStorage.setItem(SESSION_KEY, newId);
+        setSessionId(newId);
+
+        // 2. Clear both cache keys
+        sessionStorage.removeItem(CACHE_ANON_KEY);
+        sessionStorage.removeItem(CACHE_USER_KEY);
+
+        // 3. Clear messages in state
+        setMessages([]);
+      } else {
+        // First mount: initialize sessionId if not set
+        setSessionId(getOrCreateSessionId());
+      }
+      prevIsLoggedInRef.current = isLoggedIn;
+    }
+  }, [isLoggedIn]);
 
   const scrollContainerRef = React.useRef<HTMLDivElement | null>(null);
   const shouldAutoScrollRef = React.useRef(true);
@@ -105,8 +134,8 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({ isLoggedIn = false
     const targetScrollTop = container.scrollHeight - container.clientHeight;
 
     if (anchorOffsetTop > 0) {
-      // Batasi agar scrollTop tidak melebihi anchorOffsetTop (menjaga pertanyaan user tepat di bagian atas viewport)
-      const maxAllowedScrollTop = Math.max(0, anchorOffsetTop);
+      // Batasi agar scrollTop tidak melebihi anchorOffsetTop - 20 (menjaga pertanyaan user tepat di bagian atas viewport dengan buffer 20px)
+      const maxAllowedScrollTop = Math.max(0, anchorOffsetTop - 20);
 
       if (targetScrollTop > maxAllowedScrollTop) {
         // Gunakan scroll instan dengan menetapkan scrollTop secara sinkron
@@ -144,14 +173,14 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({ isLoggedIn = false
         anchorOffsetTop = latestAiMessage.offsetTop;
       }
     }
-    
+
     // User dianggap di area bawah jika scroll dekat dengan paling bawah (<= 100px)
     const isAtBottom = container.scrollHeight - container.scrollTop - container.clientHeight <= 100;
 
-    // Atau jika scroll sedang terkunci di bagian atas anchor pertanyaan user / AI terakhir
+    // Atau jika scroll sedang terkunci di bagian atas anchor pertanyaan user / AI terakhir dengan buffer 20px
     let isLockedAtAnchorTop = false;
     if (anchorOffsetTop > 0) {
-      const maxAllowedScrollTop = Math.max(0, anchorOffsetTop);
+      const maxAllowedScrollTop = Math.max(0, anchorOffsetTop - 20);
       isLockedAtAnchorTop = Math.abs(container.scrollTop - maxAllowedScrollTop) < 5;
     }
 
@@ -165,7 +194,7 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({ isLoggedIn = false
   // Sinkronisasi riwayat chat dengan database D1 (GET) - Hanya untuk user login
   React.useEffect(() => {
     const fetchChatHistory = async () => {
-      if (!isLoggedIn) return; // Skip sinkronisasi jika anonim (cukup simpan di localStorage)
+      if (!isLoggedIn) return; // Skip sinkronisasi jika anonim (cukup simpan di sessionStorage)
 
       const activeSessionId = sessionId || getOrCreateSessionId();
       if (!activeSessionId) return;
@@ -269,7 +298,7 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({ isLoggedIn = false
       setMessages((prev) => [...prev, aiMessage]);
 
       const decoder = new TextDecoder("utf-8");
-      
+
       // Antrean karakter lokal untuk efek typewriter
       const textQueueRef = { current: "" };
       let streamFinished = false;
@@ -340,10 +369,11 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({ isLoggedIn = false
   const handleClearChat = async () => {
     const activeSessionId = sessionId || getOrCreateSessionId();
 
-    // Optimistic UI update: hapus di frontend & local storage terlebih dahulu
+    // Optimistic UI update: hapus di frontend & session storage terlebih dahulu
     setMessages([]);
     if (typeof window !== "undefined") {
-      localStorage.setItem(STORAGE_KEY, "[]");
+      const key = isLoggedIn ? CACHE_USER_KEY : CACHE_ANON_KEY;
+      sessionStorage.setItem(key, "[]");
     }
 
     try {
@@ -357,7 +387,7 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({ isLoggedIn = false
         const newId = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
           ? crypto.randomUUID()
           : Math.random().toString(36).substring(2) + Date.now().toString(36);
-        localStorage.setItem(SESSION_KEY, newId);
+        sessionStorage.setItem(SESSION_KEY, newId);
         setSessionId(newId);
       }
     } catch (err) {
@@ -372,10 +402,11 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({ isLoggedIn = false
   const isChatEmpty = messages.length === 0;
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 w-full overflow-hidden bg-background px-4 md:px-0">
+    <div className="flex flex-col flex-1 min-h-0 w-full overflow-hidden px-4 md:px-0">
 
       {/* --- Chat Header --- */}
-      <div className="shrink-0 flex items-center justify-between px-4 sm:px-6 py-4 border-b border-border/40 bg-background/80 backdrop-blur-md z-10">
+      <div className="shrink-0 flex items-center justify-between px-4 sm:px-6 py-3  z-10">
+        {/* ... (Kode Header Anda tidak berubah) ... */}
         <div className="flex items-center gap-3">
           <div className="relative flex items-center justify-center size-3 rounded-full bg-emerald-500">
             <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
@@ -402,7 +433,12 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({ isLoggedIn = false
       </div>
 
       {/* --- Area Tengah --- */}
-      <div className="flex-1 flex flex-col min-h-0">
+      {/* Tambahkan 'relative' di parent container ini */}
+      <div className="relative  flex-1 flex flex-col min-h-0">
+
+        {/* --- EFEK GRADASI ATAS --- */}
+        <div className="absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-background to-transparent pointer-events-none z-10" />
+
         {isChatEmpty ? (
           <div className="flex-1 flex flex-col justify-end items-center pb-10 animate-in fade-in duration-700">
             <h1 className="text-xl md:text-2xl font-medium text-muted-foreground/90 tracking-wide text-center px-4">
@@ -410,7 +446,7 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({ isLoggedIn = false
             </h1>
           </div>
         ) : (
-          <div className="w-full flex-1 flex flex-col mt-2 md:mt-4 min-h-0">
+          <div className="w-full flex-1 flex flex-col mt-0 min-h-0">
             <ChatHistory
               messages={messages}
               bottomRef={bottomRef}
@@ -420,13 +456,17 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({ isLoggedIn = false
             />
           </div>
         )}
+
+        {/* --- EFEK GRADASI BAWAH --- */}
+        <div className="absolute bottom-0 left-0 right-0 h-5 bg-gradient-to-t from-background to-transparent pointer-events-none z-10" />
+
       </div>
 
       {/* --- Chat Input --- */}
       <div
-        className={`shrink-0 z-10 bg-background transition-all duration-500 ease-in-out ${isChatEmpty
+        className={`shrink-0 z-10 transition-all duration-500 ease-in-out ${isChatEmpty
           ? "pb-[45dvh] pt-0" // Input naik ke tengah
-          : "pb-16 md:pb-6 pt-2" // Input turun ke dasar
+          : "pb-16 md:pb-6 pt-1" // Input turun ke dasar
           }`}
       >
         <div className="w-full max-w-2xl mx-auto px-4 sm:px-6">
