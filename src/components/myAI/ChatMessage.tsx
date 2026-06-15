@@ -225,17 +225,15 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
           "flex items-center gap-2 mt-1 opacity-0 group-hover:opacity-100 transition-opacity",
           isAi ? "justify-start" : "justify-end"
         )}>
-          {isAi && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleCopy}
-              className="size-7 text-muted-foreground/60 hover:text-foreground hover:bg-muted/80 rounded-md transition-colors"
-              title="Copy message"
-            >
-              {copied ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3.5" />}
-            </Button>
-          )}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleCopy}
+            className="size-7 text-muted-foreground/60 hover:text-foreground hover:bg-muted/80 rounded-md transition-colors"
+            title="Copy message"
+          >
+            {copied ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3.5" />}
+          </Button>
           <span className="text-[10px] text-muted-foreground/40 font-medium px-1">
             {formattedTime}
           </span>

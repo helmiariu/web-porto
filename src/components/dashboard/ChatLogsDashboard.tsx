@@ -533,7 +533,7 @@ export function ChatLogsDashboard({ initialGuestSessions, initialUserSessions }:
         </div>
 
         {/* Detail Chat: Tampil di mobile JIKA ADA chat terpilih. Selalu tampil di Desktop. */}
-        <div className={`!bg-blue-500 lg:col-span-7 xl:col-span-8 flex flex-col h-full bg-card rounded-2xl border border-border/60 overflow-hidden shadow-xs ${selectedSession ? 'flex' : 'hidden lg:flex'}`}>
+        <div className={`lg:col-span-7 xl:col-span-8 flex flex-col h-full bg-card/40 rounded-2xl border border-border/60 overflow-hidden shadow-xs ${selectedSession ? 'flex' : 'hidden lg:flex'}`}>
           {selectedSession ? (
             <>
               {/* Header Detail Sesi */}
@@ -613,8 +613,8 @@ export function ChatLogsDashboard({ initialGuestSessions, initialUserSessions }:
                         className={`flex w-full group/msg ${isUser ? 'justify-end' : 'justify-start'}`}
                       >
                         {isUser ? (
-                          /* USER MESSAGE: Modern clean rounded bubble on the right */
-                          <div className="max-w-[85%] sm:max-w-[75%] rounded-2xl px-4.5 py-3 shadow-xs bg-primary text-primary-foreground rounded-tr-none">
+                          /* USER MESSAGE: Modern clean rounded bubble on the right with muted styling to match ChatMessage.tsx */
+                          <div className="max-w-[85%] sm:max-w-[75%] rounded-2xl px-5 py-3 shadow-xs bg-muted/60 dark:bg-muted/30 text-foreground/90 rounded-tr-none">
                             <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content}</p>
 
                             {/* Message Actions & Time Indicator */}
@@ -622,11 +622,11 @@ export function ChatLogsDashboard({ initialGuestSessions, initialUserSessions }:
                               <button
                                 onClick={() => handleCopyMessage(msg.content, msg.id)}
                                 title="Salin isi pesan"
-                                className="size-6 rounded-md flex items-center justify-center opacity-0 group-hover/msg:opacity-100 transition-opacity cursor-pointer border border-primary-foreground/30 hover:bg-primary-foreground/10 text-primary-foreground"
+                                className="size-6 rounded-md flex items-center justify-center opacity-0 group-hover/msg:opacity-100 transition-opacity cursor-pointer border border-border/60 hover:bg-muted text-muted-foreground/80 hover:text-foreground"
                               >
                                 <Copy className="size-3" />
                               </button>
-                              <span className="block text-[9px] font-medium text-primary-foreground/75">
+                              <span className="block text-[9px] font-medium text-muted-foreground/70">
                                 {formatTime(msg.createdAt)}
                               </span>
                             </div>
