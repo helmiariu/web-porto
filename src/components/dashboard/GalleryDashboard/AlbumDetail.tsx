@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Save, Upload, Edit2, Trash2, X, Check } from 'lucide-react';
+import { Save, Upload, Edit2, Trash2, X, Check, Star, Eye, EyeOff } from 'lucide-react';
 import { Icon } from '@iconify/react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
 import type { Album, SoftwareTool, UploadStatus } from './types';
@@ -13,6 +13,10 @@ interface AlbumDetailProps {
   setAlbumTitle: (title: string) => void;
   albumSoftware: string[];
   setAlbumSoftware: (software: string[]) => void;
+  albumFeatured: boolean;
+  setAlbumFeatured: (val: boolean) => void;
+  albumHidden: boolean;
+  setAlbumHidden: (val: boolean) => void;
   albumMsg: string;
   setAlbumMsg: (msg: string) => void;
   handleSaveAlbumMetadata: (e: React.FormEvent) => void;
@@ -57,6 +61,10 @@ export function AlbumDetail({
   albumTitle,
   setAlbumTitle,
   albumSoftware,
+  albumFeatured,
+  setAlbumFeatured,
+  albumHidden,
+  setAlbumHidden,
   albumMsg,
   handleSaveAlbumMetadata,
   handleToggleSoftwareForAlbum,
@@ -90,6 +98,7 @@ export function AlbumDetail({
   handleSaveSoftware,
   handleDeleteSoftware,
 }: AlbumDetailProps) {
+  const [searchSwQuery, setSearchSwQuery] = React.useState('');
   return (
     <div className="flex-1 flex flex-col h-full bg-card/40 rounded-2xl border border-border/60 overflow-hidden shadow-xs">
 
@@ -163,32 +172,56 @@ export function AlbumDetail({
                 />
               </div>
 
-              {/* Checkbox software tools */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground block">Software 3D Yang Digunakan</label>
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setShowSwDropdown(!showSwDropdown)}
-                    className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-left shadow-xs flex items-center justify-between cursor-pointer focus:outline-none transition-colors"
-                  >
-                    <span className="truncate">
-                      {albumSoftware.length === 0
-                        ? "Pilih software 3D..."
-                        : `${albumSoftware.length} software terpilih`
-                      }
-                    </span>
-                    <span className="text-muted-foreground text-[10px]">▼</span>
-                  </button>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                {/* Checkbox software tools */}
+                <div className="grid gap-1.5 relative">
+                  <label className="text-xs font-semibold text-foreground">Software 3D Yang Digunakan</label>
+                  {showSwDropdown ? (
+                    <input
+                      type="text"
+                      autoFocus
+                      value={searchSwQuery}
+                      onChange={(e) => setSearchSwQuery(e.target.value)}
+                      placeholder="Ketik untuk mencari software..."
+                      className="h-9 w-full rounded-lg border border-primary bg-background px-3 text-xs shadow-xs focus:outline-none focus:ring-1 focus:ring-primary transition-colors text-foreground"
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setShowSwDropdown(true)}
+                      className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-left shadow-xs flex items-center justify-between cursor-pointer focus:outline-none transition-colors"
+                    >
+                      <span className="truncate">
+                        {albumSoftware.length === 0
+                          ? "Pilih software 3D..."
+                          : `${albumSoftware.length} software terpilih`
+                        }
+                      </span>
+                      <span className="text-muted-foreground text-[10px]">▼</span>
+                    </button>
+                  )}
 
                   {showSwDropdown && (
                     <>
-                      <div className="fixed inset-0 z-40" onClick={() => setShowSwDropdown(false)} />
-                      <div className="absolute left-0 right-0 mt-1.5 z-50 rounded-lg border border-border bg-popover text-popover-foreground shadow-md max-h-60 overflow-y-auto p-1.5 space-y-1 animate-in fade-in-30">
-                        {softwareTools.length === 0 ? (
-                          <p className="text-xs text-muted-foreground p-3 text-center">Belum ada software tools terdaftar.</p>
-                        ) : (
-                          softwareTools.map((tool) => {
+                      <div className="fixed inset-0 z-40" onClick={() => { setShowSwDropdown(false); setSearchSwQuery(''); }} />
+                      <div className="absolute top-full left-0 right-0 mt-1.5 z-50 rounded-lg border border-border bg-popover text-popover-foreground shadow-md max-h-60 overflow-y-auto p-1.5 space-y-1 animate-in fade-in-30">
+                        {(() => {
+                          const query = searchSwQuery.toLowerCase().trim();
+                          const filteredTools = query
+                            ? softwareTools.filter((t) => t.name.toLowerCase().includes(query))
+                            : softwareTools;
+
+                          if (filteredTools.length === 0) {
+                            return (
+                              <p className="text-xs text-muted-foreground p-3 text-center">
+                                {softwareTools.length === 0
+                                  ? 'Belum ada software master terdaftar.'
+                                  : 'Tidak ada software yang cocok.'}
+                              </p>
+                            );
+                          }
+
+                          return filteredTools.map((tool) => {
                             const isChecked = albumSoftware.includes(tool.slug);
                             return (
                               <div
@@ -226,11 +259,54 @@ export function AlbumDetail({
                                 <span className="truncate">{tool.name}</span>
                               </div>
                             );
-                          })
-                        )}
+                          });
+                        })()}
                       </div>
                     </>
                   )}
+                </div>
+
+                {/* Featured & Hidden option container */}
+                <div className="flex flex-col sm:flex-row gap-4.5 mt-2 md:mt-0">
+                  {/* Featured album switch */}
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      id="albumFeatured"
+                      checked={albumFeatured}
+                      onChange={(e) => setAlbumFeatured(e.target.checked)}
+                      className="rounded border-border text-primary focus:ring-primary h-4.5 w-4.5 cursor-pointer"
+                    />
+                    <label
+                      htmlFor="albumFeatured"
+                      className="text-xs font-bold cursor-pointer select-none flex items-center gap-1.5 text-foreground"
+                    >
+                      <Star className={`h-4.5 w-4.5 ${albumFeatured ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground'}`} />
+                      <span>Featured Album</span>
+                    </label>
+                  </div>
+
+                  {/* Hidden album switch */}
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      id="albumHidden"
+                      checked={albumHidden}
+                      onChange={(e) => setAlbumHidden(e.target.checked)}
+                      className="rounded border-border text-primary focus:ring-primary h-4.5 w-4.5 cursor-pointer"
+                    />
+                    <label
+                      htmlFor="albumHidden"
+                      className="text-xs font-bold cursor-pointer select-none flex items-center gap-1.5 text-foreground"
+                    >
+                      {albumHidden ? (
+                        <EyeOff className="h-4.5 w-4.5 text-destructive" />
+                      ) : (
+                        <Eye className="h-4.5 w-4.5 text-muted-foreground" />
+                      )}
+                      <span>Sembunyikan dari Publik</span>
+                    </label>
+                  </div>
                 </div>
               </div>
 

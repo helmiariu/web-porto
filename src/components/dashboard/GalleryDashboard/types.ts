@@ -18,6 +18,8 @@ export interface Album {
   title: string;
   files: AlbumFile[];
   softwareList: string[];
+  isFeatured?: boolean;
+  isHidden?: boolean;
 }
 
 export interface UploadStatus {

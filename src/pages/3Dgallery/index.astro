@@ -56,8 +56,13 @@ if (bucket) {
         // Lewati jika file berada langsung di folder root assets/3Dgallery/
         if (!albumSlug) continue;
 
+        // Lewati jika album disembunyikan dari publik
+        const dbMeta = metaMap.get(albumSlug);
+        if (dbMeta && dbMeta.isHidden) {
+          continue;
+        }
+
         if (!albumsMap[albumSlug]) {
-          const dbMeta = metaMap.get(albumSlug);
           let tools: any[] = [];
           
           if (dbMeta) {
@@ -98,7 +103,14 @@ if (bucket) {
   }
 }
 
-const albumList = Object.values(albumsMap);
+const rawAlbumList = Object.values(albumsMap);
+const albumList = rawAlbumList.sort((a, b) => {
+  const metaA = metaMap.get(a.name);
+  const metaB = metaMap.get(b.name);
+  const featA = metaA?.isFeatured ? 1 : 0;
+  const featB = metaB?.isFeatured ? 1 : 0;
+  return featB - featA;
+});
 ---
 
 <Layout>

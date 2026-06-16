@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { AlertTriangle, Folder, X } from 'lucide-react';
+import { AlertTriangle, Folder, X, Star, Eye, EyeOff } from 'lucide-react';
 import { Toaster } from '../../ui/sonner';
 import { toast } from 'sonner';
 import {
@@ -49,6 +49,8 @@ export function GalleryDashboard() {
   // States untuk edit Album Metadata
   const [albumTitle, setAlbumTitle] = React.useState('');
   const [albumSoftware, setAlbumSoftware] = React.useState<string[]>([]);
+  const [albumFeatured, setAlbumFeatured] = React.useState(false);
+  const [albumHidden, setAlbumHidden] = React.useState(false);
   const [albumMsg, setAlbumMsg] = React.useState('');
   const [showSwDropdown, setShowSwDropdown] = React.useState(false);
 
@@ -71,8 +73,47 @@ export function GalleryDashboard() {
   const [openDeleteAlert, setOpenDeleteAlert] = React.useState<boolean>(false);
   const [isDeletingAlbums, setIsDeletingAlbums] = React.useState<boolean>(false);
 
-  // Mode Aktif (Album vs Software)
-  const [activeMode, setActiveMode] = React.useState<'albums' | 'software'>('albums');
+  // Mode Aktif (empty | albums | software)
+  const [activeMode, setActiveMode] = React.useState<'empty' | 'albums' | 'software'>('empty');
+
+  // Helper untuk update state dashboard dan sessionStorage sekaligus
+  const updateDashboardState = (mode: 'empty' | 'albums' | 'software', album: Album | null) => {
+    setActiveMode(mode);
+    setSelectedAlbum(album);
+    if (album) {
+      setAlbumTitle(album.title);
+      setAlbumSoftware(album.softwareList || []);
+      setAlbumFeatured(!!album.isFeatured);
+      setAlbumHidden(!!album.isHidden);
+    } else {
+      setAlbumTitle('');
+      setAlbumSoftware([]);
+      setAlbumFeatured(false);
+      setAlbumHidden(false);
+    }
+    setAlbumMsg('');
+    sessionStorage.setItem('admin_gallery_dashboard_state', JSON.stringify({ mode, selectedAlbum: album }));
+  };
+
+  // Muat status dashboard dari sessionStorage saat pertama kali di-mount
+  React.useEffect(() => {
+    const savedState = sessionStorage.getItem('admin_gallery_dashboard_state');
+    if (savedState) {
+      try {
+        const { mode, selectedAlbum: savedAlbum } = JSON.parse(savedState);
+        if (mode) setActiveMode(mode);
+        if (savedAlbum) {
+          setSelectedAlbum(savedAlbum);
+          setAlbumTitle(savedAlbum.title);
+          setAlbumSoftware(savedAlbum.softwareList || []);
+          setAlbumFeatured(!!savedAlbum.isFeatured);
+          setAlbumHidden(!!savedAlbum.isHidden);
+        }
+      } catch (e) {
+        console.error("Gagal membaca status gallery dari sessionStorage:", e);
+      }
+    }
+  }, []);
 
   // Fetch data
   const fetchData = async () => {
@@ -98,12 +139,19 @@ export function GalleryDashboard() {
     fetchData();
   }, []);
 
+  // Sinkronkan data selectedAlbum dari list segar yang diambil dari DB
+  React.useEffect(() => {
+    if (albums.length > 0 && selectedAlbum) {
+      const fresh = albums.find(a => a.albumSlug === selectedAlbum.albumSlug);
+      if (fresh) {
+        setSelectedAlbum(fresh);
+      }
+    }
+  }, [albums]);
+
   // Set form album saat diklik
   const handleSelectAlbum = (album: Album) => {
-    setSelectedAlbum(album);
-    setAlbumTitle(album.title);
-    setAlbumSoftware(album.softwareList || []);
-    setAlbumMsg('');
+    updateDashboardState('albums', album);
   };
 
   // Submit Album Metadata (D1)
@@ -118,7 +166,9 @@ export function GalleryDashboard() {
         body: JSON.stringify({
           albumSlug: selectedAlbum.albumSlug,
           title: albumTitle,
-          softwareList: albumSoftware
+          softwareList: albumSoftware,
+          isFeatured: albumFeatured,
+          isHidden: albumHidden
         })
       });
 
@@ -127,21 +177,93 @@ export function GalleryDashboard() {
         // Refresh local data
         setAlbums(albums.map(a =>
           a.albumSlug === selectedAlbum.albumSlug
-            ? { ...a, title: albumTitle, softwareList: albumSoftware }
+            ? { ...a, title: albumTitle, softwareList: albumSoftware, isFeatured: albumFeatured, isHidden: albumHidden }
             : a
         ));
         // Update selected state
-        setSelectedAlbum({
+        const updated = {
           ...selectedAlbum,
           title: albumTitle,
-          softwareList: albumSoftware
-        });
+          softwareList: albumSoftware,
+          isFeatured: albumFeatured,
+          isHidden: albumHidden
+        };
+        setSelectedAlbum(updated);
+        sessionStorage.setItem('admin_gallery_dashboard_state', JSON.stringify({ mode: activeMode, selectedAlbum: updated }));
         setTimeout(() => setAlbumMsg(''), 3000);
       } else {
         setAlbumMsg('Gagal menyimpan metadata.');
       }
     } catch (err) {
       setAlbumMsg('Terjadi kesalahan jaringan.');
+    }
+  };
+
+  // Toggle Featured Album secara langsung dari list row
+  const handleToggleFeatured = async (albumSlug: string, currentVal: boolean) => {
+    const album = albums.find(a => a.albumSlug === albumSlug);
+    if (!album) return;
+
+    try {
+      const res = await fetch('/api/admin/albums/metadata', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          albumSlug: album.albumSlug,
+          title: album.title,
+          softwareList: album.softwareList,
+          isFeatured: !currentVal,
+          isHidden: album.isHidden
+        })
+      });
+
+      if (res.ok) {
+        toast.success(`Status unggulan album "${album.title}" berhasil diperbarui.`);
+        setAlbums(prev => prev.map(a => a.albumSlug === albumSlug ? { ...a, isFeatured: !currentVal } : a));
+        if (selectedAlbum?.albumSlug === albumSlug) {
+          const updated = { ...selectedAlbum, isFeatured: !currentVal };
+          setSelectedAlbum(updated);
+          sessionStorage.setItem('admin_gallery_dashboard_state', JSON.stringify({ mode: activeMode, selectedAlbum: updated }));
+        }
+      } else {
+        toast.error("Gagal mengubah status unggulan.");
+      }
+    } catch (err) {
+      toast.error("Koneksi gagal.");
+    }
+  };
+
+  // Toggle Hidden Album secara langsung dari list row
+  const handleToggleHidden = async (albumSlug: string, currentVal: boolean) => {
+    const album = albums.find(a => a.albumSlug === albumSlug);
+    if (!album) return;
+
+    try {
+      const res = await fetch('/api/admin/albums/metadata', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          albumSlug: album.albumSlug,
+          title: album.title,
+          softwareList: album.softwareList,
+          isFeatured: album.isFeatured,
+          isHidden: !currentVal
+        })
+      });
+
+      if (res.ok) {
+        toast.success(`Status visibilitas album "${album.title}" berhasil diperbarui.`);
+        setAlbums(prev => prev.map(a => a.albumSlug === albumSlug ? { ...a, isHidden: !currentVal } : a));
+        if (selectedAlbum?.albumSlug === albumSlug) {
+          const updated = { ...selectedAlbum, isHidden: !currentVal };
+          setSelectedAlbum(updated);
+          sessionStorage.setItem('admin_gallery_dashboard_state', JSON.stringify({ mode: activeMode, selectedAlbum: updated }));
+        }
+      } else {
+        toast.error("Gagal mengubah status visibilitas.");
+      }
+    } catch (err) {
+      toast.error("Koneksi gagal.");
     }
   };
 
@@ -535,7 +657,7 @@ export function GalleryDashboard() {
         toast.success(`${selectedAlbumSlugs.length} album berhasil dihapus secara permanen.`);
         setAlbums(prev => prev.filter(a => !selectedAlbumSlugs.includes(a.albumSlug)));
         if (selectedAlbum && selectedAlbumSlugs.includes(selectedAlbum.albumSlug)) {
-          setSelectedAlbum(null);
+          updateDashboardState('empty', null);
         }
         setSelectedAlbumSlugs([]);
       } else {
@@ -624,7 +746,7 @@ export function GalleryDashboard() {
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
           activeMode={activeMode}
-          setActiveMode={setActiveMode}
+          setActiveMode={(mode) => updateDashboardState(mode, null)}
           softwareForm={softwareForm}
           setSoftwareForm={setSoftwareForm}
           useOriginalColor={useOriginalColor}
@@ -637,19 +759,29 @@ export function GalleryDashboard() {
           setSoftwareMsg={setSoftwareMsg}
           handleSaveSoftware={handleSaveSoftware}
           handleDeleteSoftware={handleDeleteSoftware}
+          onToggleFeatured={handleToggleFeatured}
+          onToggleHidden={handleToggleHidden}
         />
 
         {/* Right Panel: Detail & Tools */}
-        <div className={`lg:col-span-7 xl:col-span-8 flex flex-col h-full bg-card/40 rounded-2xl border border-border/60 overflow-hidden shadow-xs ${isShowRightPanel ? 'flex' : 'hidden lg:flex'}`}>
+        <div className={
+          activeMode === 'empty'
+            ? "hidden lg:col-span-7 xl:col-span-8 lg:flex flex-col h-full bg-card/40 rounded-2xl border border-border/60 overflow-hidden shadow-xs"
+            : "fixed inset-0 z-50 bg-background flex flex-col w-full h-full p-0 m-0 rounded-none border-none animate-in fade-in duration-200 lg:relative lg:inset-auto lg:z-0 lg:col-span-7 xl:col-span-8 lg:bg-card/40 lg:rounded-2xl lg:border lg:border-border/60 lg:shadow-xs lg:flex"
+        }>
           {selectedAlbum ? (
             <AlbumDetail
               selectedAlbum={selectedAlbum}
-              onClose={() => setSelectedAlbum(null)}
+              onClose={() => updateDashboardState('empty', null)}
               softwareTools={softwareTools}
               albumTitle={albumTitle}
               setAlbumTitle={setAlbumTitle}
               albumSoftware={albumSoftware}
               setAlbumSoftware={setAlbumSoftware}
+              albumFeatured={albumFeatured}
+              setAlbumFeatured={setAlbumFeatured}
+              albumHidden={albumHidden}
+              setAlbumHidden={setAlbumHidden}
               albumMsg={albumMsg}
               setAlbumMsg={setAlbumMsg}
               handleSaveAlbumMetadata={handleSaveAlbumMetadata}
@@ -693,7 +825,7 @@ export function GalleryDashboard() {
                   </h4>
                 </div>
                 <button
-                  onClick={() => setActiveMode('albums')}
+                  onClick={() => updateDashboardState('empty', null)}
                   className="text-muted-foreground hover:text-foreground p-1 rounded-lg hover:bg-muted cursor-pointer transition-colors"
                   title="Tutup & Kembali"
                 >
@@ -723,12 +855,12 @@ export function GalleryDashboard() {
               </div>
             </div>
           ) : (
-            <div className="flex-grow flex flex-col items-center justify-center text-center text-muted-foreground p-8 bg-muted/5">
-              <div className="size-16 rounded-full bg-muted flex items-center justify-center mb-4 border border-border/30">
-                <Folder className="size-8 opacity-40 text-muted-foreground animate-pulse" />
+            <div className="flex-grow flex flex-col items-center justify-center h-full p-8 text-center bg-card/10 animate-in fade-in duration-300">
+              <div className="size-16 rounded-2xl bg-muted/20 border border-border/30 flex items-center justify-center text-muted-foreground/60 mb-4 animate-in fade-in zoom-in duration-300">
+                <Folder className="h-8 w-8" />
               </div>
-              <h3 className="font-bold text-lg text-foreground mb-1">Pilih Album</h3>
-              <p className="text-sm max-w-sm text-muted-foreground mt-1.5 leading-relaxed">
+              <h3 className="font-bold text-sm text-foreground mb-1">Belum Ada Album Terpilih</h3>
+              <p className="text-xs text-muted-foreground max-w-xs leading-relaxed">
                 Silakan pilih salah satu album dari daftar di sebelah kiri untuk melihat detail file, melakukan unggahan file, atau mengelola metadata album.
               </p>
             </div>

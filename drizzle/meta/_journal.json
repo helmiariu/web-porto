@@ -50,6 +50,13 @@
       "when": 1781590099782,
       "tag": "0006_first_boom_boom",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1781592794127,
+      "tag": "0007_amazing_tomas",
+      "breakpoints": true
     }
   ]
 }

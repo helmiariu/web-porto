@@ -78,6 +78,8 @@ export const albumMetadata = sqliteTable("album_metadata", {
   albumSlug: text("album_slug").primaryKey(),
   title: text("title").notNull(),
   softwareList: text("software_list").notNull(), // JSON string array
+  isFeatured: integer("is_featured", { mode: "boolean" }).default(false).notNull(),
+  isHidden: integer("is_hidden", { mode: "boolean" }).default(false).notNull(),
 });
 
 export const activityLogs = sqliteTable("activity_logs", {

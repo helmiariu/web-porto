@@ -94,7 +94,11 @@ export function SessionDetail({
   handleCopyMessage,
 }: SessionDetailProps) {
   return (
-    <div className={`lg:col-span-7 xl:col-span-8 flex flex-col h-full bg-card/40 rounded-2xl border border-border/60 overflow-hidden shadow-xs ${selectedSession ? 'flex' : 'hidden lg:flex'}`}>
+    <div className={
+      selectedSession
+        ? "fixed inset-0 z-50 bg-background flex flex-col w-full h-full p-0 m-0 rounded-none border-none animate-in fade-in duration-200 lg:relative lg:inset-auto lg:z-0 lg:col-span-7 xl:col-span-8 lg:bg-card/40 lg:rounded-2xl lg:border lg:border-border/60 lg:shadow-xs lg:flex"
+        : "hidden lg:col-span-7 xl:col-span-8 lg:flex flex-col h-full bg-card/40 rounded-2xl border border-border/60 overflow-hidden shadow-xs"
+    }>
       {selectedSession ? (
         <>
           {/* Header Detail Sesi */}
@@ -292,12 +296,12 @@ export function SessionDetail({
           </div>
         </>
       ) : (
-        <div className="flex-1 flex flex-col items-center justify-center text-center text-muted-foreground p-8 bg-muted/5">
-          <div className="size-16 rounded-full bg-muted flex items-center justify-center mb-4 border border-border/30">
-            <MessageSquare className="size-8 opacity-40 text-muted-foreground animate-pulse" />
+        <div className="flex-grow flex flex-col items-center justify-center h-full p-8 text-center bg-card/10 animate-in fade-in duration-300">
+          <div className="size-16 rounded-2xl bg-muted/20 border border-border/30 flex items-center justify-center text-muted-foreground/60 mb-4 animate-in fade-in zoom-in duration-300">
+            <MessageSquare className="h-8 w-8 text-muted-foreground" />
           </div>
-          <h3 className="font-bold text-lg text-foreground mb-1">Pilih Sesi Chat</h3>
-          <p className="text-sm max-w-sm text-muted-foreground mt-1.5 leading-relaxed">
+          <h3 className="font-bold text-sm text-foreground mb-1">Belum Ada Sesi Terpilih</h3>
+          <p className="text-xs text-muted-foreground max-w-xs leading-relaxed">
             Silakan pilih salah satu sesi percakapan dari daftar di sebelah kiri untuk melihat log chat lengkap, melakukan salinan teks, atau menghapus riwayat chat.
           </p>
         </div>

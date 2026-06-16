@@ -289,7 +289,9 @@ app.get("/admin/albums", async (c) => {
             { key: "assets/3Dgallery/helmet/render1.webp", name: "render1.webp", size: 450000 },
             { key: "assets/3Dgallery/helmet/render2.webp", name: "render2.webp", size: 550000 }
           ],
-          softwareList: ["blender", "zbrush"]
+          softwareList: ["blender", "zbrush"],
+          isFeatured: false,
+          isHidden: false
         },
         {
           albumSlug: "house",
@@ -298,7 +300,9 @@ app.get("/admin/albums", async (c) => {
             { key: "assets/3Dgallery/house/house.glb", name: "house.glb", size: 22000000 },
             { key: "assets/3Dgallery/house/preview.jpg", name: "preview.jpg", size: 850000 }
           ],
-          softwareList: ["blender", "maya"]
+          softwareList: ["blender", "maya"],
+          isFeatured: false,
+          isHidden: false
         }
       ],
       softwareTools: [
@@ -326,6 +330,8 @@ app.get("/admin/albums", async (c) => {
     title: string;
     files: Array<{ key: string; name: string; size: number }>;
     softwareList: string[];
+    isFeatured: boolean;
+    isHidden: boolean;
   }> = {};
 
   for (const obj of response.objects) {
@@ -349,6 +355,8 @@ app.get("/admin/albums", async (c) => {
           title: dbMeta?.title || albumSlug.replace(/-/g, " "),
           files: [],
           softwareList: swList,
+          isFeatured: dbMeta?.isFeatured || false,
+          isHidden: dbMeta?.isHidden || false,
         };
       }
 
@@ -375,23 +383,32 @@ app.post("/admin/albums/metadata", async (c) => {
   if (!authorized) return c.json({ error: "Unauthorized" }, 401);
 
   const body = await c.req.json();
-  const { albumSlug, title, softwareList } = body;
+  const { albumSlug, title, softwareList, isFeatured, isHidden } = body;
 
   const rawDb = getDB();
   const db = drizzle(rawDb);
   const existing = await db.select().from(albumMetadata).where(eq(albumMetadata.albumSlug, albumSlug)).limit(1);
 
   const swJson = JSON.stringify(softwareList || []);
+  const featVal = isFeatured === true || isFeatured === "true";
+  const hideVal = isHidden === true || isHidden === "true";
 
   if (existing.length > 0) {
     await db.update(albumMetadata)
-      .set({ title, softwareList: swJson })
+      .set({ 
+        title, 
+        softwareList: swJson,
+        isFeatured: featVal,
+        isHidden: hideVal,
+      })
       .where(eq(albumMetadata.albumSlug, albumSlug));
   } else {
     await db.insert(albumMetadata).values({
       albumSlug,
       title,
       softwareList: swJson,
+      isFeatured: featVal,
+      isHidden: hideVal,
     });
   }
 
