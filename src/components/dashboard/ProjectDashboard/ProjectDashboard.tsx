@@ -24,13 +24,13 @@ export function ProjectDashboard() {
   const [softwareTools, setSoftwareTools] = React.useState<SoftwareTool[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [selectedProject, setSelectedProject] = React.useState<Project | null>(null);
-  
+
   // Search query
   const [searchQuery, setSearchQuery] = React.useState<string>('');
-  
+
   // Selection / Checkboxes
   const [selectedProjectIds, setSelectedProjectIds] = React.useState<number[]>([]);
-  
+
   // Alert Dialog (Delete)
   const [openDeleteAlert, setOpenDeleteAlert] = React.useState<boolean>(false);
   const [isDeleting, setIsDeleting] = React.useState<boolean>(false);
@@ -79,7 +79,7 @@ export function ProjectDashboard() {
   const fetchData = async () => {
     try {
       setLoading(true);
-      
+
       // 1. Fetch projects
       const projRes = await fetch('/api/admin/projects');
       let fetchedProjects: Project[] = [];
@@ -221,7 +221,7 @@ export function ProjectDashboard() {
       if (res.ok) {
         toast.success(isEdit ? 'Proyek berhasil diperbarui.' : 'Proyek baru berhasil dibuat.');
         await fetchData(); // Refresh data
-        
+
         // If creating new, select the newly created slug (or reset)
         if (!isEdit) {
           updateDashboardState('empty', null);
@@ -272,7 +272,7 @@ export function ProjectDashboard() {
       if (res.ok) {
         toast.success(`${selectedProjectIds.length} proyek berhasil dihapus secara permanen.`);
         setProjects(prev => prev.filter(p => !selectedProjectIds.includes(p.id!)));
-        
+
         // Deselect if editing one of the deleted items
         if (selectedProject && selectedProjectIds.includes(selectedProject.id!)) {
           updateDashboardState('empty', null);
@@ -417,7 +417,7 @@ export function ProjectDashboard() {
       </AlertDialog>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-7rem)] min-h-150 text-foreground">
-        
+
         {/* Left Panel: Project List */}
         <ProjectList
           projects={projects}
@@ -434,6 +434,18 @@ export function ProjectDashboard() {
           setActiveMode={(mode) => updateDashboardState(mode, null)}
           onToggleFeatured={handleToggleFeatured}
           onToggleHidden={handleToggleHidden}
+          softwareForm={softwareForm}
+          setSoftwareForm={setSoftwareForm}
+          useOriginalColor={useOriginalColor}
+          setUseOriginalColor={setUseOriginalColor}
+          editingSoftwareId={editingSoftwareId}
+          setEditingSoftwareId={setEditingSoftwareId}
+          softwareSvgFile={softwareSvgFile}
+          setSoftwareSvgFile={setSoftwareSvgFile}
+          softwareMsg={softwareMsg}
+          setSoftwareMsg={setSoftwareMsg}
+          handleSaveSoftware={handleSaveSoftware}
+          handleDeleteSoftware={handleDeleteSoftware}
         />
 
         {/* Right Panel: Project Editor Form OR Master Software Manager */}

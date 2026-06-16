@@ -6,6 +6,43 @@ import { z } from "zod";
 
 const app = new Hono().basePath("/api");
 
+// --- IN-MEMORY MOCK DATA FOR LOCAL DEVELOPMENT (bun run dev) ---
+let mockProjectsList = [
+  {
+    id: 1,
+    slug: "porto-astro",
+    title: "Porto Astro",
+    description: "Personal portfolio website built with Astro v6, Hono, Drizzle ORM, and Tailwind CSS.",
+    heroImage: "/placeholder.jpg",
+    content: "## Description\nThis is a highly optimized personal portfolio built using Astro v6, Cloudflare Pages, D1 Database, and R2 storage.",
+    techStack: JSON.stringify(["astro", "hono", "tailwind", "cloudflare"]),
+    isFeatured: true,
+    isHidden: false,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 2,
+    slug: "ecommerce-app",
+    title: "E-Commerce App",
+    description: "A high-performance e-commerce storefront powered by Next.js and Cloudflare Workers.",
+    heroImage: "/placeholder.jpg",
+    content: "## Description\nA modern e-commerce storefront with server-side rendering and dynamic routing.",
+    techStack: JSON.stringify(["nextjs", "hono"]),
+    isFeatured: false,
+    isHidden: false,
+    createdAt: new Date().toISOString(),
+  }
+];
+
+let mockSoftwareList = [
+  { id: 1, name: "Astro", slug: "astro", iconType: "iconify", iconValue: "simple-icons:astro", color: "#FF5D01" },
+  { id: 2, name: "Hono", slug: "hono", iconType: "iconify", iconValue: "simple-icons:hono", color: "#E36002" },
+  { id: 3, name: "Tailwind CSS", slug: "tailwind", iconType: "iconify", iconValue: "simple-icons:tailwindcss", color: "#06B6D4" },
+  { id: 4, name: "Cloudflare", slug: "cloudflare", iconType: "iconify", iconValue: "simple-icons:cloudflare", color: "#F38020" },
+  { id: 5, name: "Blender", slug: "blender", iconType: "iconify", iconValue: "simple-icons:blender", color: "#E87D0D" }
+];
+
+
 // 1. Endpoint: GET /api/get-email
 app.get("/get-email", async (c) => {
   const kv = getKV();
@@ -134,6 +171,10 @@ app.get("/admin/software", async (c) => {
   if (!authorized) return c.json({ error: "Unauthorized" }, 401);
 
   const rawDb = getDB();
+  if ((rawDb as any).isMock) {
+    return c.json(mockSoftwareList);
+  }
+
   const db = drizzle(rawDb);
   const list = await db.select().from(softwareTools);
   return c.json(list);
@@ -144,19 +185,34 @@ app.post("/admin/software", async (c) => {
   const authorized = await isAdmin(c);
   if (!authorized) return c.json({ error: "Unauthorized" }, 401);
 
-  const body = await c.req.parseBody();
-  const name = body.name as string;
-  const slug = body.slug as string;
-  const iconType = body.iconType as string; // "iconify" | "custom_r2"
-  const color = body.color as string;
-  let iconValue = body.iconValue as string;
-  const file = body.file as File;
+  const rawDb = getDB();
+  const isMock = !!(rawDb as any).isMock;
+
+  // Handle body parsing depending on content type
+  const contentType = c.req.header("content-type");
+  let name, slug, iconType, color, iconValue, file;
+  if (contentType?.includes("json")) {
+    const body = await c.req.json();
+    name = body.name;
+    slug = body.slug;
+    iconType = body.iconType;
+    color = body.color;
+    iconValue = body.iconValue;
+  } else {
+    const body = await c.req.parseBody();
+    name = body.name as string;
+    slug = body.slug as string;
+    iconType = body.iconType as string;
+    color = body.color as string;
+    iconValue = body.iconValue as string;
+    file = body.file as File;
+  }
 
   if (!name || !slug || !iconType) {
     return c.json({ error: "Missing fields" }, 400);
   }
 
-  if (iconType === "custom_r2" && file) {
+  if (iconType === "custom_r2" && file && !isMock) {
     const cfEnv = getCfEnv();
     const bucket = cfEnv.GALLERY_BUCKET;
     if (!bucket) return c.json({ error: "R2 bucket not bound" }, 500);
@@ -167,9 +223,23 @@ app.post("/admin/software", async (c) => {
       httpMetadata: { contentType: "image/svg+xml" }
     });
     iconValue = r2Key;
+  } else if (iconType === "custom_r2" && isMock) {
+    iconValue = `mock/icons/${slug}.svg`;
   }
 
-  const rawDb = getDB();
+  if (isMock) {
+    const newTool = {
+      id: Date.now(),
+      name,
+      slug,
+      iconType,
+      iconValue: iconValue || `mock/icons/${slug}.svg`,
+      color: color || null
+    };
+    mockSoftwareList.push(newTool);
+    return c.json({ success: true });
+  }
+
   const db = drizzle(rawDb);
   await db.insert(softwareTools).values({
     name,
@@ -197,6 +267,13 @@ app.put("/admin/software/:id", async (c) => {
   const { name, slug, iconType, iconValue, color } = body;
 
   const rawDb = getDB();
+  if ((rawDb as any).isMock) {
+    mockSoftwareList = mockSoftwareList.map(item =>
+      item.id === id ? { ...item, name, slug, iconType, iconValue, color } : item
+    );
+    return c.json({ success: true });
+  }
+
   const db = drizzle(rawDb);
   await db.update(softwareTools)
     .set({
@@ -223,6 +300,11 @@ app.delete("/admin/software/:id", async (c) => {
 
   const id = parseInt(c.req.param("id"));
   const rawDb = getDB();
+  if ((rawDb as any).isMock) {
+    mockSoftwareList = mockSoftwareList.filter(item => item.id !== id);
+    return c.json({ success: true });
+  }
+
   const db = drizzle(rawDb);
 
   let toolName = `ID ${id}`;
@@ -308,11 +390,7 @@ app.get("/admin/albums", async (c) => {
           isHidden: false
         }
       ],
-      softwareTools: [
-        { id: 1, name: "Blender", slug: "blender", iconType: "iconify", iconValue: "simple-icons:blender", color: "#E87D0D" },
-        { id: 2, name: "Maya", slug: "maya", iconType: "iconify", iconValue: "simple-icons:autodeskmaya", color: "#319FB5" },
-        { id: 3, name: "ZBrush", slug: "zbrush", iconType: "iconify", iconValue: "simple-icons:zbrush", color: "#4E4E4E" }
-      ],
+      softwareTools: mockSoftwareList,
       bucketName: "mock-local-bucket"
     });
   }
@@ -939,6 +1017,10 @@ app.get("/admin/projects", async (c) => {
   if (!authorized) return c.json({ error: "Unauthorized" }, 401);
 
   const rawDb = getDB();
+  if ((rawDb as any).isMock) {
+    return c.json(mockProjectsList);
+  }
+
   const db = drizzle(rawDb);
   try {
     const list = await db.select().from(projects).orderBy(sql`created_at desc`);
@@ -973,8 +1055,11 @@ app.post("/admin/projects", async (c) => {
     const isFeatured = isFeaturedStr === "true";
     const isHidden = isHiddenStr === "true";
 
+    const rawDb = getDB();
+    const isMock = !!(rawDb as any).isMock;
+
     // Handle file upload jika ada file kustom
-    if (file && file.size > 0) {
+    if (file && file.size > 0 && !isMock) {
       const cfEnv = getCfEnv();
       const bucket = cfEnv.GALLERY_BUCKET;
       if (!bucket) return c.json({ error: "R2 bucket tidak bound" }, 500);
@@ -987,13 +1072,35 @@ app.post("/admin/projects", async (c) => {
         httpMetadata: { contentType: file.type || "image/webp" }
       });
       heroImage = `/api/assets/${r2Key}`;
+    } else if (file && file.size > 0 && isMock) {
+      heroImage = "/placeholder.jpg";
     }
 
     if (!heroImage) {
       heroImage = "/placeholder.jpg";
     }
 
-    const rawDb = getDB();
+    if (isMock) {
+      const existing = mockProjectsList.find(p => p.slug === cleanSlug);
+      if (existing) {
+        return c.json({ error: "Slug proyek sudah terdaftar, silakan gunakan slug lain." }, 400);
+      }
+      const newProj = {
+        id: Date.now(),
+        slug: cleanSlug,
+        title,
+        description,
+        heroImage,
+        content,
+        techStack: techStack || "[]",
+        isFeatured,
+        isHidden,
+        createdAt: new Date().toISOString(),
+      };
+      mockProjectsList.unshift(newProj);
+      return c.json({ success: true });
+    }
+
     const db = drizzle(rawDb);
 
     // Cek slug unik
@@ -1052,8 +1159,11 @@ app.put("/admin/projects/:id", async (c) => {
     const isFeatured = isFeaturedStr === "true";
     const isHidden = isHiddenStr === "true";
 
+    const rawDb = getDB();
+    const isMock = !!(rawDb as any).isMock;
+
     // Handle file upload jika ada file baru diunggah
-    if (file && file.size > 0) {
+    if (file && file.size > 0 && !isMock) {
       const cfEnv = getCfEnv();
       const bucket = cfEnv.GALLERY_BUCKET;
       if (!bucket) return c.json({ error: "R2 bucket tidak bound" }, 500);
@@ -1066,9 +1176,31 @@ app.put("/admin/projects/:id", async (c) => {
         httpMetadata: { contentType: file.type || "image/webp" }
       });
       heroImage = `/api/assets/${r2Key}`;
+    } else if (file && file.size > 0 && isMock) {
+      heroImage = "/placeholder.jpg";
     }
 
-    const rawDb = getDB();
+    if (isMock) {
+      const existing = mockProjectsList.find(p => p.slug === cleanSlug && p.id !== id);
+      if (existing) {
+        return c.json({ error: "Slug proyek sudah terdaftar oleh proyek lain." }, 400);
+      }
+      mockProjectsList = mockProjectsList.map(p =>
+        p.id === id ? {
+          ...p,
+          slug: cleanSlug,
+          title,
+          description,
+          heroImage: heroImage || p.heroImage || "/placeholder.jpg",
+          content,
+          techStack: techStack || "[]",
+          isFeatured,
+          isHidden
+        } : p
+      );
+      return c.json({ success: true });
+    }
+
     const db = drizzle(rawDb);
 
     // Cek slug unik
@@ -1115,10 +1247,15 @@ app.post("/admin/projects/delete", async (c) => {
       return c.json({ error: "Parameter ids wajib diisi" }, 400);
     }
 
+    const rawDb = getDB();
+    if ((rawDb as any).isMock) {
+      mockProjectsList = mockProjectsList.filter(p => !ids.includes(p.id));
+      return c.json({ success: true });
+    }
+
     const cfEnv = getCfEnv();
     const bucket = cfEnv.GALLERY_BUCKET;
 
-    const rawDb = getDB();
     const db = drizzle(rawDb);
 
     // 1. Hapus berkas R2 di folder assets/projects/[slug] jika ada

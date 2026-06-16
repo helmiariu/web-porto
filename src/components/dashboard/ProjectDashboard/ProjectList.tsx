@@ -4,6 +4,7 @@ import { Icon } from '@iconify/react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Checkbox } from '../../ui/checkbox';
 import type { Project, SoftwareTool } from './types';
+import { SoftwareManager } from '../GalleryDashboard/SoftwareManager';
 
 interface ProjectListProps {
   projects: Project[];
@@ -20,6 +21,20 @@ interface ProjectListProps {
   setActiveMode: (mode: 'empty' | 'projects' | 'software') => void;
   onToggleFeatured: (id: number, currentVal: boolean) => void;
   onToggleHidden: (id: number, currentVal: boolean) => void;
+
+  // SoftwareManager props
+  softwareForm: SoftwareTool;
+  setSoftwareForm: React.Dispatch<React.SetStateAction<SoftwareTool>>;
+  useOriginalColor: boolean;
+  setUseOriginalColor: (use: boolean) => void;
+  editingSoftwareId: number | null;
+  setEditingSoftwareId: (id: number | null) => void;
+  softwareSvgFile: File | null;
+  setSoftwareSvgFile: (file: File | null) => void;
+  softwareMsg: string;
+  setSoftwareMsg: (msg: string) => void;
+  handleSaveSoftware: (e: React.FormEvent) => void;
+  handleDeleteSoftware: (id: number) => void;
 }
 
 export function ProjectList({
@@ -37,6 +52,18 @@ export function ProjectList({
   setActiveMode,
   onToggleFeatured,
   onToggleHidden,
+  softwareForm,
+  setSoftwareForm,
+  useOriginalColor,
+  setUseOriginalColor,
+  editingSoftwareId,
+  setEditingSoftwareId,
+  softwareSvgFile,
+  setSoftwareSvgFile,
+  softwareMsg,
+  setSoftwareMsg,
+  handleSaveSoftware,
+  handleDeleteSoftware,
 }: ProjectListProps) {
   const softwareMap = React.useMemo(() => {
     return new Map(softwareTools.map((t) => [t.slug, t]));
@@ -78,9 +105,11 @@ export function ProjectList({
     }
   };
 
+  const isSelectedAny = selectedProject !== null || activeMode === 'software';
+
   return (
-    <Card className="  lg:col-span-5 xl:col-span-4 flex flex-col h-full bg-card/40 border-border/60 overflow-hidden shadow-xs pt-4 sm:pt-0">
-      <CardHeader className="px-4 sm:p-5 pb-3 border-b border-border/40 bg-muted/10 shrink-0 space-y-4">
+    <Card className={`lg:col-span-5 xl:col-span-4 flex flex-col h-full bg-transparent sm:bg-card/40 border-0 sm:border border-border/60 rounded-none sm:rounded-2xl overflow-hidden shadow-none sm:shadow-xs pt-4 sm:pt-0 ${isSelectedAny ? 'hidden lg:flex' : 'flex'}`}>
+      <CardHeader className="px-0.5 sm:p-5 -mt-4 sm:mt-0 pb-3 border-b border-border/40 bg-muted/5 sm:bg-muted/10 shrink-0 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-md font-bold text-foreground">
             Daftar Proyek
@@ -95,57 +124,83 @@ export function ProjectList({
             >
               Master Teknologi
             </button>
-            <button
-              onClick={onAddNewProject}
-              className="h-8 px-2.5 rounded-lg bg-primary hover:bg-primary/95 text-primary-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Baru</span>
-            </button>
+            {activeMode !== 'software' && (
+              <button
+                onClick={onAddNewProject}
+                className="h-8 px-2.5 rounded-lg bg-primary hover:bg-primary/95 text-primary-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Baru</span>
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Search & Actions Bar */}
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder="Cari proyek..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-8.5 w-full rounded-lg border border-border bg-background pl-8 pr-3 text-xs shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
-            />
-          </div>
-          {selectedProjectIds.length > 0 && (
-            <button
-              onClick={triggerBulkDelete}
-              className="h-8.5 px-3 rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive/90 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 animate-in fade-in-30 slide-in-from-right-2"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span>Hapus ({selectedProjectIds.length})</span>
-            </button>
-          )}
-        </div>
+        {activeMode !== 'software' && (
+          <>
+            {/* Search & Actions Bar */}
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder="Cari proyek..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-8.5 w-full rounded-lg border border-border bg-background pl-8 pr-3 text-xs shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                />
+              </div>
+              {selectedProjectIds.length > 0 && (
+                <button
+                  onClick={triggerBulkDelete}
+                  className="h-8.5 px-3 rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive/90 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 animate-in fade-in-30 slide-in-from-right-2"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Hapus ({selectedProjectIds.length})</span>
+                </button>
+              )}
+            </div>
 
-        {/* Checkbox select all */}
-        {filteredProjects.length > 0 && (
-          <div className="flex items-center gap-2 px-2 py-1 bg-muted/20 border border-border/40 rounded-lg text-xs">
-            <Checkbox
-              id="select-all"
-              checked={isAllSelected}
-              onCheckedChange={(checked) => handleSelectAll(!!checked)}
-              className="rounded border-border text-primary focus:ring-primary h-3.5 w-3.5 cursor-pointer"
-            />
-            <label htmlFor="select-all" className="font-semibold text-muted-foreground cursor-pointer select-none">
-              Pilih Semua Halaman Ini
-            </label>
-          </div>
+            {/* Checkbox select all */}
+            {filteredProjects.length > 0 && selectedProjectIds.length > 0 && (
+              <div className="flex items-center gap-2 px-2 py-1 bg-muted/20 border border-border/40 rounded-lg text-xs animate-in fade-in slide-in-from-top-1 duration-200">
+                <Checkbox
+                  id="select-all"
+                  checked={isAllSelected}
+                  onCheckedChange={(checked) => handleSelectAll(!!checked)}
+                  className="rounded border-border text-primary focus:ring-primary h-3.5 w-3.5 cursor-pointer"
+                />
+                <label htmlFor="select-all" className="font-semibold text-muted-foreground cursor-pointer select-none">
+                  Pilih Semua Halaman Ini
+                </label>
+              </div>
+            )}
+          </>
         )}
       </CardHeader>
 
-      <CardContent className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 scrollbar-thin bg-card/10">
-        {filteredProjects.length === 0 ? (
+      <CardContent className="flex-1 overflow-y-auto px-0 sm:px-5 space-y-3 scrollbar-thin bg-transparent sm:bg-card/10">
+        {activeMode === 'software' ? (
+          <div className="flex-1 overflow-y-auto pr-1 scrollbar-none">
+            <SoftwareManager
+              softwareTools={softwareTools}
+              softwareForm={softwareForm}
+              setSoftwareForm={setSoftwareForm}
+              useOriginalColor={useOriginalColor}
+              setUseOriginalColor={setUseOriginalColor}
+              editingSoftwareId={editingSoftwareId}
+              setEditingSoftwareId={setEditingSoftwareId}
+              softwareSvgFile={softwareSvgFile}
+              setSoftwareSvgFile={setSoftwareSvgFile}
+              softwareMsg={softwareMsg}
+              setSoftwareMsg={setSoftwareMsg}
+              handleSaveSoftware={handleSaveSoftware}
+              handleDeleteSoftware={handleDeleteSoftware}
+              showForm={false}
+              showList={true}
+            />
+          </div>
+        ) : filteredProjects.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
             <p className="text-xs">Tidak ada proyek ditemukan.</p>
           </div>
@@ -259,17 +314,17 @@ export function ProjectList({
                           <div
                             key={tool.slug}
                             title={tool.name}
-                            className="flex items-center p-0.5 rounded bg-muted/60 border border-border/10"
+                            className="flex items-center p-0.5"
                           >
                             {tool.iconType === 'iconify' ? (
                               <Icon
                                 icon={tool.iconValue}
                                 style={{ color: tool.color || undefined }}
-                                className="h-3 w-3"
+                                className="h-3.5 w-3.5"
                               />
                             ) : tool.color ? (
                               <div
-                                className="h-3 w-3"
+                                className="h-3.5 w-3.5"
                                 style={{
                                   backgroundColor: tool.color,
                                   WebkitMaskImage: `url(/api/assets/${tool.iconValue})`,
