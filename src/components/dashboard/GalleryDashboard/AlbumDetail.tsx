@@ -117,22 +117,22 @@ export function AlbumDetail({
       {/* Detail Controls (Scroll Area) */}
       <div className="flex-1 overflow-y-auto px-6 py-5 bg-muted/5 scrollbar-thin min-h-0">
         <Tabs defaultValue="detail" className="space-y-5">
-          <TabsList className="w-full justify-start border-b border-border/40 rounded-none h-9 bg-transparent p-0">
+          <TabsList className="w-full justify-start border-b border-border/40 rounded-none h-9 bg-transparent p-0 flex overflow-x-auto scrollbar-none flex-nowrap shrink-0">
             <TabsTrigger
               value="detail"
-              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2 text-xs font-semibold cursor-pointer"
+              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
             >
               Detail & File
             </TabsTrigger>
             <TabsTrigger
               value="preview"
-              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2 text-xs font-semibold cursor-pointer"
+              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
             >
               Pratinjau Gambar
             </TabsTrigger>
             <TabsTrigger
               value="software"
-              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2 text-xs font-semibold cursor-pointer"
+              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
             >
               Master Software
             </TabsTrigger>
@@ -317,7 +317,7 @@ export function AlbumDetail({
               </div>
 
               {/* Upload Form */}
-              <form onSubmit={handleMultiUpload} className="p-4 border border-dashed border-border/85 rounded-xl bg-card/60 space-y-4">
+              <form onSubmit={handleMultiUpload} className="p-4 border border-dashed border-border/85 rounded-xl bg-card/60 space-y-6">
                 <label className="text-xs font-semibold text-foreground flex items-center gap-1.5 cursor-pointer">
                   <Upload className="h-3.5 w-3.5 text-muted-foreground" />
                   <span>Pilih Berkas Upload (Mendukung Multi-select)</span>
