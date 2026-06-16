@@ -102,6 +102,11 @@ export const sidebarData: SidebarData = {
           title: 'Kelola Galeri 3D',
           url: '/admin/gallery',
           icon: 'Rotate3d',
+        },
+        {
+          title: 'Project Management',
+          url: '/admin/projects',
+          icon: 'Briefcase',
         }
 
       ],

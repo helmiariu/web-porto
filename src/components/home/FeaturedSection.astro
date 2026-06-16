@@ -4,7 +4,7 @@ import { getCollection } from "astro:content";
 import { InteractiveFeatured } from "./InteractiveFeatured";
 import { getCfEnv, getDB } from "@/lib/cloudflare";
 import { drizzle } from "drizzle-orm/d1";
-import { softwareTools, albumMetadata } from "../../db/schema";
+import { softwareTools, albumMetadata, projects } from "../../db/schema";
 
 // 1. Fetch Blogs (sorted by pubDate descending, take top 2)
 const rawBlogs = await getCollection("blogs");
@@ -12,29 +12,64 @@ const blogs = rawBlogs
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 2);
 
-// 2. Fetch Projects (sorted by isFeatured descending, take top 2)
-const rawProjects = await getCollection("project");
-const projects = rawProjects
-  .sort((a, b) => (b.data.isFeatured ? 1 : 0) - (a.data.isFeatured ? 1 : 0))
-  .slice(0, 2);
-
-// 3. Fetch 3D Gallery Albums dari R2 & D1 (ambil 2 teratas)
+// 2. Setup D1 Database Connection
 const rawDb = getDB();
 const db = drizzle(rawDb);
 
 let allSoftware: any[] = [];
 let allMeta: any[] = [];
+let rawProjects: any[] = [];
 
 try {
   allSoftware = await db.select().from(softwareTools);
   allMeta = await db.select().from(albumMetadata);
+  rawProjects = await db.select().from(projects);
 } catch (e) {
   console.error("Gagal mengambil data dari database D1 untuk FeaturedSection:", e);
 }
 
-// Buat Map pencarian cepat
+// Buat Map pencarian cepat software tools
 const softwareMap = new Map(allSoftware.map((s) => [s.slug, s]));
 const metaMap = new Map(allMeta.map((m) => [m.albumSlug, m]));
+
+// Map D1 projects to InteractiveFeatured schema and sort/slice top 2
+const projects = rawProjects
+  .map((p) => {
+    let techStack = [];
+    try {
+      techStack = JSON.parse(p.techStack || "[]");
+    } catch (e) {}
+
+    const mappedTechs = techStack.map((tech: any) => {
+      if (typeof tech === 'object' && tech !== null) return tech;
+      const tool = softwareMap.get(tech);
+      if (tool) {
+        return {
+          icon: tool.iconValue,
+          color: tool.color || undefined,
+          name: tool.name,
+          iconType: tool.iconType
+        };
+      }
+      if (typeof tech === 'string' && tech.includes(':')) {
+        return { icon: tech, name: tech.split(':').pop() || tech, iconType: 'iconify' };
+      }
+      return { icon: "simple-icons:simpleicons", name: tech, iconType: 'iconify' };
+    });
+
+    return {
+      id: p.slug,
+      data: {
+        title: p.title,
+        description: p.description,
+        heroImage: p.heroImage,
+        techStack: mappedTechs,
+        isFeatured: p.isFeatured,
+      }
+    };
+  })
+  .sort((a, b) => (b.data.isFeatured ? 1 : 0) - (a.data.isFeatured ? 1 : 0))
+  .slice(0, 2);
 
 // Inisialisasi R2
 const cfEnv = getCfEnv();

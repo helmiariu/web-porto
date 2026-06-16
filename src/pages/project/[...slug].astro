@@ -1,23 +1,71 @@
 ---
 // src/pages/project/[...slug].astro
 import Layout from "@layouts/Layout.astro";
-import { getCollection, render } from "astro:content";
 import { ChevronLeft } from "@lucide/astro";
 import { Icon } from "@iconify/react";
+import { getDB } from "@lib/cloudflare";
+import { drizzle } from "drizzle-orm/d1";
+import { eq } from "drizzle-orm";
+import { projects, softwareTools } from "@/db/schema";
+import { ProjectDetailRenderer } from "@/components/components/ProjectDetailRenderer";
 
-export const prerender = true;
+export const prerender = false;
 
-export async function getStaticPaths() {
-  const projectEntries = await getCollection("project");
-  return projectEntries.map((entry) => ({
-    params: { slug: entry.id },
-    props: { entry },
-  }));
+const { slug } = Astro.params;
+if (!slug) {
+  return Astro.redirect("/404");
 }
 
-const { entry } = Astro.props;
-const { title, description, heroImage, techStack = [] } = entry.data;
-const { Content } = await render(entry);
+const rawDb = getDB();
+const db = drizzle(rawDb);
+
+// Query project details from D1
+const projectList = await db.select().from(projects).where(eq(projects.slug, slug)).limit(1);
+if (projectList.length === 0) {
+  return Astro.redirect("/404");
+}
+const project = projectList[0];
+const { title, description, heroImage } = project;
+
+// Fetch software tools/technologies to extract icons/colors for tech stack
+let allTools: any[] = [];
+try {
+  allTools = await db.select().from(softwareTools);
+} catch (e) {}
+const toolsMap = new Map(allTools.map((t) => [t.slug, t]));
+
+let rawTechs = [];
+try {
+  rawTechs = JSON.parse(project.techStack || "[]");
+} catch (e) {}
+
+const techStack = rawTechs.map((tech: any) => {
+  if (typeof tech === 'object' && tech !== null) return tech;
+  
+  const tool = toolsMap.get(tech);
+  if (tool) {
+    return {
+      icon: tool.iconValue,
+      color: tool.color || undefined,
+      name: tool.name,
+      iconType: tool.iconType
+    };
+  }
+  
+  if (typeof tech === 'string' && tech.includes(':')) {
+    return {
+      icon: tech,
+      name: tech.split(':').pop()?.replace('-icon', '') || tech,
+      iconType: 'iconify'
+    };
+  }
+  
+  return {
+    icon: "simple-icons:simpleicons",
+    name: tech,
+    iconType: 'iconify'
+  };
+});
 ---
 
 <Layout title={title}>
@@ -68,27 +116,38 @@ const { Content } = await render(entry);
           <span class="text-xs font-bold uppercase tracking-wider text-muted-foreground mr-1">
             Tech Stack:
           </span>
-          {techStack.map((tech) => {
-            // 1. Ekstrak nama ikon dan warna secara dinamis
-            const isString = typeof tech === "string";
-            const iconName = isString ? tech : tech.icon;
-            const iconColor = isString ? undefined : tech.color;
-
-            // Jika karena alasan tertentu data ikon kosong, lewati
-            if (!iconName) return null;
-
-            // 2. Ambil nama untuk teks di dalam badge
-            const displayName = iconName.split(":").pop()?.replace("-icon", "");
+          {techStack.map((tech: any) => {
+            if (!tech) return null;
 
             return (
               <div class="flex items-center gap-1.5 bg-muted/40 border border-border/20 px-2.5 py-1 rounded-md text-xs font-medium text-foreground">
-                <Icon
-                  icon={iconName}
-                  className="h-4 w-4 shrink-0"
-                  style={iconColor ? { color: iconColor } : undefined}
-                  client:load
-                />
-                <span class="capitalize">{displayName}</span>
+                {tech.iconType === 'iconify' || !tech.iconType ? (
+                  <Icon
+                    icon={tech.icon}
+                    className="h-4 w-4 shrink-0"
+                    style={tech.color ? { color: tech.color } : undefined}
+                    client:load
+                  />
+                ) : tech.color ? (
+                  <div
+                    class="h-4 w-4 shrink-0"
+                    style={{
+                      backgroundColor: tech.color,
+                      WebkitMaskImage: `url(/api/assets/${tech.icon})`,
+                      maskImage: `url(/api/assets/${tech.icon})`,
+                      WebkitMaskSize: 'contain',
+                      maskSize: 'contain',
+                      WebkitMaskRepeat: 'no-repeat',
+                    }}
+                  />
+                ) : (
+                  <img
+                    src={`/api/assets/${tech.icon}`}
+                    alt={tech.name}
+                    class="h-4 w-4 shrink-0 object-contain"
+                  />
+                )}
+                <span class="capitalize">{tech.name}</span>
               </div>
             );
           })}
@@ -96,15 +155,10 @@ const { Content } = await render(entry);
       )
     }
 
-    {/* MDX Content */}
-    <article
-      class="w-full max-w-none prose prose-neutral dark:prose-invert prose-base tracking-normal leading-relaxed
-      prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-foreground
-      prose-a:text-primary prose-a:no-underline hover:prose-a:underline
-      prose-strong:text-foreground prose-code:text-foreground
-      prose-img:rounded-xl prose-img:border"
-    >
-      <Content />
-    </article>
+    {/* Dynamic Markdown Content Renderer */}
+    <div class="w-full p-4 rounded-xl border bg-card/20 min-h-60">
+      <ProjectDetailRenderer content={project.content} client:load />
+    </div>
   </div>
 </Layout>
+

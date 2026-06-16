@@ -74,7 +74,7 @@ app.post("/send-email", zValidator("json", sendEmailSchema), async (c) => {
 
 import { drizzle } from "drizzle-orm/d1";
 import { eq, sql } from "drizzle-orm";
-import { users, softwareTools, albumMetadata, webAnalytics, aiChatMessages, activityLogs } from "../../db/schema";
+import { users, softwareTools, albumMetadata, webAnalytics, aiChatMessages, activityLogs, projects } from "../../db/schema";
 
 // Helper check admin
 const isAdmin = async (c: any) => {
@@ -908,6 +908,223 @@ app.post("/admin/albums/upload/complete", async (c) => {
   } catch (e: any) {
     console.error("Gagal menyelesaikan multipart upload:", e);
     return c.json({ error: "Failed to complete multipart upload", details: e.message }, 500);
+  }
+});
+
+// --- REST API ADMIN: PROJECTS MANAGEMENT ---
+
+// 1. GET /api/admin/projects (Dapatkan semua proyek)
+app.get("/admin/projects", async (c) => {
+  const authorized = await isAdmin(c);
+  if (!authorized) return c.json({ error: "Unauthorized" }, 401);
+
+  const rawDb = getDB();
+  const db = drizzle(rawDb);
+  try {
+    const list = await db.select().from(projects).orderBy(sql`created_at desc`);
+    return c.json(list);
+  } catch (e: any) {
+    return c.json({ error: "Gagal mengambil data proyek", details: e.message }, 500);
+  }
+});
+
+// 2. POST /api/admin/projects (Buat proyek baru)
+app.post("/admin/projects", async (c) => {
+  const authorized = await isAdmin(c);
+  if (!authorized) return c.json({ error: "Unauthorized" }, 401);
+
+  try {
+    const body = await c.req.parseBody();
+    const slug = body.slug as string;
+    const title = body.title as string;
+    const description = body.description as string;
+    const content = body.content as string;
+    const techStack = body.techStack as string; // JSON string
+    const isFeaturedStr = body.isFeatured as string; // 'true' | 'false'
+    const file = body.file as File;
+    let heroImage = body.heroImage as string;
+
+    if (!slug || !title || !description || !content) {
+      return c.json({ error: "Kolom wajib tidak boleh kosong" }, 400);
+    }
+
+    const cleanSlug = slug.toLowerCase().replace(/[^a-z0-9-]/g, "");
+    const isFeatured = isFeaturedStr === "true";
+
+    // Handle file upload jika ada file kustom
+    if (file && file.size > 0) {
+      const cfEnv = getCfEnv();
+      const bucket = cfEnv.GALLERY_BUCKET;
+      if (!bucket) return c.json({ error: "R2 bucket tidak bound" }, 500);
+
+      const fileExt = file.name.split('.').pop() || 'webp';
+      const r2Key = `assets/projects/${cleanSlug}/hero.${fileExt}`;
+      const arrayBuffer = await file.arrayBuffer();
+      
+      await bucket.put(r2Key, arrayBuffer, {
+        httpMetadata: { contentType: file.type || "image/webp" }
+      });
+      heroImage = `/api/assets/${r2Key}`;
+    }
+
+    if (!heroImage) {
+      heroImage = "/placeholder.jpg";
+    }
+
+    const rawDb = getDB();
+    const db = drizzle(rawDb);
+
+    // Cek slug unik
+    const existing = await db.select().from(projects).where(eq(projects.slug, cleanSlug)).limit(1);
+    if (existing.length > 0) {
+      return c.json({ error: "Slug proyek sudah terdaftar, silakan gunakan slug lain." }, 400);
+    }
+
+    await db.insert(projects).values({
+      slug: cleanSlug,
+      title,
+      description,
+      heroImage,
+      content,
+      techStack: techStack || "[]",
+      isFeatured,
+    });
+
+    try {
+      const { logActivity } = await import("@/lib/activity");
+      await logActivity("admin_create_project", `Admin membuat proyek baru: "${title}" (${cleanSlug})`);
+    } catch (e) {}
+
+    return c.json({ success: true });
+  } catch (err: any) {
+    console.error("Gagal membuat proyek:", err);
+    return c.json({ error: "Gagal menyimpan proyek ke database", details: err.message }, 500);
+  }
+});
+
+// 3. PUT /api/admin/projects/:id (Perbarui proyek)
+app.put("/api/admin/projects/:id", async (c) => {
+  const authorized = await isAdmin(c);
+  if (!authorized) return c.json({ error: "Unauthorized" }, 401);
+
+  const id = parseInt(c.req.param("id"));
+
+  try {
+    const body = await c.req.parseBody();
+    const slug = body.slug as string;
+    const title = body.title as string;
+    const description = body.description as string;
+    const content = body.content as string;
+    const techStack = body.techStack as string; // JSON string
+    const isFeaturedStr = body.isFeatured as string; // 'true' | 'false'
+    const file = body.file as File;
+    let heroImage = body.heroImage as string;
+
+    if (!slug || !title || !description || !content) {
+      return c.json({ error: "Kolom wajib tidak boleh kosong" }, 400);
+    }
+
+    const cleanSlug = slug.toLowerCase().replace(/[^a-z0-9-]/g, "");
+    const isFeatured = isFeaturedStr === "true";
+
+    // Handle file upload jika ada file baru diunggah
+    if (file && file.size > 0) {
+      const cfEnv = getCfEnv();
+      const bucket = cfEnv.GALLERY_BUCKET;
+      if (!bucket) return c.json({ error: "R2 bucket tidak bound" }, 500);
+
+      const fileExt = file.name.split('.').pop() || 'webp';
+      const r2Key = `assets/projects/${cleanSlug}/hero.${fileExt}`;
+      const arrayBuffer = await file.arrayBuffer();
+      
+      await bucket.put(r2Key, arrayBuffer, {
+        httpMetadata: { contentType: file.type || "image/webp" }
+      });
+      heroImage = `/api/assets/${r2Key}`;
+    }
+
+    const rawDb = getDB();
+    const db = drizzle(rawDb);
+
+    // Cek slug unik
+    const existing = await db.select().from(projects).where(eq(projects.slug, cleanSlug)).limit(1);
+    if (existing.length > 0 && existing[0].id !== id) {
+      return c.json({ error: "Slug proyek sudah terdaftar oleh proyek lain." }, 400);
+    }
+
+    await db.update(projects)
+      .set({
+        slug: cleanSlug,
+        title,
+        description,
+        heroImage: heroImage || "/placeholder.jpg",
+        content,
+        techStack: techStack || "[]",
+        isFeatured,
+      })
+      .where(eq(projects.id, id));
+
+    try {
+      const { logActivity } = await import("@/lib/activity");
+      await logActivity("admin_update_project", `Admin memperbarui proyek: "${title}" (${cleanSlug})`);
+    } catch (e) {}
+
+    return c.json({ success: true });
+  } catch (err: any) {
+    console.error("Gagal memperbarui proyek:", err);
+    return c.json({ error: "Gagal memperbarui proyek di database", details: err.message }, 500);
+  }
+});
+
+// 4. POST /api/admin/projects/delete (Hapus proyek secara bulk)
+app.post("/api/admin/projects/delete", async (c) => {
+  const authorized = await isAdmin(c);
+  if (!authorized) return c.json({ error: "Unauthorized" }, 401);
+
+  try {
+    const body = await c.req.json();
+    const { ids, slugs } = body;
+
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+      return c.json({ error: "Parameter ids wajib diisi" }, 400);
+    }
+
+    const cfEnv = getCfEnv();
+    const bucket = cfEnv.GALLERY_BUCKET;
+
+    const rawDb = getDB();
+    const db = drizzle(rawDb);
+
+    // 1. Hapus berkas R2 di folder assets/projects/[slug] jika ada
+    if (bucket && slugs && Array.isArray(slugs)) {
+      for (const slug of slugs) {
+        let response = await bucket.list({ prefix: `assets/projects/${slug}/` });
+        while (response.objects.length > 0) {
+          const keys = response.objects.map(obj => obj.key);
+          await Promise.all(keys.map(key => bucket.delete(key)));
+          if (response.truncated) {
+            response = await bucket.list({ prefix: `assets/projects/${slug}/`, cursor: response.cursor });
+          } else {
+            break;
+          }
+        }
+      }
+    }
+
+    // 2. Hapus data metadata proyek dari database D1
+    for (const id of ids) {
+      await db.delete(projects).where(eq(projects.id, id));
+    }
+
+    try {
+      const { logActivity } = await import("@/lib/activity");
+      await logActivity("admin_delete_projects", `Admin menghapus bulk ${ids.length} proyek`);
+    } catch (e) {}
+
+    return c.json({ success: true });
+  } catch (err: any) {
+    console.error("Gagal menghapus proyek secara bulk:", err);
+    return c.json({ error: "Gagal menghapus proyek dari database", details: err.message }, 500);
   }
 });
 

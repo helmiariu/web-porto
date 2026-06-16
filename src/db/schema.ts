@@ -86,3 +86,16 @@ export const activityLogs = sqliteTable("activity_logs", {
   description: text("description").notNull(),
   createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
 });
+
+export const projects = sqliteTable("projects", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  slug: text("slug").unique().notNull(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  heroImage: text("hero_image").notNull(),
+  content: text("content").notNull(),
+  techStack: text("tech_stack").notNull(), // JSON string representing slugs or objects
+  isFeatured: integer("is_featured", { mode: "boolean" }).default(false).notNull(),
+  createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
+});
+

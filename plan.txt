@@ -125,3 +125,15 @@ buatkan plan lengkap yang akan anda kerjakan jangan eksekusi dulu
 
 
 aku mau correct ui GalleryDashboard di mode desktop saja, pertahankan di mode hp, tab software master alih alih kosong saat mode dekstop maka section software terdaftar dipindah dari kolom kanan bawah ke bagian section kosong di software master, sesuaikan gaya dan styling supaya rapih sesuai expert ui ux, buatkan rencana yang akan anda lakukan
+
+
+anda sebagai expert fullstack engineer dan ui ux desainer level enterprice
+tugas 1
+bagaimana plan lengkap untuk migrasi content/project ke cloudflare D1 dan isi content akan di manage dari dashboard sama seperti GalleryDashboard dan chatlogsdashboard, saran apa untuk asset gambar apakah disimpan di R2 lengkap dengan fitur optimasi saat di tampilkan difrontend
+tugas 2
+buat 1 tab baru di dashboard sejajar dengan 'Riwayat Chat AI' dan 'Kelola Galeri 3D', beri nama Project Management dengan icon briefcase
+tugas 3
+buat fitur di dashboard untuk input judul, gambar, deskripsi, isi, ditengah isi mungkin ada gambar atau potongan code program buat supaya tampilan rapih dan bisa di copy menggunakan react-markdown, remark-gfm, react-syntax-highlighter, input icon dan nama teknologi ( bagian ini bisa meniru fitur dari @softwaremanager.tsx ), tambahkan opsi feature pada masing masing project yang bisa di on atau off, checkbox dan checkboxall untuk menghapus project lengkap dengan allert sebelum benar benar terhapus oleh admin, 
+tugas 3
+buat tampilan dashboard setara enterprice yang memudahkan admin untuk memanage semuanya, buat plan dengan detail
+
