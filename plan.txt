@@ -101,3 +101,15 @@ Saat Astro melakukan proses rendering komponen React yang memiliki directive sep
 Di dalam hukum CSS Grid, semua elemen anak langsung (direct child) akan dianggap sebagai kolom yang mengambil ruang.
 
 Akibatnya, <astro-island> milik Toaster dan Dialog memakan 2 kolom awal tanpa terlihat. Saat Sidebar mencoba mengambil 5 kolom (total sudah 7 kolom terpakai), Detail Chat yang membutuhkan 7 kolom tidak kebagian ruang (7 + 7 = 14 kolom). Karena batas maksimum grid hanya 12 kolom (lg:grid-cols-12), Detail Chat otomatis "dilempar" ke baris bawahnya.
+
+
+env.prod-web-porto (76bea9b089d24d238e818a3059b511ee)           KV Namespace        
+env.SESSION (e835e2e882f341a0997f1504e3acce01)                  KV Namespace        
+env.DB (prod-porto-db)                                          D1 Database
+env.GALLERY_BUCKET (dev-web-porto-r2)                           R2 Bucket
+env.IMAGES                                                      Images
+env.ASSETS                                                      Assets
+env.GALLERY_BUCKET_NAME ("dev-web-porto-r2")                    Environment Variable
+saya tidak membuat session, images, assets dari mana itu berasal?
+apakah session bisa di gabung ke prod-web-poprto?
+apa fungsi images dan assets?

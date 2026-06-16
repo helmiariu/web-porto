@@ -322,11 +322,11 @@ export function ChatLogsDashboard({ initialGuestSessions, initialUserSessions }:
   return (
     <>
       {/* Toast Notification Container */}
-      <Toaster client:load />
+      <Toaster />
 
       {/* MODAL ALERTLOG DIALOG CONFIRMATION */}
       <AlertDialog open={openAlert} onOpenChange={setOpenAlert}>
-        <AlertDialogContent className="max-w-[440px] rounded-2xl border bg-background p-6 shadow-xl animate-in fade-in-50">
+        <AlertDialogContent className="max-w-110 rounded-2xl border bg-background p-6 shadow-xl animate-in fade-in-50">
           <AlertDialogHeader className="flex flex-col gap-2">
             <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive sm:mx-0">
               <AlertTriangle className="size-6" />
@@ -358,7 +358,7 @@ export function ChatLogsDashboard({ initialGuestSessions, initialUserSessions }:
         </AlertDialogContent>
       </AlertDialog>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-7rem)] min-h-[600px] text-foreground">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-7rem)] min-h-150 text-foreground">
 
         {/* Sidebar List: Tampil di mobile JIKA TIDAK ADA chat terpilih. Selalu tampil di Desktop. */}
         <div className={`lg:col-span-5 xl:col-span-4 flex flex-col space-y-4 h-full lg:border-r border-border/60 pr-0 lg:pr-6 min-h-0 ${selectedSession ? 'hidden lg:flex' : 'flex'}`}>
@@ -449,7 +449,7 @@ export function ChatLogsDashboard({ initialGuestSessions, initialUserSessions }:
               <div className="flex flex-col items-center justify-center py-16 text-center text-muted-foreground bg-muted/10 rounded-2xl border border-dashed border-border/60">
                 <MessageSquare className="size-10 mb-3 opacity-40 text-muted-foreground" />
                 <h5 className="font-semibold text-sm text-foreground">Tidak Ada Hasil</h5>
-                <p className="text-xs max-w-[200px] mt-1">
+                <p className="text-xs max-w-50 mt-1">
                   {searchQuery ? "Ubah kata kunci pencarian Anda." : "Belum ada riwayat chat di tab ini."}
                 </p>
               </div>
@@ -564,7 +564,7 @@ export function ChatLogsDashboard({ initialGuestSessions, initialUserSessions }:
                         <h4 className="font-bold text-sm text-foreground truncate">
                           {formatSessionLabel(selectedSession.sessionId)}
                         </h4>
-                        <p className="text-[10px] text-muted-foreground truncate max-w-[200px] sm:max-w-[320px] font-mono">
+                        <p className="text-[10px] text-muted-foreground truncate max-w-50 sm:max-w-[320px] font-mono">
                           ID: {selectedSession.sessionId}
                         </p>
                       </div>
@@ -638,57 +638,57 @@ export function ChatLogsDashboard({ initialGuestSessions, initialUserSessions }:
                               <ReactMarkdownAny
                                 remarkPlugins={[remarkGfm]}
                                 components={{
-                                  p: ({ node, ...props }) => (
+                                  p: ({ node, ...props }: any) => (
                                     <p className="mb-3.5 last:mb-0 leading-relaxed text-sm text-foreground/95" {...props} />
                                   ),
-                                  ul: ({ node, ...props }) => (
+                                  ul: ({ node, ...props }: any) => (
                                     <ul className="list-disc pl-5 mb-3.5 space-y-1 text-sm text-foreground/95" {...props} />
                                   ),
-                                  ol: ({ node, ...props }) => (
+                                  ol: ({ node, ...props }: any) => (
                                     <ol className="list-decimal pl-5 mb-3.5 space-y-1 text-sm text-foreground/95" {...props} />
                                   ),
-                                  li: ({ node, ...props }) => (
+                                  li: ({ node, ...props }: any) => (
                                     <li className="leading-relaxed text-sm" {...props} />
                                   ),
-                                  h1: ({ node, ...props }) => (
+                                  h1: ({ node, ...props }: any) => (
                                     <h1 className="text-lg font-bold text-foreground mt-4 mb-2 first:mt-0" {...props} />
                                   ),
-                                  h2: ({ node, ...props }) => (
+                                  h2: ({ node, ...props }: any) => (
                                     <h2 className="text-base font-bold text-foreground mt-3.5 mb-2 first:mt-0" {...props} />
                                   ),
-                                  h3: ({ node, ...props }) => (
+                                  h3: ({ node, ...props }: any) => (
                                     <h3 className="text-sm font-bold text-foreground mt-3 mb-1.5 first:mt-0" {...props} />
                                   ),
-                                  table: ({ node, ...props }) => (
+                                  table: ({ node, ...props }: any) => (
                                     <div className="w-full overflow-x-auto my-3 rounded-xl border border-border/50 shadow-xs bg-card">
                                       <table className="w-full border-collapse text-xs text-left text-foreground/95" {...props} />
                                     </div>
                                   ),
-                                  thead: ({ node, ...props }) => (
+                                  thead: ({ node, ...props }: any) => (
                                     <thead className="bg-muted text-xs font-semibold uppercase text-muted-foreground border-b border-border/50" {...props} />
                                   ),
-                                  tbody: ({ node, ...props }) => (
+                                  tbody: ({ node, ...props }: any) => (
                                     <tbody className="divide-y divide-border/30" {...props} />
                                   ),
-                                  tr: ({ node, ...props }) => (
+                                  tr: ({ node, ...props }: any) => (
                                     <tr className="hover:bg-muted/10 even:bg-muted/5 transition-colors" {...props} />
                                   ),
-                                  th: ({ node, ...props }) => (
+                                  th: ({ node, ...props }: any) => (
                                     <th className="px-4 py-2 border-r border-border/30 last:border-0" {...props} />
                                   ),
-                                  td: ({ node, ...props }) => (
+                                  td: ({ node, ...props }: any) => (
                                     <td className="px-4 py-2 border-r border-border/30 last:border-0 align-top" {...props} />
                                   ),
-                                  blockquote: ({ node, ...props }) => (
+                                  blockquote: ({ node, ...props }: any) => (
                                     <blockquote className="border-l-4 border-primary/40 pl-4 italic text-muted-foreground my-3" {...props} />
                                   ),
-                                  hr: ({ node, ...props }) => (
+                                  hr: ({ node, ...props }: any) => (
                                     <hr className="my-4 border-t border-border/40" {...props} />
                                   ),
-                                  strong: ({ node, ...props }) => (
+                                  strong: ({ node, ...props }: any) => (
                                     <strong className="font-bold text-foreground" {...props} />
                                   ),
-                                  code: ({ node, className, children, ...props }) => {
+                                  code: ({ node, className, children, ...props }: any) => {
                                     const match = /language-(\w+)/.exec(className || '');
                                     const language = match ? match[1] : '';
                                     const codeValue = String(children).replace(/\n$/, '');
