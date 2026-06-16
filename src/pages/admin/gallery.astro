@@ -5,14 +5,15 @@ import { eq } from "drizzle-orm";
 import { getDB } from "@lib/cloudflare";
 import { users } from "../../db/schema";
 import DashboardLayout from "../../layouts/DashboardLayout.astro";
-import { GalleryDashboard } from "../../components/dashboard/GalleryDashboard";
+import { GalleryDashboard } from "../../components/dashboard/GalleryDashboard/GalleryDashboard";
 
 export const prerender = false;
 
 // 1. Authenticate via Cloudflare Access (Zero Trust) dengan Local Dev Fallback
 let email = Astro.request.headers.get("Cf-Access-Authenticated-User-Email");
 
-const isLocalhost = Astro.url.hostname === "localhost" || Astro.url.hostname === "127.0.0.1";
+const isLocalhost =
+  Astro.url.hostname === "localhost" || Astro.url.hostname === "127.0.0.1";
 
 if (isLocalhost && !email) {
   // Ambil email dari session auth-astro jika ada, atau gunakan default mock admin email
@@ -21,7 +22,9 @@ if (isLocalhost && !email) {
 }
 
 if (!email) {
-  return new Response("Unauthorized: Akses diblokir oleh sistem otentikasi.", { status: 401 });
+  return new Response("Unauthorized: Akses diblokir oleh sistem otentikasi.", {
+    status: 401,
+  });
 }
 
 // 2. Database connection & role verification
@@ -37,9 +40,11 @@ try {
     .limit(1);
 
   isAdmin = adminUser && adminUser.length > 0 && adminUser[0].role === "admin";
-  
+
   if (!isAdmin && isLocalhost) {
-    console.warn(`⚠️ Menggunakan fallback admin karena berjalan di localhost untuk email: ${email}`);
+    console.warn(
+      `⚠️ Menggunakan fallback admin karena berjalan di localhost untuk email: ${email}`,
+    );
     isAdmin = true;
   }
 } catch (dbError) {
@@ -53,22 +58,13 @@ try {
 if (!isAdmin) {
   return new Response(
     `Forbidden: Email ${email} tidak terdaftar sebagai Admin di database D1.`,
-    { status: 403 }
+    { status: 403 },
   );
 }
 ---
 
 <DashboardLayout title="Kelola Galeri 3D - Porto Astro Admin">
   <div class="space-y-6">
-    <div>
-      <h1 class="text-3xl font-bold tracking-tight text-foreground">
-        Kelola Galeri 3D
-      </h1>
-      <p class="text-sm text-muted-foreground">
-        Kelola file model 3D, render gambar di Cloudflare R2, serta metadata software tools di D1 Database.
-      </p>
-    </div>
-
     <GalleryDashboard client:load />
   </div>
 </DashboardLayout>

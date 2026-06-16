@@ -518,6 +518,57 @@ app.post("/admin/albums/create", async (c) => {
   return c.json({ success: true });
 });
 
+// 9.5. POST /api/admin/albums/delete (Hapus Album Terpilih)
+app.post("/admin/albums/delete", async (c) => {
+  const authorized = await isAdmin(c);
+  if (!authorized) return c.json({ error: "Unauthorized" }, 401);
+
+  const body = await c.req.json();
+  const { albumSlugs } = body;
+
+  if (!albumSlugs || !Array.isArray(albumSlugs) || albumSlugs.length === 0) {
+    return c.json({ error: "Missing albumSlugs" }, 400);
+  }
+
+  const cfEnv = getCfEnv();
+  const bucket = cfEnv.GALLERY_BUCKET;
+
+  const rawDb = getDB();
+  const db = drizzle(rawDb);
+
+  try {
+    for (const slug of albumSlugs) {
+      // 1. Hapus berkas R2 dengan prefix folder album
+      if (bucket) {
+        let response = await bucket.list({ prefix: `assets/3Dgallery/${slug}/` });
+        while (response.objects.length > 0) {
+          const keys = response.objects.map(obj => obj.key);
+          await Promise.all(keys.map(key => bucket.delete(key)));
+          if (response.truncated) {
+            response = await bucket.list({ prefix: `assets/3Dgallery/${slug}/`, cursor: response.cursor });
+          } else {
+            break;
+          }
+        }
+      }
+
+      // 2. Hapus metadata dari D1 Database
+      await db.delete(albumMetadata).where(eq(albumMetadata.albumSlug, slug));
+    }
+
+    // 3. Log aktivitas
+    try {
+      const { logActivity } = await import("@/lib/activity");
+      await logActivity("admin_delete_album", `Admin menghapus album secara bulk: ${albumSlugs.join(", ")}`);
+    } catch (e) {}
+
+    return c.json({ success: true });
+  } catch (err: any) {
+    console.error("Gagal menghapus album:", err);
+    return c.json({ error: "Failed to delete albums", details: err.message }, 500);
+  }
+});
+
 // 10. GET /api/admin/analytics (Dapatkan metrik analitik riil)
 app.get("/admin/analytics", async (c) => {
   const authorized = await isAdmin(c);

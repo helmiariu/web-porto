@@ -113,3 +113,15 @@ env.GALLERY_BUCKET_NAME ("dev-web-porto-r2")                    Environment Vari
 saya tidak membuat session, images, assets dari mana itu berasal?
 apakah session bisa di gabung ke prod-web-poprto?
 apa fungsi images dan assets?
+
+
+
+anda adalah expert ui ux
+tugas 1
+perbaiki layouting @GalleryDashboard.tsx menggunakan gaya desain seperti chatlogsdashboard.tsx, buat checkbox untuk setiap album dan checkbox all lengkap dengan alert sebelum admin benar benar menghapus, kolom kanan sejajar tinggi kelola galeri 3d, atur juga ux ditampilan layar hp, improve ux nya supaya admin bisa management semua hal di kelola galeri 3d dengan nyaman, atur layouting dan scrollarea seperti website admin enterprice
+tugas 2
+pecah @GalleryDashboard.tsx dan @chatlogsdashboard.tsx menjadi beberapa komponen yang lebih ringan supaya tidak terlalu panjang kode program dalam 1 file, dimasing masing folder sendiri, 1 folder untuk GalleryDashboard 1 folder untuk chatlogsdashboard
+buatkan plan lengkap yang akan anda kerjakan jangan eksekusi dulu
+
+
+aku mau correct ui GalleryDashboard di mode desktop saja, pertahankan di mode hp, tab software master alih alih kosong saat mode dekstop maka section software terdaftar dipindah dari kolom kanan bawah ke bagian section kosong di software master, sesuaikan gaya dan styling supaya rapih sesuai expert ui ux, buatkan rencana yang akan anda lakukan
