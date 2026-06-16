@@ -1026,7 +1026,7 @@ app.post("/admin/projects", async (c) => {
 });
 
 // 3. PUT /api/admin/projects/:id (Perbarui proyek)
-app.put("/api/admin/projects/:id", async (c) => {
+app.put("/admin/projects/:id", async (c) => {
   const authorized = await isAdmin(c);
   if (!authorized) return c.json({ error: "Unauthorized" }, 401);
 
@@ -1103,7 +1103,7 @@ app.put("/api/admin/projects/:id", async (c) => {
 });
 
 // 4. POST /api/admin/projects/delete (Hapus proyek secara bulk)
-app.post("/api/admin/projects/delete", async (c) => {
+app.post("/admin/projects/delete", async (c) => {
   const authorized = await isAdmin(c);
   if (!authorized) return c.json({ error: "Unauthorized" }, 401);
 
