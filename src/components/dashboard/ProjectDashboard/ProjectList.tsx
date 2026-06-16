@@ -77,20 +77,19 @@ export function ProjectList({
   };
 
   return (
-    <Card className="lg:col-span-5 xl:col-span-4 flex flex-col h-full bg-card/40 border-border/60 overflow-hidden shadow-xs">
-      <CardHeader className="p-4 sm:p-5 pb-3 border-b border-border/40 bg-muted/10 shrink-0 space-y-4">
+    <Card className="  lg:col-span-5 xl:col-span-4 flex flex-col h-full bg-card/40 border-border/60 overflow-hidden shadow-xs pt-4 sm:pt-0">
+      <CardHeader className="px-4 sm:p-5 pb-3 border-b border-border/40 bg-muted/10 shrink-0 space-y-4">
         <div className="flex items-center justify-between gap-2">
-          <CardTitle className="text-sm font-bold text-foreground">
+          <CardTitle className="text-md font-bold text-foreground">
             Daftar Proyek
           </CardTitle>
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => setActiveMode(activeMode === 'projects' ? 'software' : 'projects')}
-              className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition-all cursor-pointer ${
-                activeMode === 'software'
-                  ? 'bg-primary text-primary-foreground border-primary'
-                  : 'bg-background text-foreground border-border hover:bg-muted'
-              }`}
+              className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition-all cursor-pointer ${activeMode === 'software'
+                ? 'bg-primary text-primary-foreground border-primary'
+                : 'bg-background text-foreground border-border hover:bg-muted'
+                }`}
             >
               Master Teknologi
             </button>
@@ -154,17 +153,16 @@ export function ProjectList({
             let projectTechs: string[] = [];
             try {
               projectTechs = JSON.parse(project.techStack || '[]');
-            } catch (e) {}
+            } catch (e) { }
 
             return (
               <div
                 key={project.id}
                 onClick={() => onSelectProject(project)}
-                className={`group flex items-start gap-3 p-3 rounded-xl border transition-all cursor-pointer ${
-                  isSelected
-                    ? 'bg-primary/5 border-primary shadow-xs'
-                    : 'bg-muted/10 border-border/40 hover:bg-muted/30 hover:border-border/80'
-                }`}
+                className={`group flex items-start gap-3 p-3 rounded-xl border transition-all cursor-pointer ${isSelected
+                  ? 'bg-primary/5 border-primary shadow-xs'
+                  : 'bg-muted/10 border-border/40 hover:bg-muted/30 hover:border-border/80'
+                  }`}
               >
                 {/* Checkbox */}
                 <div
@@ -207,11 +205,10 @@ export function ProjectList({
                       title={project.isFeatured ? 'Matikan Featured' : 'Aktifkan Featured'}
                     >
                       <Star
-                        className={`h-3.5 w-3.5 ${
-                          project.isFeatured
-                            ? 'fill-amber-400 text-amber-400 animate-pulse'
-                            : 'text-muted-foreground/40'
-                        }`}
+                        className={`h-3.5 w-3.5 ${project.isFeatured
+                          ? 'fill-amber-400 text-amber-400 animate-pulse'
+                          : 'text-muted-foreground/40'
+                          }`}
                       />
                     </button>
                   </div>

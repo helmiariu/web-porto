@@ -137,3 +137,13 @@ buat fitur di dashboard untuk input judul, gambar, deskripsi, isi, ditengah isi 
 tugas 3
 buat tampilan dashboard setara enterprice yang memudahkan admin untuk memanage semuanya, buat plan dengan detail
 
+anda adalah expert ui ux desainer dan fullstack developer level enterprice 
+tugas 1
+pada ProjectDashboard buat tampilan kolom kiri kosong sebelum admin membuat proyek baru atau memilih proyek yang ada di daftar proyek, reset tampilan kolom kanan menjadi kosong hanya saat tab ditutup, pertahankan tampilan mungkin admin sedang menulis proyek lalu berpindah halaman dan saat kembali halaman tidak ter reset, begitu juga master teknologi hanya terbuka di kolom kanan ketika tombol di klik admin sama seperti sistem yang sekarang
+tugas 2
+pada ProjectDashboard di tampilan hp, jangan tampilkan section "buat proyek baru" secara default, tampilkan section "buat proyek baru", master teknologi atau proyek yang dipilih dari daftar proyek hanya saat admin mengaktifkannya saja. buat section yang diaktifkan admin menjadi modal dengan tampilan penuh layar hp, dengan tujuan memanfaatkan ruang hp yang kecil dengan baik, sehingga section daftar proyek bisa menampilkan dengan jelas daftar yang ada, atur padding sehingga tercapai scrollarea yang baik dan luas di layar hp
+tugas 3
+buat dropdown teknologi / stack pendukung ketika dropdown terbuka maka tombol dropdown otomatis menjadi input teks untuk filter teknologi yang dicari, buat juga fitur untuk menyembunyikan proyek di masing masing daftar proyek, mungkin dengan opsi show/hidden atau dengan icon mata, sesuaikan dengan style website besar minimalis tapi fungsional
+buatkan plan lengkap untuk mengerjakannya
+
+buat fitur di gallery featured dan show hidden

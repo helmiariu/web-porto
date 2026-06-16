@@ -30,7 +30,7 @@ export function ProjectDetail({
   const [heroImageUrl, setHeroImageUrl] = React.useState('');
   const [imageFile, setImageFile] = React.useState<File | null>(null);
   const [imagePreview, setImagePreview] = React.useState('');
-  
+
   // UI States
   const [showTechDropdown, setShowTechDropdown] = React.useState(false);
   const [activeTab, setActiveTab] = React.useState<'edit' | 'preview'>('edit');
@@ -49,11 +49,11 @@ export function ProjectDetail({
       setHeroImageUrl(selectedProject.heroImage);
       setImageFile(null);
       setImagePreview(selectedProject.heroImage);
-      
+
       let techs: string[] = [];
       try {
         techs = JSON.parse(selectedProject.techStack || '[]');
-      } catch (e) {}
+      } catch (e) { }
       setSelectedTechs(techs);
     } else {
       // Clear form for new project
@@ -176,7 +176,7 @@ export function ProjectDetail({
     formData.append('content', content);
     formData.append('techStack', JSON.stringify(selectedTechs));
     formData.append('isFeatured', isFeatured ? 'true' : 'false');
-    
+
     if (imageFile) {
       formData.append('file', imageFile);
     } else {
@@ -197,7 +197,7 @@ export function ProjectDetail({
       {/* Header bar */}
       <div className="px-6 py-4 border-b border-border/60 bg-muted/20 flex items-center justify-between gap-4 shrink-0">
         <div className="min-w-0">
-          <h4 className="font-bold text-sm text-foreground truncate">
+          <h4 className="font-bold text-md text-foreground truncate">
             {selectedProject ? `Edit: ${selectedProject.title}` : 'Buat Proyek Baru'}
           </h4>
           <p className="text-[10px] text-muted-foreground truncate font-mono">
@@ -241,7 +241,7 @@ export function ProjectDetail({
             )}
 
             <form onSubmit={handleSubmit} className="space-y-5">
-              
+
               {/* Row 1: Title & Slug */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="grid gap-1.5">
@@ -313,7 +313,7 @@ export function ProjectDetail({
                     </button>
                   </div>
                 </div>
-                
+
                 {imagePreview && (
                   <div className="md:col-span-4 h-20 border border-border rounded-xl bg-muted overflow-hidden flex items-center justify-center relative">
                     <img src={imagePreview} alt="Preview Hero" className="h-full w-full object-cover" />
@@ -370,7 +370,7 @@ export function ProjectDetail({
                                 <input
                                   type="checkbox"
                                   checked={isChecked}
-                                  onChange={() => {}} // handled by parent div
+                                  onChange={() => { }} // handled by parent div
                                   className="rounded border-border text-primary focus:ring-primary h-3.5 w-3.5"
                                 />
                                 {tool.iconType === 'iconify' ? (
@@ -474,7 +474,7 @@ export function ProjectDetail({
                 <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed italic">{description}</p>
               </div>
             )}
-            
+
             {imagePreview && (
               <div className="w-full aspect-[21/9] overflow-hidden rounded-xl border bg-muted shadow-sm">
                 <img src={imagePreview} alt="Preview Banner" className="w-full h-full object-cover" />
