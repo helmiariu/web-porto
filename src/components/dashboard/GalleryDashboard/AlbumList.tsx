@@ -137,11 +137,11 @@ export function AlbumList({
   const isSelectedAny = selectedAlbum !== null || activeMode === 'software';
 
   return (
-    <Card className={`lg:col-span-5 xl:col-span-4 flex flex-col h-full bg-card/40 border-border/60 overflow-hidden shadow-xs pt-4 sm:pt-0 ${isSelectedAny ? 'hidden lg:flex' : 'flex'}`}>
-      <CardHeader className="px-4 sm:p-5 pb-3 border-b border-border/40 bg-muted/10 shrink-0 space-y-4">
+    <Card className={`lg:col-span-5 xl:col-span-4 flex flex-col h-full bg-transparent sm:bg-card/40 border-0 sm:border border-border/60 rounded-none sm:rounded-2xl overflow-hidden shadow-none sm:shadow-xs pt-4 sm:pt-0 ${isSelectedAny ? 'hidden lg:flex' : 'flex'}`}>
+      <CardHeader className="px-0.5 sm:p-5 -mt-4 sm:mt-0 pb-3 border-b border-border/40 bg-muted/5 sm:bg-muted/10 shrink-0 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-md font-bold text-foreground">
-            Kelola Galeri 3D
+            Daftar Album
           </CardTitle>
           <div className="flex items-center gap-1.5">
             <button
@@ -153,71 +153,95 @@ export function AlbumList({
             >
               Master Software
             </button>
+            {activeMode !== 'software' && (
+              <button
+                onClick={() => setShowCreateAlbum(!showCreateAlbum)}
+                className="h-8 px-2.5 rounded-lg bg-primary hover:bg-primary/95 text-primary-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Baru</span>
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Mode Switcher */}
-        <div className="flex bg-muted/85 p-1 rounded-lg border border-border/30">
-          <button
-            onClick={() => setActiveMode('albums')}
-            className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-semibold rounded-md transition-all cursor-pointer ${activeMode === 'albums'
-              ? 'bg-background text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground'
-              }`}
-          >
-            <Folder className="size-3" />
-            Album ({albums.length})
-          </button>
-          <button
-            onClick={() => setActiveMode('software')}
-            className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-semibold rounded-md transition-all cursor-pointer ${activeMode === 'software'
-              ? 'bg-background text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground'
-              }`}
-          >
-            <Icon icon="lucide:settings" className="size-3" />
-            Software ({softwareTools.length})
-          </button>
-        </div>
-
-        {activeMode === 'albums' && (
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1">
-              <Search className="absolute left-2.5 top-2.5 size-3.5 text-muted-foreground/60" />
-              <input
-                type="text"
-                placeholder="Cari album berdasarkan nama/slug..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-8.5 w-full pl-8 pr-7 py-2 bg-background border border-border outline-none rounded-lg text-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
-              />
-              {searchQuery && (
+        {activeMode !== 'software' && (
+          <>
+            {/* Search & Actions Bar */}
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder="Cari album berdasarkan nama/slug..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-8.5 w-full rounded-lg border border-border bg-background pl-8 pr-7 text-xs shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+              {selectedAlbumSlugs.length > 0 && (
                 <button
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground cursor-pointer"
+                  onClick={triggerBulkDeleteAlbums}
+                  className="h-8.5 px-3 rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive/90 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 animate-in fade-in-30 slide-in-from-right-2"
                 >
-                  <X className="size-3.5" />
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Hapus ({selectedAlbumSlugs.length})</span>
                 </button>
               )}
             </div>
 
-            <button
-              onClick={() => setShowCreateAlbum(!showCreateAlbum)}
-              className="h-8.5 rounded-lg bg-primary text-primary-foreground px-3 text-xs font-semibold hover:bg-primary/95 flex items-center gap-1 cursor-pointer shrink-0 transition-colors"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>Baru</span>
-            </button>
-          </div>
+            {/* Checkbox select all */}
+            {filteredAlbums.length > 0 && selectedAlbumSlugs.length > 0 && (
+              <div className="flex items-center gap-2 px-2 py-1 bg-muted/20 border border-border/40 rounded-lg text-xs animate-in fade-in slide-in-from-top-1 duration-200">
+                <Checkbox
+                  id="select-all"
+                  checked={isAllSelected}
+                  onCheckedChange={(checked) => handleSelectAll(!!checked)}
+                  className="rounded border-border text-primary focus:ring-primary h-3.5 w-3.5 cursor-pointer"
+                />
+                <label htmlFor="select-all" className="font-semibold text-muted-foreground cursor-pointer select-none">
+                  Pilih Semua Halaman Ini
+                </label>
+              </div>
+            )}
+          </>
         )}
       </CardHeader>
 
-      <CardContent className="flex-1 overflow-y-auto p-4 sm:py-0 space-y-3 bg-card/10 scrollbar-thin">
-        {activeMode === 'albums' && (
+      <CardContent className="flex-1 overflow-y-auto px-0 sm:px-5 space-y-3 scrollbar-thin bg-transparent sm:bg-card/10">
+        {activeMode === 'software' ? (
+          <div className="flex-1 overflow-y-auto pr-1 scrollbar-none">
+            <SoftwareManager
+              softwareTools={softwareTools}
+              softwareForm={softwareForm}
+              setSoftwareForm={setSoftwareForm}
+              useOriginalColor={useOriginalColor}
+              setUseOriginalColor={setUseOriginalColor}
+              editingSoftwareId={editingSoftwareId}
+              setEditingSoftwareId={setEditingSoftwareId}
+              softwareSvgFile={softwareSvgFile}
+              setSoftwareSvgFile={setSoftwareSvgFile}
+              softwareMsg={softwareMsg}
+              setSoftwareMsg={setSoftwareMsg}
+              handleSaveSoftware={handleSaveSoftware}
+              handleDeleteSoftware={handleDeleteSoftware}
+              showForm={false}
+              showList={true}
+            />
+          </div>
+        ) : (
           <>
             {/* Form Tambah Album */}
             {showCreateAlbum && (
-              <form onSubmit={handleCreateAlbum} className="p-4 border border-border/60 rounded-xl bg-muted/30 space-y-3 shrink-0 animate-in fade-in-30 mb-3">
+              <form onSubmit={handleCreateAlbum} className="p-4 border border-border/60 rounded-xl bg-muted/30 space-y-3 shrink-0 animate-in fade-in-30 mb-3 mx-4 sm:mx-0">
                 <h4 className="text-xs font-bold text-foreground">Buat Album Baru</h4>
                 <div className="grid grid-cols-1 gap-2.5">
                   <div className="grid gap-1">
@@ -263,39 +287,13 @@ export function AlbumList({
             )}
 
             {createAlbumMsg && (
-              <div className="p-2.5 text-xs bg-primary/10 border border-primary/20 rounded-xl text-primary font-medium shrink-0 mb-3">
+              <div className="p-2.5 text-xs bg-primary/10 border border-primary/20 rounded-xl text-primary font-medium shrink-0 mb-3 mx-4 sm:mx-0">
                 {createAlbumMsg}
               </div>
             )}
 
-            {/* Bulk Actions Toolbar */}
-            {filteredAlbums.length > 0 && (
-              <div className="flex items-center justify-between p-3 bg-muted/30 border border-border/40 rounded-xl shrink-0 mb-3">
-                <label className="flex items-center gap-2.5 cursor-pointer text-xs font-medium text-muted-foreground select-none">
-                  <Checkbox
-                    checked={isAllSelected}
-                    onCheckedChange={handleSelectAll}
-                    className="rounded border-border"
-                  />
-                  <span>Pilih Semua Halaman Ini</span>
-                </label>
-
-                {selectedAlbumSlugs.length > 0 && (
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={triggerBulkDeleteAlbums}
-                    className="h-8 gap-1.5 px-3 rounded-lg text-xs font-bold transition-all shadow-sm flex items-center justify-center bg-red-600 hover:bg-red-500 text-white cursor-pointer"
-                  >
-                    <Trash2 className="size-3.5" />
-                    Hapus ({selectedAlbumSlugs.length})
-                  </Button>
-                )}
-              </div>
-            )}
-
             {/* Album list scroll area */}
-            <div className="space-y-2 pr-1 scrollbar-none">
+            <div className="space-y-3 scrollbar-none px-0 sm:px-0 pb-4 sm:pb-0">
               {filteredAlbums.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-center text-muted-foreground bg-muted/10 rounded-2xl border border-dashed border-border/60">
                   <Folder className="size-10 mb-3 opacity-40 text-muted-foreground" />
@@ -312,36 +310,34 @@ export function AlbumList({
                   return (
                     <div
                       key={album.albumSlug}
-                      className={`flex items-center gap-3 w-full p-3.5 rounded-xl border transition-all relative group/card ${isSelected
-                        ? 'bg-primary/5 border-primary/40 text-foreground shadow-xs'
-                        : 'bg-card hover:bg-muted/40 border-border/60'
+                      onClick={() => onSelectAlbum(album)}
+                      className={`group flex items-start gap-3 w-full p-3 rounded-xl border transition-all relative cursor-pointer ${isSelected
+                        ? 'bg-primary/5 border-primary shadow-xs'
+                        : 'bg-muted/10 border-border/40 hover:bg-muted/30 hover:border-border/80'
                         }`}
                     >
                       {/* Checkbox (Stops propagation to avoid select card click) */}
                       <div
-                        className="shrink-0 flex items-center justify-center z-10"
+                        className="mt-0.5"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <Checkbox
                           checked={isChecked}
                           onCheckedChange={(checked) => handleSelectRow(album.albumSlug, !!checked)}
-                          className="rounded border-border"
+                          className="rounded border-border text-primary focus:ring-primary h-3.5 w-3.5 cursor-pointer"
                         />
                       </div>
 
-                      {/* Clickable Area for Album Detail */}
-                      <div
-                        onClick={() => onSelectAlbum(album)}
-                        className="flex-1 flex flex-col gap-1.5 cursor-pointer min-w-0"
-                      >
+                      {/* Info & Content Area */}
+                      <div className="flex-1 min-w-0 space-y-1">
                         <div className="flex items-center justify-between gap-1.5">
-                          <h4 className="font-semibold text-sm text-foreground flex items-center gap-2 truncate group-hover/card:text-primary transition-colors min-w-0">
+                          <h4 className="font-bold text-xs sm:text-sm text-foreground flex items-center gap-2 truncate group-hover:text-primary transition-colors min-w-0">
                             <span className="truncate">{album.title}</span>
                             <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded font-mono text-muted-foreground font-normal shrink-0">
                               {album.albumSlug}
                             </span>
                           </h4>
-                          <div className="flex items-center gap-1 shrink-0 z-10" onClick={(e) => e.stopPropagation()}>
+                          <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
                             {/* Star featured button */}
                             <button
                               type="button"
@@ -371,7 +367,8 @@ export function AlbumList({
                             </button>
                           </div>
                         </div>
-                        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground flex-wrap">
+
+                        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground flex-wrap pt-0.5">
                           <div className="flex items-center gap-2">
                             <span className="flex items-center gap-1 font-mono text-[11px]">
                               <FileCode className="h-3 w-3 shrink-0" />
@@ -432,28 +429,6 @@ export function AlbumList({
               )}
             </div>
           </>
-        )}
-
-        {activeMode === 'software' && (
-          <div className="flex-1 overflow-y-auto pr-1 scrollbar-none">
-            <SoftwareManager
-              softwareTools={softwareTools}
-              softwareForm={softwareForm}
-              setSoftwareForm={setSoftwareForm}
-              useOriginalColor={useOriginalColor}
-              setUseOriginalColor={setUseOriginalColor}
-              editingSoftwareId={editingSoftwareId}
-              setEditingSoftwareId={setEditingSoftwareId}
-              softwareSvgFile={softwareSvgFile}
-              setSoftwareSvgFile={setSoftwareSvgFile}
-              softwareMsg={softwareMsg}
-              setSoftwareMsg={setSoftwareMsg}
-              handleSaveSoftware={handleSaveSoftware}
-              handleDeleteSoftware={handleDeleteSoftware}
-              showForm={false}
-              showList={true}
-            />
-          </div>
         )}
       </CardContent>
     </Card>

@@ -153,3 +153,6 @@ adopsi fitur featured, Dropdown Pencarian dan sembunyikan dari publik (show hidd
 tugas 2
 adopsi styling, padding, tampilan, animasi, warna, modal yang terbuka di tampilan mobile, section kanan yang kosong secara default lengkap dengan informasi dan icon folder, styling section kiri(title, filter pencarian, gaya list yang tersedia, checkbox yang tersembunyi(untuk GalleryDashboard lengkap dengan icon mata dan featured(ChatLogDashboard tidak perlu featured dan show/hidden karena hanya riwayat)) ) , dari ProjectDashboard kedalam GalleryDashboard dan ChatLogDashboard
 buat plan yang akan dikerjakan
+
+
+adopsi styling dan layouting pada ProjectDashboard, penempatan tombol (+ Baru), tombol master teknologi, sistem checkbox all yang baru muncul saat minimal ada 1 checkbox yang aktif, tombol hapus yang muncul dari samping search bar. pada saat tampilan mobile layout, padding, penempatan komponen komponen nya samakan. adopsi semua itu ke GalleryDashboard, buat dulu plan rinci apa yang akan anda lakukan
