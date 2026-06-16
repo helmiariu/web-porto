@@ -78,9 +78,12 @@ import { users, softwareTools, albumMetadata, webAnalytics, aiChatMessages, acti
 
 // Helper check admin
 const isAdmin = async (c: any) => {
+  const cfEnv = getCfEnv();
   const isLocalhost = c.req.header("host")?.includes("localhost") || 
                       c.req.header("host")?.includes("127.0.0.1") || 
-                      c.req.header("host")?.includes("8787");
+                      c.req.header("host")?.includes("8787") ||
+                      cfEnv?.IS_LOCAL === "true" ||
+                      c.env?.IS_LOCAL === "true";
   
   let email = c.req.header("Cf-Access-Authenticated-User-Email") || 
               c.req.raw.headers.get("cf-access-authenticated-user-email");
@@ -93,7 +96,7 @@ const isAdmin = async (c: any) => {
      } catch (e) {}
   }
 
-  console.log(`[isAdmin Debug] email: "${email}", isLocalhost: ${isLocalhost}`);
+  console.log(`[isAdmin Debug] email: "${email}", isLocalhost: ${isLocalhost}, cfEnv.IS_LOCAL: ${cfEnv?.IS_LOCAL}, c.env.IS_LOCAL: ${c.env?.IS_LOCAL}`);
 
   if (isLocalhost && !email) {
      return true; // Dev bypass

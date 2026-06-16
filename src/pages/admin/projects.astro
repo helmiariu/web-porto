@@ -3,7 +3,7 @@
 import { getSession } from "auth-astro/server";
 import { drizzle } from "drizzle-orm/d1";
 import { eq } from "drizzle-orm";
-import { getDB } from "@lib/cloudflare";
+import { getDB, getCfEnv } from "@lib/cloudflare";
 import { users } from "../../db/schema";
 import DashboardLayout from "../../layouts/DashboardLayout.astro";
 import { ProjectDashboard } from "../../components/dashboard/ProjectDashboard/ProjectDashboard";
@@ -13,8 +13,11 @@ export const prerender = false;
 // 1. Authenticate via Cloudflare Access (Zero Trust) dengan Local Dev Fallback
 let email = Astro.request.headers.get("Cf-Access-Authenticated-User-Email");
 
+const cfEnv = getCfEnv();
 const isLocalhost =
-  Astro.url.hostname === "localhost" || Astro.url.hostname === "127.0.0.1";
+  Astro.url.hostname === "localhost" ||
+  Astro.url.hostname === "127.0.0.1" ||
+  cfEnv?.IS_LOCAL === "true";
 
 if (isLocalhost && !email) {
   // Ambil email dari session auth-astro jika ada, atau gunakan default mock admin email
