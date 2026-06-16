@@ -818,7 +818,7 @@ export function GalleryDashboard() {
             />
           ) : activeMode === 'software' ? (
             <div className="flex-grow flex flex-col h-full overflow-hidden">
-              <div className="px-6 py-2 sm:py-4 border-b border-border/60 bg-muted/20 flex items-center justify-between gap-4 shrink-0">
+              <div className="px-6 py-4 sm:py-4 border-b border-border/60 bg-muted/20 flex items-center justify-between gap-4 shrink-0">
                 <div>
                   <h4 className="font-bold text-sm text-foreground">
                     Kelola Software Master

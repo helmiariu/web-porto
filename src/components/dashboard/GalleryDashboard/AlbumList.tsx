@@ -212,7 +212,7 @@ export function AlbumList({
         )}
       </CardHeader>
 
-      <CardContent className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-card/10 scrollbar-thin">
+      <CardContent className="flex-1 overflow-y-auto p-4 sm:py-0 space-y-3 bg-card/10 scrollbar-thin">
         {activeMode === 'albums' && (
           <>
             {/* Form Tambah Album */}

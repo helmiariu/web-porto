@@ -28,6 +28,10 @@ head_sampling_rate = 1
 binding = "prod-web-porto"
 id = "76bea9b089d24d238e818a3059b511ee"
 
+[[kv_namespaces]]
+binding = "SESSION"
+id = "afe3bbe4dd5d446c908154f9446907dd"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "prod-porto-db"
