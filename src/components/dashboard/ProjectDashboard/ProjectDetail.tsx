@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Save, Upload, X, Check, Star, Eye, Edit } from 'lucide-react';
+import { Save, Upload, X, Check, Star, Eye, EyeOff, Edit } from 'lucide-react';
 import { Icon } from '@iconify/react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
 import { ProjectDetailRenderer } from '../../components/ProjectDetailRenderer';
@@ -26,6 +26,7 @@ export function ProjectDetail({
   const [description, setDescription] = React.useState('');
   const [content, setContent] = React.useState('');
   const [isFeatured, setIsFeatured] = React.useState(false);
+  const [isHidden, setIsHidden] = React.useState(false);
   const [selectedTechs, setSelectedTechs] = React.useState<string[]>([]);
   const [heroImageUrl, setHeroImageUrl] = React.useState('');
   const [imageFile, setImageFile] = React.useState<File | null>(null);
@@ -33,6 +34,7 @@ export function ProjectDetail({
 
   // UI States
   const [showTechDropdown, setShowTechDropdown] = React.useState(false);
+  const [searchTechQuery, setSearchTechQuery] = React.useState('');
   const [activeTab, setActiveTab] = React.useState<'edit' | 'preview'>('edit');
   const [msg, setMsg] = React.useState('');
 
@@ -40,12 +42,39 @@ export function ProjectDetail({
 
   // Load project values into state
   React.useEffect(() => {
+    // Coba muat dari draft sessionStorage terlebih dahulu
+    const draftStr = sessionStorage.getItem('admin_project_draft');
+    if (draftStr) {
+      try {
+        const draft = JSON.parse(draftStr);
+        const currentId = selectedProject ? selectedProject.id : null;
+        if (draft.projectId === currentId) {
+          setTitle(draft.title || '');
+          setSlug(draft.slug || '');
+          setDescription(draft.description || '');
+          setContent(draft.content || '');
+          setIsFeatured(draft.isFeatured || false);
+          setIsHidden(draft.isHidden || false);
+          setSelectedTechs(draft.selectedTechs || []);
+          setHeroImageUrl(draft.heroImageUrl || '');
+          setImageFile(null);
+          setImagePreview(draft.imagePreview || '');
+          setMsg('');
+          setActiveTab('edit');
+          return;
+        }
+      } catch (e) {
+        console.error("Gagal memuat draft proyek dari sessionStorage:", e);
+      }
+    }
+
     if (selectedProject) {
       setTitle(selectedProject.title);
       setSlug(selectedProject.slug);
       setDescription(selectedProject.description);
       setContent(selectedProject.content);
       setIsFeatured(selectedProject.isFeatured);
+      setIsHidden(selectedProject.isHidden || false);
       setHeroImageUrl(selectedProject.heroImage);
       setImageFile(null);
       setImagePreview(selectedProject.heroImage);
@@ -62,6 +91,7 @@ export function ProjectDetail({
       setDescription('');
       setContent('');
       setIsFeatured(false);
+      setIsHidden(false);
       setHeroImageUrl('');
       setImageFile(null);
       setImagePreview('');
@@ -70,6 +100,23 @@ export function ProjectDetail({
     setMsg('');
     setActiveTab('edit');
   }, [selectedProject]);
+
+  // Simpan draft secara real-time ke sessionStorage
+  React.useEffect(() => {
+    const draft = {
+      projectId: selectedProject ? selectedProject.id : null,
+      title,
+      slug,
+      description,
+      content,
+      isFeatured,
+      isHidden,
+      selectedTechs,
+      heroImageUrl,
+      imagePreview
+    };
+    sessionStorage.setItem('admin_project_draft', JSON.stringify(draft));
+  }, [selectedProject, title, slug, description, content, isFeatured, isHidden, selectedTechs, heroImageUrl, imagePreview]);
 
   // Handle title change and auto-generate slug
   const handleTitleChange = (val: string) => {
@@ -176,6 +223,7 @@ export function ProjectDetail({
     formData.append('content', content);
     formData.append('techStack', JSON.stringify(selectedTechs));
     formData.append('isFeatured', isFeatured ? 'true' : 'false');
+    formData.append('isHidden', isHidden ? 'true' : 'false');
 
     if (imageFile) {
       formData.append('file', imageFile);
@@ -185,6 +233,7 @@ export function ProjectDetail({
 
     try {
       await onSave(formData);
+      sessionStorage.removeItem('admin_project_draft');
       setMsg('Proyek berhasil disimpan!');
       setTimeout(() => setMsg(''), 3000);
     } catch (err: any) {
@@ -337,29 +386,51 @@ export function ProjectDetail({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
                 <div className="grid gap-1.5 relative">
                   <label className="text-xs font-semibold text-foreground">Teknologi / Stack Pendukung</label>
-                  <button
-                    type="button"
-                    onClick={() => setShowTechDropdown(!showTechDropdown)}
-                    className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-left shadow-xs flex items-center justify-between cursor-pointer focus:outline-none transition-colors"
-                  >
-                    <span className="truncate">
-                      {selectedTechs.length === 0
-                        ? 'Pilih teknologi stack...'
-                        : `${selectedTechs.length} teknologi terpilih`}
-                    </span>
-                    <span className="text-muted-foreground text-[10px]">▼</span>
-                  </button>
+                  {showTechDropdown ? (
+                    <input
+                      type="text"
+                      autoFocus
+                      value={searchTechQuery}
+                      onChange={(e) => setSearchTechQuery(e.target.value)}
+                      placeholder="Ketik untuk mencari teknologi..."
+                      className="h-9 w-full rounded-lg border border-primary bg-background px-3 text-xs shadow-xs focus:outline-none focus:ring-1 focus:ring-primary transition-colors text-foreground"
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setShowTechDropdown(true)}
+                      className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-left shadow-xs flex items-center justify-between cursor-pointer focus:outline-none transition-colors"
+                    >
+                      <span className="truncate">
+                        {selectedTechs.length === 0
+                          ? 'Pilih teknologi stack...'
+                          : `${selectedTechs.length} teknologi terpilih`}
+                      </span>
+                      <span className="text-muted-foreground text-[10px]">▼</span>
+                    </button>
+                  )}
 
                   {showTechDropdown && (
                     <>
-                      <div className="fixed inset-0 z-40" onClick={() => setShowTechDropdown(false)} />
+                      <div className="fixed inset-0 z-40" onClick={() => { setShowTechDropdown(false); setSearchTechQuery(''); }} />
                       <div className="absolute top-full left-0 right-0 mt-1.5 z-50 rounded-lg border border-border bg-popover text-popover-foreground shadow-md max-h-60 overflow-y-auto p-1.5 space-y-1 animate-in fade-in-30">
-                        {softwareTools.length === 0 ? (
-                          <p className="text-xs text-muted-foreground p-3 text-center">
-                            Belum ada master teknologi terdaftar. Buat di tab "Master Teknologi" terlebih dahulu.
-                          </p>
-                        ) : (
-                          softwareTools.map((tool) => {
+                        {(() => {
+                          const query = searchTechQuery.toLowerCase().trim();
+                          const filteredTools = query
+                            ? softwareTools.filter((t) => t.name.toLowerCase().includes(query))
+                            : softwareTools;
+
+                          if (filteredTools.length === 0) {
+                            return (
+                              <p className="text-xs text-muted-foreground p-3 text-center">
+                                {softwareTools.length === 0
+                                  ? 'Belum ada master teknologi terdaftar. Buat di tab "Master Teknologi" terlebih dahulu.'
+                                  : 'Tidak ada teknologi yang cocok.'}
+                              </p>
+                            );
+                          }
+
+                          return filteredTools.map((tool) => {
                             const isChecked = selectedTechs.includes(tool.slug);
                             return (
                               <div
@@ -401,29 +472,54 @@ export function ProjectDetail({
                                 <span className="truncate">{tool.name}</span>
                               </div>
                             );
-                          })
-                        )}
+                          });
+                        })()}
                       </div>
                     </>
                   )}
                 </div>
 
-                {/* Featured project switch */}
-                <div className="flex items-center gap-2 mt-4.5">
-                  <input
-                    type="checkbox"
-                    id="isFeatured"
-                    checked={isFeatured}
-                    onChange={(e) => setIsFeatured(e.target.checked)}
-                    className="rounded border-border text-primary focus:ring-primary h-4.5 w-4.5 cursor-pointer"
-                  />
-                  <label
-                    htmlFor="isFeatured"
-                    className="text-xs font-bold cursor-pointer select-none flex items-center gap-1.5 text-foreground"
-                  >
-                    <Star className={`h-4.5 w-4.5 ${isFeatured ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground'}`} />
-                    <span>Jadikan Proyek Unggulan (Featured Project)</span>
-                  </label>
+                {/* Featured & Hidden option container */}
+                <div className="flex flex-col sm:flex-row gap-4.5 mt-2 md:mt-0">
+                  {/* Featured project switch */}
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      id="isFeatured"
+                      checked={isFeatured}
+                      onChange={(e) => setIsFeatured(e.target.checked)}
+                      className="rounded border-border text-primary focus:ring-primary h-4.5 w-4.5 cursor-pointer"
+                    />
+                    <label
+                      htmlFor="isFeatured"
+                      className="text-xs font-bold cursor-pointer select-none flex items-center gap-1.5 text-foreground"
+                    >
+                      <Star className={`h-4.5 w-4.5 ${isFeatured ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground'}`} />
+                      <span>Featured Project</span>
+                    </label>
+                  </div>
+
+                  {/* Hidden project switch */}
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      id="isHidden"
+                      checked={isHidden}
+                      onChange={(e) => setIsHidden(e.target.checked)}
+                      className="rounded border-border text-primary focus:ring-primary h-4.5 w-4.5 cursor-pointer"
+                    />
+                    <label
+                      htmlFor="isHidden"
+                      className="text-xs font-bold cursor-pointer select-none flex items-center gap-1.5 text-foreground animate-pulse-slow"
+                    >
+                      {isHidden ? (
+                        <EyeOff className="h-4.5 w-4.5 text-destructive" />
+                      ) : (
+                        <Eye className="h-4.5 w-4.5 text-muted-foreground" />
+                      )}
+                      <span>Sembunyikan dari Publik</span>
+                    </label>
+                  </div>
                 </div>
               </div>
 

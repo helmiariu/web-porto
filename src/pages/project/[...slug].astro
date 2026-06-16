@@ -21,7 +21,7 @@ const db = drizzle(rawDb);
 
 // Query project details from D1
 const projectList = await db.select().from(projects).where(eq(projects.slug, slug)).limit(1);
-if (projectList.length === 0) {
+if (projectList.length === 0 || projectList[0].isHidden) {
   return Astro.redirect("/404");
 }
 const project = projectList[0];

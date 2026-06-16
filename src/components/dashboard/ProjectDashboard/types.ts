@@ -9,6 +9,7 @@ export interface Project {
   content: string;
   techStack: string; // JSON string of slugs: string[]
   isFeatured: boolean;
+  isHidden: boolean;
   createdAt?: string;
 }
 

@@ -6,6 +6,7 @@ import { ProjectCard } from "@components/components/ProjectCard";
 
 import { getDB } from "@lib/cloudflare";
 import { drizzle } from "drizzle-orm/d1";
+import { eq } from "drizzle-orm";
 import { projects } from "@/db/schema";
 
 // Fetch all project entries from D1 Database
@@ -13,7 +14,7 @@ const rawDb = getDB();
 const db = drizzle(rawDb);
 let dbProjects: any[] = [];
 try {
-  dbProjects = await db.select().from(projects);
+  dbProjects = await db.select().from(projects).where(eq(projects.isHidden, false));
 } catch (e) {
   console.error("Gagal mengambil proyek dari D1:", e);
 }

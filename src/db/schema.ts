@@ -96,6 +96,7 @@ export const projects = sqliteTable("projects", {
   content: text("content").notNull(),
   techStack: text("tech_stack").notNull(), // JSON string representing slugs or objects
   isFeatured: integer("is_featured", { mode: "boolean" }).default(false).notNull(),
+  isHidden: integer("is_hidden", { mode: "boolean" }).default(false).notNull(),
   createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
 });
 

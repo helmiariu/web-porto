@@ -43,6 +43,13 @@
       "when": 1781578875470,
       "tag": "0005_silly_cloak",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1781590099782,
+      "tag": "0006_first_boom_boom",
+      "breakpoints": true
     }
   ]
 }

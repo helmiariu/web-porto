@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { AlertTriangle, Folder, X } from 'lucide-react';
+import { AlertTriangle, Folder, X, Eye, EyeOff } from 'lucide-react';
 import { Toaster } from '../../ui/sonner';
 import { toast } from 'sonner';
 import {
@@ -35,8 +35,8 @@ export function ProjectDashboard() {
   const [openDeleteAlert, setOpenDeleteAlert] = React.useState<boolean>(false);
   const [isDeleting, setIsDeleting] = React.useState<boolean>(false);
 
-  // Active Mode ('projects' | 'software')
-  const [activeMode, setActiveMode] = React.useState<'projects' | 'software'>('projects');
+  // Active Mode ('empty' | 'projects' | 'software')
+  const [activeMode, setActiveMode] = React.useState<'empty' | 'projects' | 'software'>('empty');
 
   // Software Manager form states (mimics softwaremanager.tsx)
   const [softwareForm, setSoftwareForm] = React.useState<SoftwareTool>({
@@ -50,6 +50,27 @@ export function ProjectDashboard() {
   const [editingSoftwareId, setEditingSoftwareId] = React.useState<number | null>(null);
   const [softwareSvgFile, setSoftwareSvgFile] = React.useState<File | null>(null);
   const [softwareMsg, setSoftwareMsg] = React.useState('');
+
+  // Helper untuk update state dashboard dan sessionStorage sekaligus
+  const updateDashboardState = (mode: 'empty' | 'projects' | 'software', proj: Project | null) => {
+    setActiveMode(mode);
+    setSelectedProject(proj);
+    sessionStorage.setItem('admin_project_dashboard_state', JSON.stringify({ mode, selectedProj: proj }));
+  };
+
+  // Muat status dashboard dari sessionStorage saat pertama kali di-mount
+  React.useEffect(() => {
+    const savedState = sessionStorage.getItem('admin_project_dashboard_state');
+    if (savedState) {
+      try {
+        const { mode, selectedProj } = JSON.parse(savedState);
+        if (mode) setActiveMode(mode);
+        if (selectedProj) setSelectedProject(selectedProj);
+      } catch (e) {
+        console.error("Gagal membaca dashboard state dari sessionStorage:", e);
+      }
+    }
+  }, []);
 
   // Saving project state
   const [savingProject, setSavingProject] = React.useState(false);
@@ -87,16 +108,24 @@ export function ProjectDashboard() {
     fetchData();
   }, []);
 
+  // Sinkronkan data selectedProject dari list segar yang diambil dari DB
+  React.useEffect(() => {
+    if (projects.length > 0 && selectedProject) {
+      const fresh = projects.find(p => p.id === selectedProject.id);
+      if (fresh) {
+        setSelectedProject(fresh);
+      }
+    }
+  }, [projects]);
+
   // Set project for editing
   const handleSelectProject = (project: Project) => {
-    setSelectedProject(project);
-    setActiveMode('projects');
+    updateDashboardState('projects', project);
   };
 
   // Switch to new project form
   const handleAddNewProject = () => {
-    setSelectedProject(null);
-    setActiveMode('projects');
+    updateDashboardState('projects', null);
   };
 
   // Toggle Featured Project directly from List row
@@ -123,11 +152,51 @@ export function ProjectDashboard() {
         toast.success(`Status unggulan proyek "${proj.title}" berhasil diperbarui.`);
         setProjects(prev => prev.map(p => p.id === id ? { ...p, isFeatured: !currentVal } : p));
         if (selectedProject?.id === id) {
-          setSelectedProject({ ...selectedProject, isFeatured: !currentVal });
+          const updated = { ...selectedProject, isFeatured: !currentVal };
+          setSelectedProject(updated);
+          sessionStorage.setItem('admin_project_dashboard_state', JSON.stringify({ mode: activeMode, selectedProj: updated }));
         }
       } else {
         const err = await res.json();
         toast.error(err.error || "Gagal mengubah status unggulan.");
+      }
+    } catch (err) {
+      toast.error("Koneksi gagal.");
+    }
+  };
+
+  // Toggle Hidden Project directly from List row
+  const handleToggleHidden = async (id: number, currentVal: boolean) => {
+    const proj = projects.find(p => p.id === id);
+    if (!proj) return;
+
+    try {
+      const formData = new FormData();
+      formData.append('title', proj.title);
+      formData.append('slug', proj.slug);
+      formData.append('description', proj.description);
+      formData.append('content', proj.content);
+      formData.append('techStack', proj.techStack);
+      formData.append('isFeatured', proj.isFeatured ? 'true' : 'false');
+      formData.append('isHidden', (!currentVal) ? 'true' : 'false');
+      formData.append('heroImage', proj.heroImage);
+
+      const res = await fetch(`/api/admin/projects/${id}`, {
+        method: 'PUT',
+        body: formData
+      });
+
+      if (res.ok) {
+        toast.success(`Status visibilitas proyek "${proj.title}" berhasil diperbarui.`);
+        setProjects(prev => prev.map(p => p.id === id ? { ...p, isHidden: !currentVal } : p));
+        if (selectedProject?.id === id) {
+          const updated = { ...selectedProject, isHidden: !currentVal };
+          setSelectedProject(updated);
+          sessionStorage.setItem('admin_project_dashboard_state', JSON.stringify({ mode: activeMode, selectedProj: updated }));
+        }
+      } else {
+        const err = await res.json();
+        toast.error(err.error || "Gagal mengubah status visibilitas.");
       }
     } catch (err) {
       toast.error("Koneksi gagal.");
@@ -155,11 +224,15 @@ export function ProjectDashboard() {
         
         // If creating new, select the newly created slug (or reset)
         if (!isEdit) {
-          setSelectedProject(null);
+          updateDashboardState('empty', null);
+          sessionStorage.removeItem('admin_project_draft');
         } else {
           // Keep editing updated version
           const updated = projects.find(p => p.id === parseInt(id as string));
-          if (updated) setSelectedProject(updated);
+          if (updated) {
+            setSelectedProject(updated);
+            sessionStorage.setItem('admin_project_dashboard_state', JSON.stringify({ mode: activeMode, selectedProj: updated }));
+          }
         }
       } else {
         const err = await res.json();
@@ -202,7 +275,8 @@ export function ProjectDashboard() {
         
         // Deselect if editing one of the deleted items
         if (selectedProject && selectedProjectIds.includes(selectedProject.id!)) {
-          setSelectedProject(null);
+          updateDashboardState('empty', null);
+          sessionStorage.removeItem('admin_project_draft');
         }
         setSelectedProjectIds([]);
       } else {
@@ -357,13 +431,28 @@ export function ProjectDashboard() {
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
           activeMode={activeMode}
-          setActiveMode={setActiveMode}
+          setActiveMode={(mode) => updateDashboardState(mode, null)}
           onToggleFeatured={handleToggleFeatured}
+          onToggleHidden={handleToggleHidden}
         />
 
         {/* Right Panel: Project Editor Form OR Master Software Manager */}
-        <div className={`lg:col-span-7 xl:col-span-8 flex flex-col h-full bg-card/40 rounded-2xl border border-border/60 overflow-hidden shadow-xs ${isShowRightPanel ? 'flex' : 'hidden lg:flex'}`}>
-          {activeMode === 'software' ? (
+        <div className={
+          activeMode === 'empty'
+            ? "hidden lg:col-span-7 xl:col-span-8 lg:flex flex-col h-full bg-card/40 rounded-2xl border border-border/60 overflow-hidden shadow-xs"
+            : "fixed inset-0 z-50 bg-background flex flex-col w-full h-full p-0 m-0 rounded-none border-none animate-in fade-in duration-200 lg:relative lg:inset-auto lg:z-0 lg:col-span-7 xl:col-span-8 lg:bg-card/40 lg:rounded-2xl lg:border lg:border-border/60 lg:shadow-xs lg:flex"
+        }>
+          {activeMode === 'empty' ? (
+            <div className="flex-grow flex flex-col items-center justify-center h-full p-8 text-center bg-card/10">
+              <div className="size-16 rounded-2xl bg-muted/20 border border-border/30 flex items-center justify-center text-muted-foreground/60 mb-4 animate-in fade-in zoom-in duration-300">
+                <Folder className="h-8 w-8" />
+              </div>
+              <h3 className="font-bold text-sm text-foreground mb-1">Belum Ada Proyek Terpilih</h3>
+              <p className="text-xs text-muted-foreground max-w-xs leading-relaxed">
+                Silakan pilih salah satu proyek dari daftar di sebelah kiri untuk mengedit, atau klik tombol <strong className="text-primary font-semibold">Baru</strong> untuk membuat proyek baru.
+              </p>
+            </div>
+          ) : activeMode === 'software' ? (
             <div className="flex-grow flex flex-col h-full overflow-hidden">
               <div className="px-6 py-4 border-b border-border/60 bg-muted/20 flex items-center justify-between gap-4 shrink-0">
                 <div>
@@ -375,7 +464,7 @@ export function ProjectDashboard() {
                   </p>
                 </div>
                 <button
-                  onClick={() => setActiveMode('projects')}
+                  onClick={() => updateDashboardState('empty', null)}
                   className="text-muted-foreground hover:text-foreground p-1 rounded-lg hover:bg-muted cursor-pointer transition-colors"
                   title="Tutup & Kembali"
                 >
@@ -408,7 +497,7 @@ export function ProjectDashboard() {
             <ProjectDetail
               selectedProject={selectedProject}
               softwareTools={softwareTools}
-              onClose={() => setSelectedProject(null)}
+              onClose={() => updateDashboardState('empty', null)}
               onSave={handleSaveProject}
               saving={savingProject}
             />

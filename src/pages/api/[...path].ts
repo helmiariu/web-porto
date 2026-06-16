@@ -941,6 +941,7 @@ app.post("/admin/projects", async (c) => {
     const content = body.content as string;
     const techStack = body.techStack as string; // JSON string
     const isFeaturedStr = body.isFeatured as string; // 'true' | 'false'
+    const isHiddenStr = body.isHidden as string; // 'true' | 'false'
     const file = body.file as File;
     let heroImage = body.heroImage as string;
 
@@ -950,6 +951,7 @@ app.post("/admin/projects", async (c) => {
 
     const cleanSlug = slug.toLowerCase().replace(/[^a-z0-9-]/g, "");
     const isFeatured = isFeaturedStr === "true";
+    const isHidden = isHiddenStr === "true";
 
     // Handle file upload jika ada file kustom
     if (file && file.size > 0) {
@@ -988,6 +990,7 @@ app.post("/admin/projects", async (c) => {
       content,
       techStack: techStack || "[]",
       isFeatured,
+      isHidden,
     });
 
     try {
@@ -1017,6 +1020,7 @@ app.put("/api/admin/projects/:id", async (c) => {
     const content = body.content as string;
     const techStack = body.techStack as string; // JSON string
     const isFeaturedStr = body.isFeatured as string; // 'true' | 'false'
+    const isHiddenStr = body.isHidden as string; // 'true' | 'false'
     const file = body.file as File;
     let heroImage = body.heroImage as string;
 
@@ -1026,6 +1030,7 @@ app.put("/api/admin/projects/:id", async (c) => {
 
     const cleanSlug = slug.toLowerCase().replace(/[^a-z0-9-]/g, "");
     const isFeatured = isFeaturedStr === "true";
+    const isHidden = isHiddenStr === "true";
 
     // Handle file upload jika ada file baru diunggah
     if (file && file.size > 0) {
@@ -1061,6 +1066,7 @@ app.put("/api/admin/projects/:id", async (c) => {
         content,
         techStack: techStack || "[]",
         isFeatured,
+        isHidden,
       })
       .where(eq(projects.id, id));
 

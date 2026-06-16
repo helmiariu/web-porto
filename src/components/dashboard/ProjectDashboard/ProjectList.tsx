@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Search, Plus, Trash2, Pin, Star } from 'lucide-react';
+import { Search, Plus, Trash2, Pin, Star, Eye, EyeOff } from 'lucide-react';
 import { Icon } from '@iconify/react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Checkbox } from '../../ui/checkbox';
@@ -16,9 +16,10 @@ interface ProjectListProps {
   triggerBulkDelete: () => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
-  activeMode: 'projects' | 'software';
-  setActiveMode: (mode: 'projects' | 'software') => void;
+  activeMode: 'empty' | 'projects' | 'software';
+  setActiveMode: (mode: 'empty' | 'projects' | 'software') => void;
   onToggleFeatured: (id: number, currentVal: boolean) => void;
+  onToggleHidden: (id: number, currentVal: boolean) => void;
 }
 
 export function ProjectList({
@@ -35,6 +36,7 @@ export function ProjectList({
   activeMode,
   setActiveMode,
   onToggleFeatured,
+  onToggleHidden,
 }: ProjectListProps) {
   const softwareMap = React.useMemo(() => {
     return new Map(softwareTools.map((t) => [t.slug, t]));
@@ -85,7 +87,7 @@ export function ProjectList({
           </CardTitle>
           <div className="flex items-center gap-1.5">
             <button
-              onClick={() => setActiveMode(activeMode === 'projects' ? 'software' : 'projects')}
+              onClick={() => setActiveMode(activeMode === 'software' ? 'empty' : 'software')}
               className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition-all cursor-pointer ${activeMode === 'software'
                 ? 'bg-primary text-primary-foreground border-primary'
                 : 'bg-background text-foreground border-border hover:bg-muted'
@@ -142,7 +144,7 @@ export function ProjectList({
         )}
       </CardHeader>
 
-      <CardContent className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2.5 scrollbar-thin bg-card/10">
+      <CardContent className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 scrollbar-thin bg-card/10">
         {filteredProjects.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
             <p className="text-xs">Tidak ada proyek ditemukan.</p>
@@ -194,23 +196,42 @@ export function ProjectList({
                     <h4 className="font-bold text-xs sm:text-sm text-foreground truncate group-hover:text-primary transition-colors">
                       {project.title}
                     </h4>
-                    {/* Featured toggle badge/star */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onToggleFeatured(project.id!, project.isFeatured);
-                      }}
-                      className="shrink-0 p-1 rounded-md hover:bg-muted cursor-pointer transition-colors"
-                      title={project.isFeatured ? 'Matikan Featured' : 'Aktifkan Featured'}
-                    >
-                      <Star
-                        className={`h-3.5 w-3.5 ${project.isFeatured
-                          ? 'fill-amber-400 text-amber-400 animate-pulse'
-                          : 'text-muted-foreground/40'
-                          }`}
-                      />
-                    </button>
+                    <div className="flex items-center gap-1 shrink-0">
+                      {/* Featured toggle badge/star */}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleFeatured(project.id!, project.isFeatured);
+                        }}
+                        className="p-1 rounded-md hover:bg-muted cursor-pointer transition-colors"
+                        title={project.isFeatured ? 'Matikan Featured' : 'Aktifkan Featured'}
+                      >
+                        <Star
+                          className={`h-3.5 w-3.5 ${project.isFeatured
+                            ? 'fill-amber-400 text-amber-400 animate-pulse'
+                            : 'text-muted-foreground/40'
+                            }`}
+                        />
+                      </button>
+
+                      {/* Visibility toggle button */}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleHidden(project.id!, !!project.isHidden);
+                        }}
+                        className="p-1 rounded-md hover:bg-muted cursor-pointer transition-colors"
+                        title={project.isHidden ? 'Tampilkan Proyek' : 'Sembunyikan Proyek'}
+                      >
+                        {project.isHidden ? (
+                          <EyeOff className="h-3.5 w-3.5 text-destructive" />
+                        ) : (
+                          <Eye className="h-3.5 w-3.5 text-muted-foreground/40 hover:text-muted-foreground" />
+                        )}
+                      </button>
+                    </div>
                   </div>
                   <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed">
                     {project.description}
