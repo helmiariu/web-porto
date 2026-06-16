@@ -7,6 +7,8 @@ import { Badge } from "@components/components/ui/badge";
 export interface TechItem {
   icon?: string;
   color?: string;
+  name?: string;
+  iconType?: string;
 }
 
 export interface ProjectData {
@@ -80,21 +82,44 @@ export function ProjectCard({ project, slug }: ProjectCardProps) {
               const isString = typeof tech === "string";
               const iconName = isString ? tech : tech.icon;
               const iconColor = isString ? undefined : tech.color;
+              const iconType = isString ? "iconify" : (tech.iconType || "iconify");
+              const techName = isString ? tech : (tech.name || iconName || "");
 
               if (!iconName) return null;
+
+              const cleanTitle = techName.split(":").pop()?.replace("-icon", "") || "";
 
               return (
                 <div
                   key={`${iconName}-${index}`}
-                  title={iconName.split(":").pop()?.replace("-icon", "")}
+                  title={cleanTitle}
                   className="flex items-center justify-center p-1 rounded hover:bg-muted border border-border/10 transition-all duration-200"
                 >
-                  {/* Ukuran icon diubah dari h-6 w-6 ke h-5 w-5 */}
-                  <Icon
-                    icon={iconName}
-                    className="h-5 w-5 shrink-0 transition-transform hover:scale-110"
-                    style={iconColor ? { color: iconColor } : undefined}
-                  />
+                  {iconType === "iconify" ? (
+                    <Icon
+                      icon={iconName}
+                      className="h-5 w-5 shrink-0 transition-transform hover:scale-110"
+                      style={iconColor ? { color: iconColor } : undefined}
+                    />
+                  ) : iconColor ? (
+                    <div
+                      className="h-5 w-5 shrink-0 transition-transform hover:scale-110"
+                      style={{
+                        backgroundColor: iconColor,
+                        WebkitMaskImage: `url(/api/assets/${iconName})`,
+                        maskImage: `url(/api/assets/${iconName})`,
+                        WebkitMaskSize: "contain",
+                        maskSize: "contain",
+                        WebkitMaskRepeat: "no-repeat",
+                      }}
+                    />
+                  ) : (
+                    <img
+                      src={`/api/assets/${iconName}`}
+                      alt={techName}
+                      className="h-5 w-5 shrink-0 object-contain transition-transform hover:scale-110"
+                    />
+                  )}
                 </div>
               );
             })}

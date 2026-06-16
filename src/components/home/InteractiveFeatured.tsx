@@ -9,6 +9,8 @@ import { cn } from "@components/lib/utils";
 export interface TechItem {
   icon?: string;
   color?: string;
+  name?: string;
+  iconType?: string;
 }
 
 export interface ProjectItem {
@@ -128,20 +130,44 @@ export function InteractiveFeatured({ projects, blogs, albums }: InteractiveFeat
                   const isString = typeof tech === "string";
                   const iconName = isString ? tech : tech.icon;
                   const iconColor = isString ? undefined : tech.color;
+                  const iconType = isString ? "iconify" : (tech.iconType || "iconify");
+                  const techName = isString ? tech : (tech.name || iconName || "");
 
                   if (!iconName) return null;
+
+                  const cleanTitle = techName.split(":").pop()?.replace("-icon", "") || "";
 
                   return (
                     <div
                       key={`${iconName}-${idx}`}
-                      title={iconName.split(":").pop()?.replace("-icon", "")}
+                      title={cleanTitle}
                       className="flex items-center justify-center p-1.5 rounded-lg bg-zinc-900/60 border border-white/5 transition-all hover:bg-zinc-800"
                     >
-                      <Icon
-                        icon={iconName}
-                        className="h-5 w-5 transition-transform group-hover:scale-110"
-                        style={iconColor ? { color: iconColor } : undefined}
-                      />
+                      {iconType === "iconify" ? (
+                        <Icon
+                          icon={iconName}
+                          className="h-5 w-5 transition-transform group-hover:scale-110"
+                          style={iconColor ? { color: iconColor } : undefined}
+                        />
+                      ) : iconColor ? (
+                        <div
+                          className="h-5 w-5 shrink-0 transition-transform group-hover:scale-110"
+                          style={{
+                            backgroundColor: iconColor,
+                            WebkitMaskImage: `url(/api/assets/${iconName})`,
+                            maskImage: `url(/api/assets/${iconName})`,
+                            WebkitMaskSize: "contain",
+                            maskSize: "contain",
+                            WebkitMaskRepeat: "no-repeat",
+                          }}
+                        />
+                      ) : (
+                        <img
+                          src={`/api/assets/${iconName}`}
+                          alt={techName}
+                          className="h-5 w-5 shrink-0 object-contain transition-transform group-hover:scale-110"
+                        />
+                      )}
                     </div>
                   );
                 })}
@@ -190,21 +216,50 @@ export function InteractiveFeatured({ projects, blogs, albums }: InteractiveFeat
           </div>
 
           <div className="flex items-center justify-between pt-2">
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 flex-wrap">
               {techStack.slice(0, 4).map((tech, idx) => {
                 const isString = typeof tech === "string";
                 const iconName = isString ? tech : tech.icon;
                 const iconColor = isString ? undefined : tech.color;
+                const iconType = isString ? "iconify" : (tech.iconType || "iconify");
+                const techName = isString ? tech : (tech.name || iconName || "");
 
                 if (!iconName) return null;
 
+                const cleanTitle = techName.split(":").pop()?.replace("-icon", "") || "";
+
                 return (
-                  <Icon
+                  <div
                     key={`${iconName}-${idx}`}
-                    icon={iconName}
-                    className="h-4.5 w-4.5 text-zinc-400 transition-transform group-hover:scale-110"
-                    style={iconColor ? { color: iconColor } : undefined}
-                  />
+                    title={cleanTitle}
+                    className="flex items-center justify-center p-0.5"
+                  >
+                    {iconType === "iconify" ? (
+                      <Icon
+                        icon={iconName}
+                        className="h-4.5 w-4.5 text-zinc-400 transition-transform group-hover:scale-110"
+                        style={iconColor ? { color: iconColor } : undefined}
+                      />
+                    ) : iconColor ? (
+                      <div
+                        className="h-4.5 w-4.5 shrink-0 transition-transform group-hover:scale-110"
+                        style={{
+                          backgroundColor: iconColor,
+                          WebkitMaskImage: `url(/api/assets/${iconName})`,
+                          maskImage: `url(/api/assets/${iconName})`,
+                          WebkitMaskSize: "contain",
+                          maskSize: "contain",
+                          WebkitMaskRepeat: "no-repeat",
+                        }}
+                      />
+                    ) : (
+                      <img
+                        src={`/api/assets/${iconName}`}
+                        alt={techName}
+                        className="h-4.5 w-4.5 shrink-0 object-contain transition-transform group-hover:scale-110"
+                      />
+                    )}
+                  </div>
                 );
               })}
               {techStack.length > 4 && (

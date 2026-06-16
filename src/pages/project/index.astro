@@ -7,24 +7,56 @@ import { ProjectCard } from "@components/components/ProjectCard";
 import { getDB } from "@lib/cloudflare";
 import { drizzle } from "drizzle-orm/d1";
 import { eq } from "drizzle-orm";
-import { projects } from "@/db/schema";
+import { projects, softwareTools } from "@/db/schema";
 
-// Fetch all project entries from D1 Database
+// Fetch all project entries and software tools from D1 Database
 const rawDb = getDB();
 const db = drizzle(rawDb);
 let dbProjects: any[] = [];
+let allTools: any[] = [];
 try {
   dbProjects = await db.select().from(projects).where(eq(projects.isHidden, false));
+  allTools = await db.select().from(softwareTools);
 } catch (e) {
-  console.error("Gagal mengambil proyek dari D1:", e);
+  console.error("Gagal mengambil data dari D1:", e);
 }
+
+const toolsMap = new Map(allTools.map((t) => [t.slug, t]));
 
 // Map D1 data structure to match Astro collection schema
 const allproject = dbProjects.map((p) => {
-  let techStack = [];
+  let rawTechs = [];
   try {
-    techStack = JSON.parse(p.techStack || "[]");
+    rawTechs = JSON.parse(p.techStack || "[]");
   } catch (e) {}
+
+  const techStack = rawTechs.map((tech: any) => {
+    if (typeof tech === 'object' && tech !== null) return tech;
+    
+    const tool = toolsMap.get(tech);
+    if (tool) {
+      return {
+        icon: tool.iconValue,
+        color: tool.color || undefined,
+        name: tool.name,
+        iconType: tool.iconType
+      };
+    }
+    
+    if (typeof tech === 'string' && tech.includes(':')) {
+      return {
+        icon: tech,
+        name: tech.split(':').pop()?.replace('-icon', '') || tech,
+        iconType: 'iconify'
+      };
+    }
+    
+    return {
+      icon: "simple-icons:simpleicons",
+      name: tech,
+      iconType: 'iconify'
+    };
+  });
 
   return {
     id: p.slug,
