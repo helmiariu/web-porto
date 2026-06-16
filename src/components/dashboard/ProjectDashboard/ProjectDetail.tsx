@@ -39,6 +39,7 @@ export function ProjectDetail({
   const [msg, setMsg] = React.useState('');
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const loadedProjectIdRef = React.useRef<number | null | undefined>(undefined);
 
   // Load project values into state
   React.useEffect(() => {
@@ -61,6 +62,7 @@ export function ProjectDetail({
           setImagePreview(draft.imagePreview || '');
           setMsg('');
           setActiveTab('edit');
+          loadedProjectIdRef.current = currentId;
           return;
         }
       } catch (e) {
@@ -84,6 +86,7 @@ export function ProjectDetail({
         techs = JSON.parse(selectedProject.techStack || '[]');
       } catch (e) { }
       setSelectedTechs(techs);
+      loadedProjectIdRef.current = selectedProject.id;
     } else {
       // Clear form for new project
       setTitle('');
@@ -96,6 +99,7 @@ export function ProjectDetail({
       setImageFile(null);
       setImagePreview('');
       setSelectedTechs([]);
+      loadedProjectIdRef.current = null;
     }
     setMsg('');
     setActiveTab('edit');
@@ -103,8 +107,13 @@ export function ProjectDetail({
 
   // Simpan draft secara real-time ke sessionStorage
   React.useEffect(() => {
+    const currentId = selectedProject ? selectedProject.id : null;
+    if (loadedProjectIdRef.current !== currentId) {
+      return;
+    }
+
     const draft = {
-      projectId: selectedProject ? selectedProject.id : null,
+      projectId: currentId,
       title,
       slug,
       description,
