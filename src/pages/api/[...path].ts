@@ -1235,6 +1235,60 @@ app.put("/admin/projects/:id", async (c) => {
   }
 });
 
+// 4.5. POST /api/admin/projects/upload-gallery (Upload gambar tambahan ke folder project di R2)
+app.post("/admin/projects/upload-gallery", async (c) => {
+  const authorized = await isAdmin(c);
+  if (!authorized) return c.json({ error: "Unauthorized" }, 401);
+
+  try {
+    const body = await c.req.parseBody();
+    const slug = body.slug as string;
+    const file = body.file as File;
+
+    if (!slug || !file || !file.size) {
+      return c.json({ error: "Missing slug or file" }, 400);
+    }
+
+    const cleanSlug = slug.toLowerCase().replace(/[^a-z0-9-]/g, "");
+    const cleanName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, "");
+
+    const rawDb = getDB();
+    const isMock = !!(rawDb as any).isMock;
+
+    // Mock mode untuk local dev — simulasikan sukses tanpa R2
+    if (isMock) {
+      return c.json({
+        success: true,
+        path: `/api/assets/projects/${cleanSlug}/${cleanName}`
+      });
+    }
+
+    const cfEnv = getCfEnv();
+    const bucket = cfEnv.GALLERY_BUCKET;
+    if (!bucket) return c.json({ error: "R2 bucket tidak bound" }, 500);
+
+    const r2Key = `assets/projects/${cleanSlug}/${cleanName}`;
+    const arrayBuffer = await file.arrayBuffer();
+
+    await bucket.put(r2Key, arrayBuffer, {
+      httpMetadata: { contentType: file.type || "image/webp" }
+    });
+
+    try {
+      const { logActivity } = await import("@/lib/activity");
+      await logActivity(
+        "admin_upload_gallery",
+        `Admin mengunggah gambar gallery "${cleanName}" ke proyek "${cleanSlug}"`
+      );
+    } catch (e) {}
+
+    return c.json({ success: true, path: `/api/assets/${r2Key}` });
+  } catch (err: any) {
+    console.error("Gagal upload gallery proyek:", err);
+    return c.json({ error: "Gagal mengunggah gambar gallery", details: err.message }, 500);
+  }
+});
+
 // 4. POST /api/admin/projects/delete (Hapus proyek secara bulk)
 app.post("/admin/projects/delete", async (c) => {
   const authorized = await isAdmin(c);

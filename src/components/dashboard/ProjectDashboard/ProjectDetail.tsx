@@ -1,9 +1,19 @@
 import * as React from 'react';
-import { Save, Upload, X, Check, Star, Eye, EyeOff, Edit } from 'lucide-react';
+import { Save, Upload, X, Check, Star, Eye, EyeOff, Edit, Copy, ImagePlus, CheckCheck } from 'lucide-react';
 import { Icon } from '@iconify/react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
 import { ProjectDetailRenderer } from '../../components/ProjectDetailRenderer';
 import type { Project, SoftwareTool } from './types';
+
+// Item gambar tambahan (gallery) yang akan diupload bersama proyek
+interface GalleryItem {
+  id: string;
+  file: File;
+  previewUrl: string;
+  fileName: string;
+  apiPath: string;
+  copied: boolean;
+}
 
 interface ProjectDetailProps {
   selectedProject: Project | null;
@@ -32,6 +42,10 @@ export function ProjectDetail({
   const [imageFile, setImageFile] = React.useState<File | null>(null);
   const [imagePreview, setImagePreview] = React.useState('');
 
+  // Gallery States
+  const [galleryFiles, setGalleryFiles] = React.useState<GalleryItem[]>([]);
+  const [galleryUploading, setGalleryUploading] = React.useState(false);
+
   // UI States
   const [showTechDropdown, setShowTechDropdown] = React.useState(false);
   const [searchTechQuery, setSearchTechQuery] = React.useState('');
@@ -39,6 +53,7 @@ export function ProjectDetail({
   const [msg, setMsg] = React.useState('');
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const galleryInputRef = React.useRef<HTMLInputElement>(null);
   const loadedProjectIdRef = React.useRef<number | null | undefined>(undefined);
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
 
@@ -113,6 +128,8 @@ export function ProjectDetail({
       setSelectedTechs([]);
       loadedProjectIdRef.current = null;
     }
+    // Reset gallery queue saat project berganti
+    setGalleryFiles([]);
     setMsg('');
     setActiveTab('edit');
   }, [selectedProject]);
@@ -226,6 +243,78 @@ export function ProjectDetail({
     }
   };
 
+  // ─── Gallery Handlers ───────────────────────────────────────────────────────
+
+  const handleGalleryImageAdd = async (files: FileList) => {
+    const newItems: GalleryItem[] = [];
+    const baseIndex = galleryFiles.length;
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      if (!file) continue;
+
+      try {
+        const compressed = await compressToWebP(file, 1200, 0.82);
+        const seqNum = baseIndex + i + 1;
+        const fileName = `screenshot-${seqNum}.webp`;
+        const currentSlug = slug || 'project';
+        const apiPath = `/api/assets/projects/${currentSlug}/${fileName}`;
+        const previewUrl = URL.createObjectURL(compressed);
+
+        newItems.push({
+          id: `${Date.now()}-${i}`,
+          file: new File([compressed], fileName, { type: 'image/webp' }),
+          previewUrl,
+          fileName,
+          apiPath,
+          copied: false,
+        });
+      } catch (err) {
+        console.error('Gagal memproses gambar gallery:', err);
+        // Fallback: gunakan file asli
+        const seqNum = baseIndex + i + 1;
+        const fileName = `screenshot-${seqNum}.webp`;
+        const currentSlug = slug || 'project';
+        const apiPath = `/api/assets/projects/${currentSlug}/${fileName}`;
+        const previewUrl = URL.createObjectURL(file);
+        newItems.push({
+          id: `${Date.now()}-${i}`,
+          file: new File([file], fileName, { type: file.type }),
+          previewUrl,
+          fileName,
+          apiPath,
+          copied: false,
+        });
+      }
+    }
+
+    setGalleryFiles((prev) => [...prev, ...newItems]);
+  };
+
+  const handleGalleryItemRemove = (id: string) => {
+    setGalleryFiles((prev) => {
+      const item = prev.find((f) => f.id === id);
+      if (item) URL.revokeObjectURL(item.previewUrl);
+      return prev.filter((f) => f.id !== id);
+    });
+  };
+
+  const handleCopyPath = async (id: string, path: string) => {
+    try {
+      await navigator.clipboard.writeText(path);
+      setGalleryFiles((prev) =>
+        prev.map((f) => (f.id === id ? { ...f, copied: true } : f))
+      );
+      setTimeout(() => {
+        setGalleryFiles((prev) =>
+          prev.map((f) => (f.id === id ? { ...f, copied: false } : f))
+        );
+      }, 2000);
+    } catch (err) {
+      console.error('Gagal copy ke clipboard:', err);
+    }
+  };
+
   // Form Submit Handler
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -255,9 +344,47 @@ export function ProjectDetail({
     try {
       await onSave(formData);
       sessionStorage.removeItem('admin_project_draft');
-      setMsg('Proyek berhasil disimpan!');
-      setTimeout(() => setMsg(''), 3000);
+
+      // Upload gallery images jika ada antrian
+      if (galleryFiles.length > 0 && slug) {
+        setGalleryUploading(true);
+        setMsg(`Menyimpan ${galleryFiles.length} gambar gallery...`);
+
+        const uploadResults: boolean[] = [];
+        for (const item of galleryFiles) {
+          try {
+            const fd = new FormData();
+            fd.append('slug', slug);
+            fd.append('file', item.file, item.fileName);
+            const res = await fetch('/api/admin/projects/upload-gallery', {
+              method: 'POST',
+              body: fd,
+            });
+            uploadResults.push(res.ok);
+          } catch (e) {
+            uploadResults.push(false);
+            console.error('Gagal upload gallery item:', e);
+          }
+        }
+
+        setGalleryUploading(false);
+        const failCount = uploadResults.filter((r) => !r).length;
+
+        if (failCount === 0) {
+          // Bersihkan gallery setelah upload sukses
+          galleryFiles.forEach((f) => URL.revokeObjectURL(f.previewUrl));
+          setGalleryFiles([]);
+          setMsg(`✅ Proyek & ${uploadResults.length} gambar gallery berhasil disimpan!`);
+        } else {
+          setMsg(`⚠️ Proyek disimpan, tapi ${failCount} dari ${uploadResults.length} gambar gagal diupload.`);
+        }
+      } else {
+        setMsg('✅ Proyek berhasil disimpan!');
+      }
+
+      setTimeout(() => setMsg(''), 4000);
     } catch (err: any) {
+      setGalleryUploading(false);
       setMsg(err.message || 'Gagal menyimpan proyek.');
     }
   };
@@ -351,9 +478,10 @@ export function ProjectDetail({
                 />
               </div>
 
-              {/* Row 3: Hero Image Selection & Preview */}
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-                <div className="md:col-span-8 grid gap-1.5">
+              {/* Row 3: Hero Image Selection & Preview + Gallery Uploader */}
+              <div className="grid gap-3">
+                {/* Input URL + Upload button */}
+                <div className="grid gap-1.5">
                   <label className="text-xs font-semibold text-foreground">Gambar Utama (Hero Image WebP)</label>
                   <div className="flex gap-2">
                     <input
@@ -364,13 +492,26 @@ export function ProjectDetail({
                         setImagePreview(e.target.value);
                       }}
                       className="h-9 flex-1 rounded-lg border border-border bg-background px-3 py-1 text-xs shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
-                      placeholder="Masukkan URL gambar atau gunakan upload di samping"
+                      placeholder="Masukkan URL gambar atau gunakan tombol upload"
                     />
                     <input
                       type="file"
                       accept="image/*"
                       ref={fileInputRef}
                       onChange={handleImageChange}
+                      className="hidden"
+                    />
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      ref={galleryInputRef}
+                      onChange={(e) => {
+                        if (e.target.files && e.target.files.length > 0) {
+                          handleGalleryImageAdd(e.target.files);
+                          e.target.value = '';
+                        }
+                      }}
                       className="hidden"
                     />
                     <button
@@ -384,21 +525,102 @@ export function ProjectDetail({
                   </div>
                 </div>
 
+                {/* Hero preview + Gallery uploader: berdampingan di desktop, stack di mobile */}
                 {imagePreview && (
-                  <div className="md:col-span-4 h-20 border border-border rounded-xl bg-muted overflow-hidden flex items-center justify-center relative">
-                    <img src={imagePreview} alt="Preview Hero" className="h-full w-auto max-w-full object-contain" />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setImagePreview('');
-                        setImageFile(null);
-                        setHeroImageUrl('');
-                      }}
-                      className="absolute top-1 right-1 p-1 bg-black/60 text-white rounded-full hover:bg-black/80 transition-colors"
-                      title="Hapus gambar"
+                  <div className="flex flex-col sm:flex-row gap-3 items-start">
+
+                    {/* Hero Preview box — lebar menyesuaikan gambar */}
+                    <div
+                      className="relative h-20 border border-border rounded-xl bg-muted/50 overflow-hidden flex items-center justify-center shrink-0 max-w-[240px] w-auto"
+                      style={{ minWidth: '80px' }}
                     >
-                      <X className="h-3 w-3" />
-                    </button>
+                      <img
+                        src={imagePreview}
+                        alt="Preview Hero"
+                        className="h-full w-auto max-w-[240px] object-contain"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setImagePreview('');
+                          setImageFile(null);
+                          setHeroImageUrl('');
+                        }}
+                        className="absolute top-1 right-1 p-1 bg-black/60 text-white rounded-full hover:bg-black/80 transition-colors"
+                        title="Hapus hero image"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+
+                    {/* Panel gallery: daftar queue + tombol + */}
+                    <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+
+                      {/* Gallery queue list */}
+                      {galleryFiles.length > 0 && (
+                        <div className="flex flex-col gap-1">
+                          {galleryFiles.map((item) => (
+                            <div
+                              key={item.id}
+                              className="flex items-center gap-1.5 h-8 bg-muted/40 border border-border/60 rounded-lg px-2 group hover:bg-muted/70 transition-colors"
+                            >
+                              {/* Copy icon + feedback */}
+                              <button
+                                type="button"
+                                onClick={() => handleCopyPath(item.id, item.apiPath)}
+                                title="Salin path ke clipboard"
+                                className={`shrink-0 p-1 rounded transition-colors ${
+                                  item.copied
+                                    ? 'text-emerald-500'
+                                    : 'text-muted-foreground hover:text-foreground'
+                                }`}
+                              >
+                                {item.copied ? (
+                                  <CheckCheck className="h-3 w-3" />
+                                ) : (
+                                  <Copy className="h-3 w-3" />
+                                )}
+                              </button>
+
+                              {/* Path (truncated) */}
+                              <span
+                                className="flex-1 text-[10px] font-mono text-muted-foreground truncate min-w-0"
+                                title={item.apiPath}
+                              >
+                                {item.apiPath}
+                              </span>
+
+                              {/* Delete icon */}
+                              <button
+                                type="button"
+                                onClick={() => handleGalleryItemRemove(item.id)}
+                                title="Hapus dari antrian"
+                                className="shrink-0 p-1 rounded text-muted-foreground hover:text-destructive transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Tombol + tambah gambar (selalu di bawah daftar) */}
+                      <button
+                        type="button"
+                        onClick={() => galleryInputRef.current?.click()}
+                        title="Tambah gambar untuk MDX content"
+                        className="flex items-center gap-1.5 h-8 px-3 rounded-lg border border-dashed border-border hover:border-primary hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all text-[11px] font-medium cursor-pointer w-fit"
+                      >
+                        <ImagePlus className="h-3.5 w-3.5" />
+                        <span>Tambah gambar MDX</span>
+                      </button>
+
+                      {galleryFiles.length > 0 && (
+                        <p className="text-[10px] text-muted-foreground/70">
+                          {galleryFiles.length} gambar siap diupload — klik salin untuk pakai di konten MDX
+                        </p>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
@@ -565,18 +787,18 @@ export function ProjectDetail({
               <div className="flex gap-2 pt-2 justify-end border-t border-border/20">
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={saving || galleryUploading}
                   className="h-9 px-6 rounded-lg bg-primary text-primary-foreground text-xs font-semibold shadow-xs hover:bg-primary/95 flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
                 >
-                  {saving ? (
+                  {saving || galleryUploading ? (
                     <>
                       <div className="h-3 w-3 animate-spin rounded-full border border-t-transparent border-primary-foreground"></div>
-                      <span>Menyimpan...</span>
+                      <span>{galleryUploading ? 'Mengunggah gallery...' : 'Menyimpan...'}</span>
                     </>
                   ) : (
                     <>
                       <Save className="h-3.5 w-3.5" />
-                      <span>Simpan Proyek</span>
+                      <span>Simpan Proyek{galleryFiles.length > 0 ? ` + ${galleryFiles.length} Gambar` : ''}</span>
                     </>
                   )}
                 </button>
