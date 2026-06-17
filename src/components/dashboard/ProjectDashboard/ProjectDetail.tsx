@@ -385,8 +385,8 @@ export function ProjectDetail({
                 </div>
 
                 {imagePreview && (
-                  <div className="!bg-blue-500 md:col-span-4 h-20 border border-border rounded-xl bg-muted overflow-hidden flex items-center justify-center relative">
-                    <img src={imagePreview} alt="Preview Hero" className="h-full w-full object-cover" />
+                  <div className="md:col-span-4 h-20 border border-border rounded-xl bg-muted overflow-hidden flex items-center justify-center relative">
+                    <img src={imagePreview} alt="Preview Hero" className="h-full w-auto max-w-full object-contain" />
                     <button
                       type="button"
                       onClick={() => {
