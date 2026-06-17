@@ -47,25 +47,8 @@ interface AlbumListProps {
   handleDeleteSoftware: (id: number) => void;
 }
 
-function getBrightness(hexColor: string | undefined | null): number {
-  if (!hexColor) return 128;
-  const cleanHex = hexColor.replace("#", "");
-  if (cleanHex.length !== 6) return 128;
-  const r = parseInt(cleanHex.substring(0, 2), 16);
-  const g = parseInt(cleanHex.substring(2, 4), 16);
-  const b = parseInt(cleanHex.substring(4, 6), 16);
-  return (r * 299 + g * 587 + b * 114) / 1000;
-}
-
-function getBadgeClass(color: string | undefined | null): string {
-  const brightness = getBrightness(color);
-  if (color && brightness < 80) {
-    return "text-[9px] px-1.5 py-0.5 rounded-full border bg-muted/60 text-foreground border-border/50 dark:bg-white/95 dark:text-zinc-950 dark:border-zinc-200 font-semibold flex items-center gap-1 transition-colors";
-  }
-  if (color && brightness > 200) {
-    return "text-[9px] px-1.5 py-0.5 rounded-full border bg-zinc-950 text-white border-zinc-800 dark:bg-muted/60 dark:text-foreground dark:border-border/50 font-semibold flex items-center gap-1 transition-colors";
-  }
-  return "text-[9px] px-1.5 py-0.5 rounded-full border bg-muted/60 text-foreground border-border/50 font-semibold flex items-center gap-1 transition-colors";
+function getBadgeClass(color?: string | undefined | null): string {
+  return "text-[9px] px-1.5 py-0.5 rounded-full bg-muted/60 text-foreground font-semibold flex items-center gap-1 transition-colors";
 }
 
 export function AlbumList({
@@ -408,14 +391,13 @@ export function AlbumList({
                                 <span
                                   key={sw}
                                   className={getBadgeClass(tool.color)}
-                                  style={{ borderColor: tool.color && !(getBrightness(tool.color) < 80 || getBrightness(tool.color) > 200) ? `${tool.color}30` : undefined }}
                                   title={tool.name}
                                 >
                                   {tool.iconType === 'iconify' ? (
-                                    <Icon icon={tool.iconValue} style={{ color: tool.color || undefined }} className="h-2.5 w-2.5 shrink-0" />
+                                    <Icon icon={tool.iconValue} style={{ color: tool.color || undefined }} className="h-3.5 w-3.5 shrink-0" />
                                   ) : tool.color ? (
                                     <div
-                                      className="h-2.5 w-2.5 shrink-0"
+                                      className="h-3.5 w-3.5 shrink-0"
                                       style={{
                                         backgroundColor: tool.color,
                                         WebkitMaskImage: `url(/api/assets/${tool.iconValue})`,
@@ -429,7 +411,7 @@ export function AlbumList({
                                     <img
                                       src={`/api/assets/${tool.iconValue}`}
                                       alt={tool.name}
-                                      className="h-2.5 w-2.5 shrink-0 object-contain"
+                                      className="h-3.5 w-3.5 shrink-0 object-contain"
                                     />
                                   )}
                                 </span>
