@@ -163,3 +163,10 @@ berikan analisis anda dan plan yang akan anda kerjakan
 
 sesuaikan layout section kiri ChatLogDashboard seperti GalleryDashboard dan ProjectDashboard, checkbox all yang baru aktif ketika minimal ada 1 checkbox yang aktif, padding dan layout di tampilan mobile
 buatakan plan lengkap apa yang akan anda lakukan
+
+
+tugas 1
+analisa pada ProjectDashboard, buat supaya kolom kanan (project detail) scroll terpisah dari kolom kiri (project list) dan view port Isi Konten Proyek (Markdown / MDX Style) otomatis memanjang kebawah saat isi text didalamnya panjang
+tugas 2
+buat ukuran pratinjau tampilan sama dengan halaman frontend publik ukuran text dan lebar halamannya, dan isi mdx bagian bawah jangan menggunakan border, buat saja sejajar dengan gambar dan komponen lain di atasnya
+buat plan lengkap apa yang akan anda kerjakan

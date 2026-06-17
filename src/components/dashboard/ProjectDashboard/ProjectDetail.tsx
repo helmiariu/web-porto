@@ -40,6 +40,18 @@ export function ProjectDetail({
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const loadedProjectIdRef = React.useRef<number | null | undefined>(undefined);
+  const textareaRef = React.useRef<HTMLTextAreaElement>(null);
+
+  // Auto-resize textarea height
+  React.useEffect(() => {
+    if (activeTab === 'edit') {
+      const textarea = textareaRef.current;
+      if (textarea) {
+        textarea.style.height = 'auto';
+        textarea.style.height = `${textarea.scrollHeight}px`;
+      }
+    }
+  }, [content, activeTab]);
 
   // Load project values into state
   React.useEffect(() => {
@@ -373,7 +385,7 @@ export function ProjectDetail({
                 </div>
 
                 {imagePreview && (
-                  <div className="md:col-span-4 h-20 border border-border rounded-xl bg-muted overflow-hidden flex items-center justify-center relative">
+                  <div className="!bg-blue-500 md:col-span-4 h-20 border border-border rounded-xl bg-muted overflow-hidden flex items-center justify-center relative">
                     <img src={imagePreview} alt="Preview Hero" className="h-full w-full object-cover" />
                     <button
                       type="button"
@@ -539,10 +551,11 @@ export function ProjectDetail({
                   <span className="text-[10px] text-muted-foreground">Mendukung GFM, upload gambar, tabel, dan sintaks kode program</span>
                 </div>
                 <textarea
+                  ref={textareaRef}
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
-                  rows={12}
-                  className="w-full rounded-lg border border-border bg-background p-3 text-xs shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary font-mono scrollbar-thin"
+                  style={{ minHeight: '180px' }}
+                  className="w-full rounded-lg border border-border bg-background p-3 text-xs shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary font-mono resize-none overflow-hidden"
                   placeholder="# Judul Markdown&#10;&#10;Tulis isi konten disini. Anda dapat membuat kode program:&#10;```javascript&#10;console.log('Hello World');&#10;```"
                   required
                 />
@@ -572,72 +585,74 @@ export function ProjectDetail({
           </TabsContent>
 
           {/* TAB 2: LIVE PREVIEW */}
-          <TabsContent value="preview" className="space-y-4 pt-1 focus-visible:outline-none">
-            {title && (
-              <div className="pb-4 border-b border-border/40 space-y-2">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground leading-snug">{title}</h1>
-                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed italic">{description}</p>
-              </div>
-            )}
-
-            {imagePreview && (
-              <div className="w-full aspect-[21/9] overflow-hidden rounded-xl border bg-muted shadow-sm">
-                <img src={imagePreview} alt="Preview Banner" className="w-full h-full object-cover" />
-              </div>
-            )}
-
-            {/* Selected Tech stack list in preview */}
-            {selectedTechs.length > 0 && (
-              <div className="flex flex-wrap gap-2 items-center border-y py-2 border-border/40 w-full text-xs">
-                <span className="font-bold uppercase tracking-wider text-muted-foreground mr-1 text-[10px]">
-                  Tech Stack:
-                </span>
-                {selectedTechs.map((techSlug) => {
-                  const tool = softwareTools.find((t) => t.slug === techSlug);
-                  if (!tool) return null;
-                  return (
-                    <div
-                      key={tool.slug}
-                      className="flex items-center gap-1.5 bg-muted/40 border border-border/40 px-2 py-0.5 rounded-md text-xs font-medium text-foreground"
-                    >
-                      {tool.iconType === 'iconify' ? (
-                        <Icon
-                          icon={tool.iconValue}
-                          style={{ color: tool.color || undefined }}
-                          className="h-3.5 w-3.5 shrink-0"
-                        />
-                      ) : tool.color ? (
-                        <div
-                          className="h-3.5 w-3.5 shrink-0"
-                          style={{
-                            backgroundColor: tool.color,
-                            WebkitMaskImage: `url(/api/assets/${tool.iconValue})`,
-                            maskImage: `url(/api/assets/${tool.iconValue})`,
-                            WebkitMaskSize: 'contain',
-                            maskSize: 'contain',
-                            WebkitMaskRepeat: 'no-repeat',
-                          }}
-                        />
-                      ) : (
-                        <img
-                          src={`/api/assets/${tool.iconValue}`}
-                          alt={tool.name}
-                          className="h-3.5 w-3.5 shrink-0 object-contain"
-                        />
-                      )}
-                      <span className="capitalize">{tool.name}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            <div className="p-4 rounded-xl border bg-card/20 min-h-60">
-              {content ? (
-                <ProjectDetailRenderer content={content} />
-              ) : (
-                <p className="text-xs text-muted-foreground text-center py-12">Belum ada konten untuk dipratinjau.</p>
+          <TabsContent value="preview" className="pt-1 focus-visible:outline-none">
+            <div className="w-full max-w-[52rem] mx-auto flex flex-col gap-6">
+              {title && (
+                <div className="flex flex-col gap-2">
+                  <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-foreground leading-snug">{title}</h1>
+                  <p className="text-sm sm:text-base text-muted-foreground leading-relaxed italic">{description}</p>
+                </div>
               )}
+
+              {imagePreview && (
+                <div className="w-full aspect-video overflow-hidden rounded-xl border bg-muted shadow-sm">
+                  <img src={imagePreview} alt="Preview Banner" className="w-full h-full object-cover" />
+                </div>
+              )}
+
+              {/* Selected Tech stack list in preview */}
+              {selectedTechs.length > 0 && (
+                <div className="flex flex-wrap gap-2 items-center border-y py-3 w-full border-border/60">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground mr-1">
+                    Tech Stack:
+                  </span>
+                  {selectedTechs.map((techSlug) => {
+                    const tool = softwareTools.find((t) => t.slug === techSlug);
+                    if (!tool) return null;
+                    return (
+                      <div
+                        key={tool.slug}
+                        className="flex items-center gap-1.5 bg-muted/40 border border-border/20 px-2.5 py-1 rounded-md text-xs font-medium text-foreground"
+                      >
+                        {tool.iconType === 'iconify' ? (
+                          <Icon
+                            icon={tool.iconValue}
+                            style={{ color: tool.color || undefined }}
+                            className="h-4 w-4 shrink-0"
+                          />
+                        ) : tool.color ? (
+                          <div
+                            className="h-4 w-4 shrink-0"
+                            style={{
+                              backgroundColor: tool.color,
+                              WebkitMaskImage: `url(/api/assets/${tool.iconValue})`,
+                              maskImage: `url(/api/assets/${tool.iconValue})`,
+                              WebkitMaskSize: 'contain',
+                              maskSize: 'contain',
+                              WebkitMaskRepeat: 'no-repeat',
+                            }}
+                          />
+                        ) : (
+                          <img
+                            src={`/api/assets/${tool.iconValue}`}
+                            alt={tool.name}
+                            className="h-4 w-4 shrink-0 object-contain"
+                          />
+                        )}
+                        <span className="capitalize">{tool.name}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="w-full min-h-60">
+                {content ? (
+                  <ProjectDetailRenderer content={content} />
+                ) : (
+                  <p className="text-xs text-muted-foreground text-center py-12 border border-dashed border-border/60 rounded-xl bg-card/10">Belum ada konten untuk dipratinjau.</p>
+                )}
+              </div>
             </div>
           </TabsContent>
         </Tabs>
