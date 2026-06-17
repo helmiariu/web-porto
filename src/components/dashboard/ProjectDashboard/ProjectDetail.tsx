@@ -45,6 +45,7 @@ export function ProjectDetail({
   // Gallery States
   const [galleryFiles, setGalleryFiles] = React.useState<GalleryItem[]>([]);
   const [galleryUploading, setGalleryUploading] = React.useState(false);
+  const [previewedGalleryId, setPreviewedGalleryId] = React.useState<string | null>(null);
 
   // UI States
   const [showTechDropdown, setShowTechDropdown] = React.useState(false);
@@ -130,6 +131,7 @@ export function ProjectDetail({
     }
     // Reset gallery queue saat project berganti
     setGalleryFiles([]);
+    setPreviewedGalleryId(null);
     setMsg('');
     setActiveTab('edit');
   }, [selectedProject]);
@@ -297,6 +299,8 @@ export function ProjectDetail({
       if (item) URL.revokeObjectURL(item.previewUrl);
       return prev.filter((f) => f.id !== id);
     });
+    // Tutup preview jika item yang dihapus sedang dipreview
+    setPreviewedGalleryId((prev) => (prev === id ? null : prev));
   };
 
   const handleCopyPath = async (id: string, path: string) => {
@@ -525,13 +529,13 @@ export function ProjectDetail({
                   </div>
                 </div>
 
-                {/* Hero preview + Gallery uploader: berdampingan di desktop, stack di mobile */}
+                {/* Hero preview + Gallery uploader: flex-wrap agar adaptif di semua lebar */}
                 {imagePreview && (
-                  <div className="flex flex-col sm:flex-row gap-3 items-start">
+                  <div className="flex flex-wrap gap-3 items-start">
 
-                    {/* Hero Preview box — lebar menyesuaikan gambar */}
+                    {/* ① Hero Preview box — lebar auto menyesuaikan gambar */}
                     <div
-                      className="relative h-20 border border-border rounded-xl bg-muted/50 overflow-hidden flex items-center justify-center shrink-0 max-w-[240px] w-auto"
+                      className="relative h-20 border border-border rounded-xl bg-muted/50 overflow-hidden flex items-center justify-center shrink-0 max-w-[240px]"
                       style={{ minWidth: '80px' }}
                     >
                       <img
@@ -553,54 +557,107 @@ export function ProjectDetail({
                       </button>
                     </div>
 
-                    {/* Panel gallery: daftar queue + tombol + */}
-                    <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+                    {/* ② Screenshot Preview — muncul saat path diklik, dengan animasi fade-in */}
+                    {previewedGalleryId && (() => {
+                      const previewItem = galleryFiles.find((f) => f.id === previewedGalleryId);
+                      return previewItem ? (
+                        <div
+                          className="relative h-20 border border-primary/40 rounded-xl bg-muted/50 overflow-hidden flex flex-col items-center justify-center shrink-0 animate-in fade-in duration-150"
+                          style={{ minWidth: '80px', maxWidth: '160px' }}
+                        >
+                          <img
+                            src={previewItem.previewUrl}
+                            alt={previewItem.fileName}
+                            className="h-[calc(100%-18px)] w-auto max-w-full object-contain"
+                          />
+                          {/* Label screenshot[N] */}
+                          <span className="absolute bottom-0 left-0 right-0 text-center text-[9px] font-mono font-semibold text-primary bg-primary/15 py-px truncate px-1">
+                            {previewItem.fileName
+                              .replace('.webp', '')
+                              .replace('screenshot-', 'screenshot[') + ']'}
+                          </span>
+                          {/* Tutup preview */}
+                          <button
+                            type="button"
+                            onClick={() => setPreviewedGalleryId(null)}
+                            className="absolute top-1 right-1 p-0.5 bg-black/50 text-white rounded-full hover:bg-black/70 transition-colors"
+                            title="Tutup pratinjau"
+                          >
+                            <X className="h-2.5 w-2.5" />
+                          </button>
+                        </div>
+                      ) : null;
+                    })()}
+
+                    {/* ③ Panel gallery: daftar queue + tombol + */}
+                    <div className="flex-1 min-w-[160px] min-w-0 flex flex-col gap-1.5">
 
                       {/* Gallery queue list */}
                       {galleryFiles.length > 0 && (
                         <div className="flex flex-col gap-1">
-                          {galleryFiles.map((item) => (
-                            <div
-                              key={item.id}
-                              className="flex items-center gap-1.5 h-8 bg-muted/40 border border-border/60 rounded-lg px-2 group hover:bg-muted/70 transition-colors"
-                            >
-                              {/* Copy icon + feedback */}
-                              <button
-                                type="button"
-                                onClick={() => handleCopyPath(item.id, item.apiPath)}
-                                title="Salin path ke clipboard"
-                                className={`shrink-0 p-1 rounded transition-colors ${
-                                  item.copied
-                                    ? 'text-emerald-500'
-                                    : 'text-muted-foreground hover:text-foreground'
+                          {galleryFiles.map((item) => {
+                            const isActive = previewedGalleryId === item.id;
+                            return (
+                              <div
+                                key={item.id}
+                                className={`flex items-center gap-1.5 h-8 rounded-lg px-2 overflow-hidden transition-colors group ${
+                                  isActive
+                                    ? 'bg-primary/10 border border-primary/30'
+                                    : 'bg-muted/40 border border-border/60 hover:bg-muted/70'
                                 }`}
                               >
-                                {item.copied ? (
-                                  <CheckCheck className="h-3 w-3" />
-                                ) : (
-                                  <Copy className="h-3 w-3" />
-                                )}
-                              </button>
+                                {/* Copy icon + feedback */}
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopyPath(item.id, item.apiPath)}
+                                  title="Salin path ke clipboard"
+                                  className={`shrink-0 p-1 rounded transition-colors ${
+                                    item.copied
+                                      ? 'text-emerald-500'
+                                      : 'text-muted-foreground hover:text-foreground'
+                                  }`}
+                                >
+                                  {item.copied ? (
+                                    <CheckCheck className="h-3 w-3" />
+                                  ) : (
+                                    <Copy className="h-3 w-3" />
+                                  )}
+                                </button>
 
-                              {/* Path (truncated) */}
-                              <span
-                                className="flex-1 text-[10px] font-mono text-muted-foreground truncate min-w-0"
-                                title={item.apiPath}
-                              >
-                                {item.apiPath}
-                              </span>
+                                {/* Path — scrollable (swipe kiri/kanan) + klik untuk toggle preview */}
+                                <div
+                                  className="flex-1 min-w-0 overflow-x-auto scrollbar-none cursor-pointer"
+                                  style={{ WebkitOverflowScrolling: 'touch' }}
+                                  onClick={() =>
+                                    setPreviewedGalleryId((prev) =>
+                                      prev === item.id ? null : item.id
+                                    )
+                                  }
+                                  title={`Klik untuk pratinjau · Geser untuk melihat path lengkap\n${item.apiPath}`}
+                                >
+                                  <span
+                                    className={`block whitespace-nowrap text-[10px] font-mono transition-colors ${
+                                      isActive
+                                        ? 'text-primary'
+                                        : 'text-muted-foreground hover:text-foreground'
+                                    }`}
+                                  >
+                                    {item.apiPath}
+                                  </span>
+                                </div>
 
-                              {/* Delete icon */}
-                              <button
-                                type="button"
-                                onClick={() => handleGalleryItemRemove(item.id)}
-                                title="Hapus dari antrian"
-                                className="shrink-0 p-1 rounded text-muted-foreground hover:text-destructive transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
-                              >
-                                <X className="h-3 w-3" />
-                              </button>
-                            </div>
-                          ))}
+                                {/* Delete icon — always visible on mobile, hover-only on desktop */}
+                                <button
+                                  type="button"
+                                  onClick={() => handleGalleryItemRemove(item.id)}
+                                  title="Hapus dari antrian"
+                                  className="shrink-0 p-1 rounded text-muted-foreground hover:text-destructive transition-colors opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
+                                >
+                                  <X className="h-3 w-3" />
+                                </button>
+                              </div>
+                            );
+                          })}
                         </div>
                       )}
 
@@ -617,7 +674,9 @@ export function ProjectDetail({
 
                       {galleryFiles.length > 0 && (
                         <p className="text-[10px] text-muted-foreground/70">
-                          {galleryFiles.length} gambar siap diupload — klik salin untuk pakai di konten MDX
+                          {galleryFiles.length} gambar siap diupload
+                          {' · '}
+                          <span className="italic">Geser path untuk lihat lengkap · Klik untuk pratinjau</span>
                         </p>
                       )}
                     </div>
