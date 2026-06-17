@@ -46,8 +46,8 @@ export function SessionList({
   const isSelectedAny = !!selectedSessionId;
 
   return (
-    <Card className={`lg:col-span-5 xl:col-span-4 flex flex-col h-full bg-card/40 border-border/60 overflow-hidden shadow-xs pt-4 sm:pt-0 ${isSelectedAny ? 'hidden lg:flex' : 'flex'}`}>
-      <CardHeader className="px-4 sm:p-5 pb-3 border-b border-border/40 bg-muted/10 shrink-0 space-y-4">
+    <Card className={`-mt-4 sm:mt-0 lg:col-span-5 xl:col-span-4 flex flex-col h-full bg-transparent sm:bg-card/40 border-0 sm:border border-border/60 rounded-none sm:rounded-2xl overflow-hidden shadow-none sm:shadow-xs pt-0 sm:pt-0 ${isSelectedAny ? 'hidden lg:flex' : 'flex'}`}>
+      <CardHeader className="px-0.5 sm:p-5 sm:mt-0 pb-0 sm:pb-0 bg-muted/5 sm:bg-muted/10 shrink-0 space-y-2">
         {/* Title & Description */}
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-md font-bold text-foreground">
@@ -88,7 +88,7 @@ export function SessionList({
               placeholder="Cari sesi, nama, email, atau pesan..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-8.5 w-full rounded-lg border border-border bg-background pl-8 pr-3 text-xs shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary text-foreground"
+              className="h-8.5 w-full rounded-lg border border-border bg-background pl-8 pr-7 text-xs shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
             />
             {searchQuery && (
               <button
@@ -111,8 +111,8 @@ export function SessionList({
         </div>
 
         {/* Checkbox select all */}
-        {filteredSessions.length > 0 && (
-          <div className="flex items-center gap-2 px-2 py-1 bg-muted/20 border border-border/40 rounded-lg text-xs">
+        {filteredSessions.length > 0 && selectedIds.length > 0 && (
+          <div className="flex items-center gap-2 px-2 py-1 bg-muted/20 border border-border/40 rounded-lg text-xs animate-in fade-in slide-in-from-top-1 duration-200">
             <Checkbox
               id="select-all"
               checked={isAllSelected}
@@ -126,8 +126,8 @@ export function SessionList({
         )}
       </CardHeader>
 
-      <CardContent className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-card/10 scrollbar-thin">
-        <div className="space-y-2 pr-1 scrollbar-none">
+      <CardContent className="flex-1 overflow-y-auto px-0 sm:px-5 space-y-3 bg-transparent sm:bg-card/10 scrollbar-thin">
+        <div className="space-y-2 scrollbar-none pb-4 sm:pb-0">
           {filteredSessions.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center text-muted-foreground bg-muted/10 rounded-2xl border border-dashed border-border/60">
               <MessageSquare className="size-10 mb-3 opacity-40 text-muted-foreground" />
@@ -145,14 +145,15 @@ export function SessionList({
               return (
                 <div
                   key={session.sessionId}
-                  className={`flex items-center gap-3 w-full p-3.5 rounded-xl border transition-all relative group/card ${isSelected
+                  onClick={() => setSelectedSessionId(session.sessionId)}
+                  className={` group flex items-start gap-3 w-full p-3 rounded-xl border transition-all relative cursor-pointer ${isSelected
                     ? 'bg-primary/5 border-primary shadow-xs'
-                    : 'bg-card hover:bg-muted/40 border-border/60'
+                    : 'bg-muted/50 sm:bg-muted/10 border-border/40 hover:bg-muted/30 hover:border-border/80'
                     }`}
                 >
                   {/* Checkbox */}
                   <div
-                    className="shrink-0 flex items-center justify-center z-10"
+                    className="mt-0.5"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <Checkbox
@@ -162,11 +163,8 @@ export function SessionList({
                     />
                   </div>
 
-                  {/* Clickable Area for Sesi Detail */}
-                  <div
-                    onClick={() => setSelectedSessionId(session.sessionId)}
-                    className="flex-1 flex items-start gap-3 cursor-pointer min-w-0"
-                  >
+                  {/* Sesi Detail Content */}
+                  <div className="flex-1 flex items-start gap-3 min-w-0">
                     {activeTab === 'user' ? (
                       <img
                         src={(session as UserSession).user.avatar}
@@ -187,7 +185,7 @@ export function SessionList({
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-1 mb-1">
-                        <span className="font-semibold text-xs text-foreground truncate group-hover/card:text-primary transition-colors">
+                        <span className="font-semibold text-xs text-foreground truncate group-hover:text-primary transition-colors">
                           {activeTab === 'user'
                             ? (session as UserSession).user.name
                             : formatSessionLabel(session.sessionId)}
@@ -209,7 +207,7 @@ export function SessionList({
                       </p>
                     </div>
 
-                    <ChevronRight className="size-4 text-muted-foreground/60 group-hover/card:translate-x-0.5 transition-transform self-center shrink-0" />
+                    <ChevronRight className="size-4 text-muted-foreground/60 group-hover:translate-x-0.5 transition-transform self-center shrink-0" />
                   </div>
                 </div>
               );

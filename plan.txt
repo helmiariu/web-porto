@@ -159,3 +159,7 @@ adopsi styling dan layouting pada ProjectDashboard, penempatan tombol (+ Baru), 
 
 analisa pada ProjectDashboard saat salah satu list proyek dipilih bagian detail tidak manampilkan detail isi dari list yang dipilih tersebut, hanya title pada kolom detail saya yang terdeteksi (Edit:<title>)
 berikan analisis anda dan plan yang akan anda kerjakan
+
+
+sesuaikan layout section kiri ChatLogDashboard seperti GalleryDashboard dan ProjectDashboard, checkbox all yang baru aktif ketika minimal ada 1 checkbox yang aktif, padding dan layout di tampilan mobile
+buatakan plan lengkap apa yang akan anda lakukan

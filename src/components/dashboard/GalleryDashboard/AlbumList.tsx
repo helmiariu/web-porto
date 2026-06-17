@@ -137,8 +137,8 @@ export function AlbumList({
   const isSelectedAny = selectedAlbum !== null || activeMode === 'software';
 
   return (
-    <Card className={`lg:col-span-5 xl:col-span-4 flex flex-col h-full bg-transparent sm:bg-card/40 border-0 sm:border border-border/60 rounded-none sm:rounded-2xl overflow-hidden shadow-none sm:shadow-xs pt-4 sm:pt-0 ${isSelectedAny ? 'hidden lg:flex' : 'flex'}`}>
-      <CardHeader className="px-0.5 sm:p-5 -mt-4 sm:mt-0 pb-3 border-b border-border/40 bg-muted/5 sm:bg-muted/10 shrink-0 space-y-4">
+    <Card className={`lg:col-span-5 xl:col-span-4 flex flex-col h-full bg-transparent sm:bg-card/40 border-0 sm:border border-border/60 rounded-none sm:rounded-2xl overflow-hidden shadow-none sm:shadow-xs pt-0 sm:pt-0 ${isSelectedAny ? 'hidden lg:flex' : 'flex'}`}>
+      <CardHeader className="px-0.5 sm:p-5 sm:mt-0 pb-0 sm:pb-0 bg-muted/5 sm:bg-muted/10 shrink-0 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-md font-bold text-foreground">
             Daftar Album
@@ -307,13 +307,17 @@ export function AlbumList({
                   const isSelected = selectedAlbum?.albumSlug === album.albumSlug;
                   const isChecked = selectedAlbumSlugs.includes(album.albumSlug);
 
+                  // Find first render image file for thumbnail footage
+                  const imageFile = album.files.find(f => /\.(jpg|jpeg|png|webp|avif|gif|svg)$/i.test(f.name));
+                  const imageUrl = imageFile ? `/api/assets/${imageFile.key}` : '';
+
                   return (
                     <div
                       key={album.albumSlug}
                       onClick={() => onSelectAlbum(album)}
                       className={`group flex items-start gap-3 w-full p-3 rounded-xl border transition-all relative cursor-pointer ${isSelected
                         ? 'bg-primary/5 border-primary shadow-xs'
-                        : 'bg-muted/10 border-border/40 hover:bg-muted/30 hover:border-border/80'
+                        : 'bg-muted/50 sm:bg-muted/10 border-border/40 hover:bg-muted/30 hover:border-border/80'
                         }`}
                     >
                       {/* Checkbox (Stops propagation to avoid select card click) */}
@@ -326,6 +330,20 @@ export function AlbumList({
                           onCheckedChange={(checked) => handleSelectRow(album.albumSlug, !!checked)}
                           className="rounded border-border text-primary focus:ring-primary h-3.5 w-3.5 cursor-pointer"
                         />
+                      </div>
+
+                      {/* Hero Thumbnail (Footage gambar) */}
+                      <div className="size-11 sm:size-14 rounded-lg overflow-hidden border border-border bg-muted shrink-0 relative flex items-center justify-center">
+                        {imageUrl ? (
+                          <img
+                            src={imageUrl}
+                            alt={album.title}
+                            className="h-full w-full object-cover group-hover:scale-105 transition-transform"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <Folder className="h-6 w-6 text-muted-foreground/45" />
+                        )}
                       </div>
 
                       {/* Info & Content Area */}
@@ -368,21 +386,23 @@ export function AlbumList({
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground flex-wrap pt-0.5">
-                          <div className="flex items-center gap-2">
-                            <span className="flex items-center gap-1 font-mono text-[11px]">
-                              <FileCode className="h-3 w-3 shrink-0" />
-                              {album.files.filter(f => f.name.endsWith('.glb')).length} 3D
-                            </span>
-                            <span>•</span>
-                            <span className="flex items-center gap-1 font-mono text-[11px]">
-                              <ImageIcon className="h-3 w-3 shrink-0" />
-                              {album.files.filter(f => /\.(jpg|jpeg|png|webp|avif|gif|svg)$/i.test(f.name)).length} Render
-                            </span>
-                          </div>
+                        {/* Spacing / Info Row */}
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground pt-0.5">
+                          <span className="flex items-center gap-1 font-mono text-[11px]">
+                            <FileCode className="h-3 w-3 shrink-0" />
+                            {album.files.filter(f => f.name.endsWith('.glb')).length} 3D
+                          </span>
+                          <span>•</span>
+                          <span className="flex items-center gap-1 font-mono text-[11px]">
+                            <ImageIcon className="h-3 w-3 shrink-0" />
+                            {album.files.filter(f => /\.(jpg|jpeg|png|webp|avif|gif|svg)$/i.test(f.name)).length} Render
+                          </span>
+                        </div>
 
-                          <div className="flex items-center gap-1 flex-wrap justify-end shrink-0">
-                            {album.softwareList.slice(0, 3).map(sw => {
+                        {/* Repositioned software badges row underneath */}
+                        {album.softwareList.length > 0 && (
+                          <div className="flex flex-wrap gap-1 pt-1.5 items-center">
+                            {album.softwareList.slice(0, 5).map(sw => {
                               const tool = softwareTools.find(t => t.slug === sw);
                               return tool ? (
                                 <span
@@ -415,13 +435,13 @@ export function AlbumList({
                                 </span>
                               ) : null;
                             })}
-                            {album.softwareList.length > 3 && (
+                            {album.softwareList.length > 5 && (
                               <span className="text-[8px] px-1 py-0.5 rounded-full border bg-muted text-muted-foreground font-semibold">
-                                +{album.softwareList.length - 3}
+                                +{album.softwareList.length - 5}
                               </span>
                             )}
                           </div>
-                        </div>
+                        )}
                       </div>
                     </div>
                   );
