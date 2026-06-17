@@ -170,3 +170,6 @@ analisa pada ProjectDashboard, buat supaya kolom kanan (project detail) scroll t
 tugas 2
 buat ukuran pratinjau tampilan sama dengan halaman frontend publik ukuran text dan lebar halamannya, dan isi mdx bagian bawah jangan menggunakan border, buat saja sejajar dengan gambar dan komponen lain di atasnya
 buat plan lengkap apa yang akan anda kerjakan
+
+anda adalah expert ui ux desainer dan fullstack developer level enterprice
+buat fitur tambah gambar di samping container !bg-blue-500 yang saya tandai di @, buat container gambar !bg-blue-500  menyesuaikan ukuran lebar gambar yang di upload dan buat fitur di sebelah kanan gambar itu icon + untuk mengupload gambar di folder yang sama dengan hero dengan tujuan untuk isi mdx, saat kondisi gambar tambahan di upload akan ada container horizontal dengan icon copy di sisi kiri, di sebelah kanan icon copy berisi path folder (/api/assets/gallery/project-alpha/screenshot.png) kalau ruang tidak cukup maka tacle saja dengan ... , sebelah rata kanan ada icon x untuk mengkapus gambar dari daftar yang akan di upload, icon + akan turun apabila dibawah container apabila ada gambar tambahan yang mau di upload
