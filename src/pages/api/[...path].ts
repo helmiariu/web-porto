@@ -62,7 +62,7 @@ const sendEmailSchema = z.object({
 app.post("/send-email", zValidator("json", sendEmailSchema), async (c) => {
   const { email, name, message, turnstileToken } = c.req.valid("json");
   const cfEnv = getCfEnv();
-  
+
   const resendApiKey = cfEnv.RESEND_API_KEY || import.meta.env.RESEND_API_KEY;
   const turnstileSecret = cfEnv.TURNSTILE_SECRET_KEY || import.meta.env.TURNSTILE_SECRET_KEY;
   const toEmail = cfEnv.RESEND_TO_EMAIL || import.meta.env.RESEND_TO_EMAIL || "helmiarimbawa46@gmail.com";
@@ -112,41 +112,42 @@ app.post("/send-email", zValidator("json", sendEmailSchema), async (c) => {
 import { drizzle } from "drizzle-orm/d1";
 import { eq, sql } from "drizzle-orm";
 import { users, softwareTools, albumMetadata, webAnalytics, aiChatMessages, activityLogs, projects } from "../../db/schema";
+import type { any } from "astro:schema";
 
 // Helper check admin
 const isAdmin = async (c: any) => {
   const cfEnv = getCfEnv();
-  const isLocalhost = c.req.header("host")?.includes("localhost") || 
-                      c.req.header("host")?.includes("127.0.0.1") || 
-                      c.req.header("host")?.includes("8787") ||
-                      cfEnv?.IS_LOCAL === "true" ||
-                      c.env?.IS_LOCAL === "true";
-  
-  let email = c.req.header("Cf-Access-Authenticated-User-Email") || 
-              c.req.raw.headers.get("cf-access-authenticated-user-email");
-              
+  const isLocalhost = c.req.header("host")?.includes("localhost") ||
+    c.req.header("host")?.includes("127.0.0.1") ||
+    c.req.header("host")?.includes("8787") ||
+    cfEnv?.IS_LOCAL === "true" ||
+    c.env?.IS_LOCAL === "true";
+
+  let email = c.req.header("Cf-Access-Authenticated-User-Email") ||
+    c.req.raw.headers.get("cf-access-authenticated-user-email");
+
   if (!email) {
-     try {
-       const { getSession } = await import("auth-astro/server");
-       const session = await getSession(c.req.raw);
-       email = session?.user?.email;
-     } catch (e) {}
+    try {
+      const { getSession } = await import("auth-astro/server");
+      const session = await getSession(c.req.raw);
+      email = session?.user?.email;
+    } catch (e) { }
   }
 
   console.log(`[isAdmin Debug] email: "${email}", isLocalhost: ${isLocalhost}, cfEnv.IS_LOCAL: ${cfEnv?.IS_LOCAL}, c.env.IS_LOCAL: ${c.env?.IS_LOCAL}`);
 
   if (isLocalhost && !email) {
-     return true; // Dev bypass
+    return true; // Dev bypass
   }
 
   if (!email) {
-     console.error("[isAdmin Debug] No email found in headers or session.");
-     return false;
+    console.error("[isAdmin Debug] No email found in headers or session.");
+    return false;
   }
 
   const rawDb = getDB();
   const db = drizzle(rawDb);
-  
+
   try {
     const adminUser = await db
       .select()
@@ -252,7 +253,7 @@ app.post("/admin/software", async (c) => {
   try {
     const { logActivity } = await import("@/lib/activity");
     await logActivity("admin_create_software", `Admin menambah software tool baru: "${name}" (${slug})`);
-  } catch (e) {}
+  } catch (e) { }
 
   return c.json({ success: true });
 });
@@ -288,7 +289,7 @@ app.put("/admin/software/:id", async (c) => {
   try {
     const { logActivity } = await import("@/lib/activity");
     await logActivity("admin_update_software", `Admin memperbarui software tool: "${name}" (${slug})`);
-  } catch (e) {}
+  } catch (e) { }
 
   return c.json({ success: true });
 });
@@ -315,7 +316,7 @@ app.delete("/admin/software/:id", async (c) => {
       toolName = tool[0].name;
       toolSlug = tool[0].slug;
     }
-  } catch (e) {}
+  } catch (e) { }
 
   await db.delete(softwareTools).where(eq(softwareTools.id, id));
 
@@ -327,7 +328,7 @@ app.delete("/admin/software/:id", async (c) => {
         let swList: string[] = [];
         try {
           swList = JSON.parse(meta.softwareList || "[]");
-        } catch (e) {}
+        } catch (e) { }
         if (swList.includes(toolSlug)) {
           const updatedList = swList.filter((s) => s !== toolSlug);
           await db
@@ -344,7 +345,7 @@ app.delete("/admin/software/:id", async (c) => {
   try {
     const { logActivity } = await import("@/lib/activity");
     await logActivity("admin_delete_software", `Admin menghapus software tool: "${toolName}"`);
-  } catch (e) {}
+  } catch (e) { }
 
   return c.json({ success: true });
 });
@@ -359,9 +360,9 @@ app.get("/admin/albums", async (c) => {
   const cfEnv = getCfEnv();
   const bucket = cfEnv.GALLERY_BUCKET;
 
-  const isLocalhost = c.req.header("host")?.includes("localhost") || 
-                      c.req.header("host")?.includes("127.0.0.1") || 
-                      c.req.header("host")?.includes("8787");
+  const isLocalhost = c.req.header("host")?.includes("localhost") ||
+    c.req.header("host")?.includes("127.0.0.1") ||
+    c.req.header("host")?.includes("8787");
 
   if (!bucket && isLocalhost) {
     return c.json({
@@ -405,7 +406,7 @@ app.get("/admin/albums", async (c) => {
   const metaMap = new Map(allMeta.map((m) => [m.albumSlug, m]));
 
   const response = await bucket.list({ prefix: "assets/3Dgallery/" });
-  
+
   const albums: Record<string, {
     albumSlug: string;
     title: string;
@@ -429,7 +430,7 @@ app.get("/admin/albums", async (c) => {
         if (dbMeta) {
           try {
             swList = JSON.parse(dbMeta.softwareList);
-          } catch(e) {}
+          } catch (e) { }
         }
         albums[albumSlug] = {
           albumSlug,
@@ -476,8 +477,8 @@ app.post("/admin/albums/metadata", async (c) => {
 
   if (existing.length > 0) {
     await db.update(albumMetadata)
-      .set({ 
-        title, 
+      .set({
+        title,
         softwareList: swJson,
         isFeatured: featVal,
         isHidden: hideVal,
@@ -496,7 +497,7 @@ app.post("/admin/albums/metadata", async (c) => {
   try {
     const { logActivity } = await import("@/lib/activity");
     await logActivity("admin_update_album_metadata", `Admin memperbarui metadata album: "${title}" (${albumSlug})`);
-  } catch (e) {}
+  } catch (e) { }
 
   return c.json({ success: true });
 });
@@ -521,7 +522,7 @@ app.post("/admin/albums/upload", async (c) => {
   const fileName = file.name.replace(/[^a-zA-Z0-9.\-_ ()]/g, "");
   const r2Key = `assets/3Dgallery/${albumSlug}/${fileName}`;
   const arrayBuffer = await file.arrayBuffer();
-  
+
   await bucket.put(r2Key, arrayBuffer, {
     httpMetadata: { contentType: file.type }
   });
@@ -529,7 +530,7 @@ app.post("/admin/albums/upload", async (c) => {
   try {
     const { logActivity } = await import("@/lib/activity");
     await logActivity("admin_upload_file", `Admin mengunggah file "${fileName}" ke album "${albumSlug}"`);
-  } catch (e) {}
+  } catch (e) { }
 
   return c.json({ success: true, key: r2Key });
 });
@@ -557,7 +558,7 @@ app.post("/admin/albums/delete-file", async (c) => {
   try {
     const { logActivity } = await import("@/lib/activity");
     await logActivity("admin_delete_file", `Admin menghapus file "${fileName}" dari album "${albumSlug}"`);
-  } catch (e) {}
+  } catch (e) { }
 
   return c.json({ success: true });
 });
@@ -611,7 +612,7 @@ app.post("/admin/albums/create", async (c) => {
   try {
     const { logActivity } = await import("@/lib/activity");
     await logActivity("admin_create_album", `Admin membuat album baru: "${title}" (${cleanSlug})`);
-  } catch (e) {}
+  } catch (e) { }
 
   return c.json({ success: true });
 });
@@ -640,8 +641,8 @@ app.post("/admin/albums/delete", async (c) => {
       if (bucket) {
         let response = await bucket.list({ prefix: `assets/3Dgallery/${slug}/` });
         while (response.objects.length > 0) {
-          const keys = response.objects.map(obj => obj.key);
-          await Promise.all(keys.map(key => bucket.delete(key)));
+          const keys = response.objects.map((obj: any) => obj.key);
+          await Promise.all(keys.map((key: any) => bucket.delete(key)));
           if (response.truncated) {
             response = await bucket.list({ prefix: `assets/3Dgallery/${slug}/`, cursor: response.cursor });
           } else {
@@ -658,7 +659,7 @@ app.post("/admin/albums/delete", async (c) => {
     try {
       const { logActivity } = await import("@/lib/activity");
       await logActivity("admin_delete_album", `Admin menghapus album secara bulk: ${albumSlugs.join(", ")}`);
-    } catch (e) {}
+    } catch (e) { }
 
     return c.json({ success: true });
   } catch (err: any) {
@@ -672,9 +673,9 @@ app.get("/admin/analytics", async (c) => {
   const authorized = await isAdmin(c);
   if (!authorized) return c.json({ error: "Unauthorized" }, 401);
 
-  const isLocalhost = c.req.header("host")?.includes("localhost") || 
-                      c.req.header("host")?.includes("127.0.0.1") || 
-                      c.req.header("host")?.includes("8787");
+  const isLocalhost = c.req.header("host")?.includes("localhost") ||
+    c.req.header("host")?.includes("127.0.0.1") ||
+    c.req.header("host")?.includes("8787");
 
   if (isLocalhost) {
     const datesList = Array.from({ length: 7 }, (_, i) => {
@@ -810,9 +811,9 @@ app.get("/admin/activities", async (c) => {
   const authorized = await isAdmin(c);
   if (!authorized) return c.json({ error: "Unauthorized" }, 401);
 
-  const isLocalhost = c.req.header("host")?.includes("localhost") || 
-                      c.req.header("host")?.includes("127.0.0.1") || 
-                      c.req.header("host")?.includes("8787");
+  const isLocalhost = c.req.header("host")?.includes("localhost") ||
+    c.req.header("host")?.includes("127.0.0.1") ||
+    c.req.header("host")?.includes("8787");
 
   if (isLocalhost) {
     return c.json([
@@ -896,7 +897,7 @@ app.post("/admin/albums/rename-file", async (c) => {
         "admin_rename_file",
         `Admin mengubah nama file di album "${albumSlug}": dari "${oldName}" menjadi "${cleanFileName}"`
       );
-    } catch (e) {}
+    } catch (e) { }
 
     return c.json({ success: true, newKey });
   } catch (e: any) {
@@ -1000,7 +1001,7 @@ app.post("/admin/albums/upload/complete", async (c) => {
         "admin_upload_file",
         `Admin mengunggah file (Multipart) "${fileName}" ke album "${albumSlug}"`
       );
-    } catch (e) {}
+    } catch (e) { }
 
     return c.json({ success: true });
   } catch (e: any) {
@@ -1067,7 +1068,7 @@ app.post("/admin/projects", async (c) => {
       const fileExt = file.name.split('.').pop() || 'webp';
       const r2Key = `assets/projects/${cleanSlug}/hero.${fileExt}`;
       const arrayBuffer = await file.arrayBuffer();
-      
+
       await bucket.put(r2Key, arrayBuffer, {
         httpMetadata: { contentType: file.type || "image/webp" }
       });
@@ -1123,7 +1124,7 @@ app.post("/admin/projects", async (c) => {
     try {
       const { logActivity } = await import("@/lib/activity");
       await logActivity("admin_create_project", `Admin membuat proyek baru: "${title}" (${cleanSlug})`);
-    } catch (e) {}
+    } catch (e) { }
 
     return c.json({ success: true });
   } catch (err: any) {
@@ -1171,7 +1172,7 @@ app.put("/admin/projects/:id", async (c) => {
       const fileExt = file.name.split('.').pop() || 'webp';
       const r2Key = `assets/projects/${cleanSlug}/hero.${fileExt}`;
       const arrayBuffer = await file.arrayBuffer();
-      
+
       await bucket.put(r2Key, arrayBuffer, {
         httpMetadata: { contentType: file.type || "image/webp" }
       });
@@ -1225,7 +1226,7 @@ app.put("/admin/projects/:id", async (c) => {
     try {
       const { logActivity } = await import("@/lib/activity");
       await logActivity("admin_update_project", `Admin memperbarui proyek: "${title}" (${cleanSlug})`);
-    } catch (e) {}
+    } catch (e) { }
 
     return c.json({ success: true });
   } catch (err: any) {
@@ -1263,8 +1264,8 @@ app.post("/admin/projects/delete", async (c) => {
       for (const slug of slugs) {
         let response = await bucket.list({ prefix: `assets/projects/${slug}/` });
         while (response.objects.length > 0) {
-          const keys = response.objects.map(obj => obj.key);
-          await Promise.all(keys.map(key => bucket.delete(key)));
+          const keys = response.objects.map((obj: any) => obj.key);
+          await Promise.all(keys.map((key: any) => bucket.delete(key)));
           if (response.truncated) {
             response = await bucket.list({ prefix: `assets/projects/${slug}/`, cursor: response.cursor });
           } else {
@@ -1282,7 +1283,7 @@ app.post("/admin/projects/delete", async (c) => {
     try {
       const { logActivity } = await import("@/lib/activity");
       await logActivity("admin_delete_projects", `Admin menghapus bulk ${ids.length} proyek`);
-    } catch (e) {}
+    } catch (e) { }
 
     return c.json({ success: true });
   } catch (err: any) {

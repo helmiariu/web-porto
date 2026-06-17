@@ -96,13 +96,13 @@ export function SessionDetail({
   return (
     <div className={
       selectedSession
-        ? "fixed inset-0 z-50 bg-background flex flex-col w-full h-full p-0 m-0 rounded-none border-none animate-in fade-in duration-200 lg:relative lg:inset-auto lg:z-0 lg:col-span-7 xl:col-span-8 lg:bg-card/40 lg:rounded-2xl lg:border lg:border-border/60 lg:shadow-xs lg:flex"
+        ? "fixed inset-0 z-50 bg-background flex flex-col w-full h-full p-0 m-0 rounded-none border-none animate-in fade-in duration-200 lg:relative lg:inset-auto lg:z-0 lg:col-span-7 xl:col-span-8 lg:bg-card/40 lg:rounded-2xl lg:border lg:border-border/60 lg:shadow-xs lg:flex overflow-hidden"
         : "hidden lg:col-span-7 xl:col-span-8 lg:flex flex-col h-full bg-card/40 rounded-2xl border border-border/60 overflow-hidden shadow-xs"
     }>
       {selectedSession ? (
         <>
           {/* Header Detail Sesi */}
-          <div className="px-6 py-4.5 border-b border-border/60 bg-muted/20 flex items-center justify-between gap-4 shrink-0">
+          <div className="px-6 py-3 border-b border-border/60 bg-muted/20 flex items-center justify-between gap-4 shrink-0">
             <div className="flex items-center gap-3.5 min-w-0">
               {activeTab === 'user' ? (
                 <>
@@ -169,7 +169,7 @@ export function SessionDetail({
 
           {/* Bubble Chat Area */}
           <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 bg-muted/5 scrollbar-thin min-h-0">
-            <div className="max-w-3xl mx-auto w-full space-y-6">
+            <div className="max-w-3xl px-3 sm:px-0 mx-auto w-full space-y-6">
               {selectedSession.messages.map((msg) => {
                 const isUser = msg.role === 'user';
                 return (
@@ -180,7 +180,7 @@ export function SessionDetail({
                     {isUser ? (
                       /* USER MESSAGE: Modern clean rounded bubble on the right with muted styling */
                       <div className="max-w-[85%] sm:max-w-[75%] rounded-2xl px-5 py-3 shadow-xs bg-muted/60 dark:bg-muted/30 text-foreground/90 rounded-tr-none">
-                        <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content}</p>
+                        <p className="text-[17px] sm:text-base leading-relaxed whitespace-pre-wrap">{msg.content}</p>
 
                         {/* Message Actions & Time Indicator */}
                         <div className="flex items-center justify-end gap-2 mt-2">
@@ -204,16 +204,16 @@ export function SessionDetail({
                             remarkPlugins={[remarkGfm]}
                             components={{
                               p: ({ node, ...props }: any) => (
-                                <p className="mb-3.5 last:mb-0 leading-relaxed text-sm text-foreground/95" {...props} />
+                                <p className="mb-3.5 last:mb-0 leading-relaxed text-[15.5px] sm:text-base text-foreground/95" {...props} />
                               ),
                               ul: ({ node, ...props }: any) => (
-                                <ul className="list-disc pl-5 mb-3.5 space-y-1 text-sm text-foreground/95" {...props} />
+                                <ul className="list-disc pl-5 mb-3.5 space-y-1 text-[15.5px] sm:text-base text-foreground/95" {...props} />
                               ),
                               ol: ({ node, ...props }: any) => (
-                                <ol className="list-decimal pl-5 mb-3.5 space-y-1 text-sm text-foreground/95" {...props} />
+                                <ol className="list-decimal pl-5 mb-3.5 space-y-1 text-[15.5px] sm:text-base text-foreground/95" {...props} />
                               ),
                               li: ({ node, ...props }: any) => (
-                                <li className="leading-relaxed text-sm" {...props} />
+                                <li className="leading-relaxed text-[15.5px] sm:text-base text-foreground/95" {...props} />
                               ),
                               h1: ({ node, ...props }: any) => (
                                 <h1 className="text-lg font-bold text-foreground mt-4 mb-2 first:mt-0" {...props} />
@@ -263,7 +263,7 @@ export function SessionDetail({
                                 }
 
                                 return (
-                                  <code className="bg-muted dark:bg-muted/70 px-1.5 py-0.5 rounded font-mono text-[12.5px] text-foreground border border-border/30 font-medium" {...props}>
+                                  <code className="bg-muted dark:bg-muted/70 px-1.5 py-0.5 rounded font-mono text-[13.5px] text-foreground border border-border/30 font-medium" {...props}>
                                     {children}
                                   </code>
                                 );

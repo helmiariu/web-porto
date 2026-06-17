@@ -123,25 +123,49 @@ if (isLocalhost && guestMessages.length === 0 && userMessages.length === 0) {
       sessionId: "session_guest_1",
       role: "ai",
       content:
-        "Halo! Portofolio ini dibangun menggunakan Astro, React, Tailwind CSS, dan Cloudflare Workers. Pengembang memiliki keahlian mendalam di bidang optimasi performa web, interaksi UI premium, dan arsitektur serverless.",
+        "Halo! Portofolio ini dibangun menggunakan **Astro**, **React**, **Tailwind CSS**, dan **Cloudflare Workers**. Pengembang memiliki keahlian mendalam di bidang optimasi performa web, interaksi UI premium, dan arsitektur *serverless*.\n\nApakah ada teknologi spesifik yang ingin Anda ketahui lebih lanjut?",
       createdAt: new Date(Date.now() - 550000).toISOString(),
     },
     {
       id: 3,
       sessionId: "session_guest_1",
       role: "user",
-      content: "Apakah proyek ini Open Source?",
+      content:
+        "Apakah Anda punya contoh bagaimana Anda mengambil data API menggunakan Astro? Tolong sertakan contoh kodenya.",
       createdAt: new Date(Date.now() - 500000).toISOString(),
+    },
+    {
+      id: 4,
+      sessionId: "session_guest_1",
+      role: "ai",
+      content:
+        'Tentu saja! Di Astro, pengambilan data sangat mudah dilakukan langsung di bagian *frontmatter*. Berikut adalah contoh skrip sederhana:\n\n```astro\n---\n// src/pages/index.astro\nconst response = await fetch(\'https://api.github.com/users/johndoe/repos\');\nconst repos = await response.json();\n---\n\n<html lang="id">\n  <head>\n    <title>Daftar Repositori</title>\n  </head>\n  <body class="bg-slate-900 text-white p-8">\n    <h1 class="text-2xl font-bold mb-4">Repositori GitHub</h1>\n    <ul>\n      {repos.map((repo) => (\n        <li class="mb-2">\n          <a href={repo.html_url} class="text-blue-400 hover:underline">\n            {repo.name}\n          </a>\n          <span class="text-sm text-gray-400"> - 🌟 {repo.stargazers_count}</span>\n        </li>\n      ))}\n    </ul>\n  </body>\n</html>\n```\n\n> **Catatan:** Skrip ini akan dieksekusi di sisi server (SSR) atau pada saat *build time* (SSG), sehingga sangat aman untuk menyembunyikan API key jika diperlukan.',
+      createdAt: new Date(Date.now() - 450000).toISOString(),
+    },
+    {
+      id: 5,
+      sessionId: "session_guest_1",
+      role: "user",
+      content: "Keren. Bagaimana cara saya menjalankan *project* ini di lokal?",
+      createdAt: new Date(Date.now() - 400000).toISOString(),
+    },
+    {
+      id: 6,
+      sessionId: "session_guest_1",
+      role: "ai",
+      content:
+        "Anda bisa mengikuti langkah-langkah berikut:\n\n1. Kloning repositori ini.\n2. Instal dependensi menggunakan `npm`, `pnpm`, atau `yarn`.\n3. Jalankan server *development*.\n\nBerikut perintah Bash-nya:\n\n```bash\ngit clone https://github.com/username/web-porto.git\ncd web-porto\npnpm install\npnpm run dev\n```\n\nServer akan berjalan di `http://localhost:4321`.",
+      createdAt: new Date(Date.now() - 350000).toISOString(),
     },
   ];
 
   userMessages = [
     {
-      id: 4,
+      id: 7,
       sessionId: "session_user_john",
       role: "user",
       content:
-        "Saya sangat menyukai desain antarmuka 3D gallery-nya, sangat smooth!",
+        "Saya sangat menyukai desain antarmuka 3D gallery-nya, sangat *smooth*!",
       createdAt: new Date(Date.now() - 3600000).toISOString(),
       userId: "user_john_id",
       userName: "John Doe",
@@ -149,12 +173,60 @@ if (isLocalhost && guestMessages.length === 0 && userMessages.length === 0) {
       userImage: "https://avatars.githubusercontent.com/u/1?v=4",
     },
     {
-      id: 5,
+      id: 8,
       sessionId: "session_user_john",
       role: "ai",
       content:
-        "Terima kasih banyak, John! Galeri 3D tersebut dioptimalkan menggunakan rendering Cloudflare R2 secara serverless dengan metadata terintegrasi di Drizzle ORM.",
+        "Terima kasih banyak, John! Galeri 3D tersebut dioptimalkan menggunakan rendering **Cloudflare R2** secara *serverless* dengan metadata terintegrasi di **Drizzle ORM**.",
       createdAt: new Date(Date.now() - 3500000).toISOString(),
+      userId: "user_john_id",
+      userName: "John Doe",
+      userEmail: "johndoe@example.com",
+      userImage: "https://avatars.githubusercontent.com/u/1?v=4",
+    },
+    {
+      id: 9,
+      sessionId: "session_user_john",
+      role: "user",
+      content:
+        "Saya melihat Anda menggunakan Drizzle ORM. Mengapa tidak menggunakan Prisma? Bisakah buatkan perbandingannya?",
+      createdAt: new Date(Date.now() - 3400000).toISOString(),
+      userId: "user_john_id",
+      userName: "John Doe",
+      userEmail: "johndoe@example.com",
+      userImage: "https://avatars.githubusercontent.com/u/1?v=4",
+    },
+    {
+      id: 10,
+      sessionId: "session_user_john",
+      role: "ai",
+      content:
+        "Pertanyaan yang sangat bagus! Drizzle ORM dipilih terutama karena kompatibilitasnya yang luar biasa dengan lingkungan *Edge / Serverless* (seperti Cloudflare Workers) tanpa memerlukan koneksi *pooler* tambahan. \n\nBerikut adalah tabel perbandingan singkat antara **Drizzle** dan **Prisma** untuk kasus penggunaan ini:\n\n| Fitur | Drizzle ORM | Prisma ORM |\n| :--- | :--- | :--- |\n| **Arsitektur** | SQL-like, sangat ringan | GraphQL-like, mesin Rust di belakangnya |\n| **Dukungan Edge** | Native (Sangat cepat di Cloudflare) | Butuh Prisma Accelerate/Data Proxy |\n| **Bundle Size** | Sangat kecil (0 dependencies) | Cukup besar (Binary engine) |\n| **Learning Curve** | Membutuhkan pemahaman SQL | Sangat mudah untuk pemula |\n\nSelain itu, ini adalah contoh bagaimana skema Drizzle didefinisikan dalam TypeScript:\n\n```typescript\nimport { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core';\n\nexport const users = sqliteTable('users', {\n  id: integer('id').primaryKey(),\n  fullName: text('full_name').notNull(),\n  email: text('email').unique().notNull(),\n  createdAt: integer('created_at', { mode: 'timestamp' })\n});\n```\n\nDrizzle terasa lebih *\"close to metal\"* namun tetap memberikan keunggulan *type-safety* penuh.",
+      createdAt: new Date(Date.now() - 3300000).toISOString(),
+      userId: "user_john_id",
+      userName: "John Doe",
+      userEmail: "johndoe@example.com",
+      userImage: "https://avatars.githubusercontent.com/u/1?v=4",
+    },
+    {
+      id: 11,
+      sessionId: "session_user_john",
+      role: "user",
+      content:
+        "Keren! Bagaimana respons API jika terjadi error saat memuat data di galeri tersebut?",
+      createdAt: new Date(Date.now() - 3200000).toISOString(),
+      userId: "user_john_id",
+      userName: "John Doe",
+      userEmail: "johndoe@example.com",
+      userImage: "https://avatars.githubusercontent.com/u/1?v=4",
+    },
+    {
+      id: 12,
+      sessionId: "session_user_john",
+      role: "ai",
+      content:
+        'Sistem *backend* kami akan mengembalikan *standardized JSON response* sesuai format standar REST. Berikut contoh muatan (payload) respons ketika data tidak ditemukan (Error 404):\n\n```json\n{\n  "success": false,\n  "error": {\n    "code": "NOT_FOUND",\n    "message": "Galeri 3D dengan ID \'xyz-123\' tidak ditemukan.",\n    "details": {\n      "resource": "gallery_item",\n      "timestamp": "2026-06-17T04:35:54.000Z"\n    }\n  }\n}\n```\n\nDi frontend React, kami menangkapnya menggunakan blok `try...catch` dan menampilkannya melalui komponen _Toast_ atau _Fallback UI_ yang ramah pengguna.',
+      createdAt: new Date(Date.now() - 3100000).toISOString(),
       userId: "user_john_id",
       userName: "John Doe",
       userEmail: "johndoe@example.com",
