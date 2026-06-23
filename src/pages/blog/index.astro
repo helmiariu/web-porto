@@ -7,58 +7,114 @@ import { getDB } from "@lib/cloudflare";
 import { drizzle } from "drizzle-orm/d1";
 import { eq, sql } from "drizzle-orm";
 import { blogs } from "@/db/schema";
+import { Layers } from "lucide-react";
 
 export const prerender = false;
 
 const rawDb = getDB();
 const db = drizzle(rawDb);
 
-// Ambil semua artikel blog aktif (tidak disembunyikan) dari D1
+// 1. Ambil kueri filter kategori dari URL
+const selectedCategory = Astro.url.searchParams.get("category");
+
+// 2. Ambil semua artikel blog aktif (tidak disembunyikan) dari D1
 const dbPosts = await db.select().from(blogs).where(eq(blogs.isHidden, false)).orderBy(sql`published_at desc`);
 
-const sortedPosts = dbPosts.map((post) => ({
-  id: post.id,
-  slug: post.slug,
-  data: {
-    title: post.title,
-    description: post.description,
-    pubDate: new Date(post.publishedAt || post.createdAt || Date.now()),
-    image: post.image || undefined,
-    tags: (() => {
-      try {
-        return JSON.parse(post.tags);
-      } catch (e) {
-        return [];
-      }
-    })()
+// 3. Konversi data dan hitung tag secara dinamis
+const tagCounts: Record<string, number> = {};
+const sortedPosts = dbPosts.map((post) => {
+  let parsedTags: string[] = [];
+  try {
+    parsedTags = JSON.parse(post.tags);
+  } catch (e) {
+    parsedTags = [];
   }
-}));
+
+  // Akumulasi hitungan tag untuk dropdown
+  parsedTags.forEach(tag => {
+    if (tag) {
+      const cleanTag = tag.trim().toLowerCase();
+      tagCounts[cleanTag] = (tagCounts[cleanTag] || 0) + 1;
+    }
+  });
+
+  return {
+    id: post.id,
+    slug: post.slug,
+    data: {
+      title: post.title,
+      description: post.description,
+      pubDate: new Date(post.publishedAt || post.createdAt || Date.now()),
+      image: post.image || undefined,
+      tags: parsedTags
+    }
+  };
+});
+
+// Susun daftar kategori dinamis untuk dropdown
+const dynamicCategories = Object.entries(tagCounts).map(([name, count]) => ({
+  name,
+  totalPosts: count,
+})).sort((a, b) => b.totalPosts - a.totalPosts); // Urutkan berdasarkan artikel terbanyak
+
+// 4. Lakukan pemfilteran jika parameter category tersedia
+const filteredPosts = selectedCategory
+  ? sortedPosts.filter(post => 
+      post.data.tags.some(tag => tag.toLowerCase() === selectedCategory.toLowerCase())
+    )
+  : sortedPosts;
 ---
 
 <Layout title="Blog">
   <div class="w-full space-y-8 max-w-[52rem]">
     <div
-      class="sticky top-0 z-40 flex items-center justify-between bg-background border-b pb-4 pt-4 backdrop-blur-sm"
+      class="sticky top-0 z-40 flex flex-col sm:flex-row sm:items-center justify-between bg-background border-b pb-4 pt-4 backdrop-blur-sm gap-4"
     >
       <div>
         <h2 class="text-xl font-semibold tracking-tight">Articles</h2>
         <p class="text-muted-foreground text-xs sm:text-sm">
           Explore our latest insights and tutorials
         </p>
+        
+        {/* Tampilkan indikator filter yang aktif */}
+        {selectedCategory && (
+          <div class="flex items-center gap-2 mt-2">
+            <span class="text-xs text-muted-foreground">Active Filter:</span>
+            <div class="inline-flex items-center gap-1.5 bg-primary/10 border border-primary/20 text-primary px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize">
+              <span>{selectedCategory}</span>
+              <a href="/blog" class="hover:bg-primary/20 rounded-full p-0.5 transition-colors" title="Clear filter">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </a>
+            </div>
+          </div>
+        )}
       </div>
 
-      <CategoryDropdown client:visible />
+      <CategoryDropdown categories={dynamicCategories} selectedCategory={selectedCategory} client:visible />
     </div>
 
-    <div class="mb-10"></div>
+    <div class="mb-6"></div>
 
     <div class="space-y-10">
-      {
-        sortedPosts.map((post, index) => (
-          /* Menggunakan Fragment <> untuk menggabungkan card dan sisipan news */
+      {/* Tampilan Fallback Jika Kosong (Aman untuk Layouting Frontend Publik) */}
+      {filteredPosts.length === 0 ? (
+        <div class="flex flex-col items-center justify-center py-16 px-4 text-center border border-dashed border-border/80 rounded-2xl bg-card/10">
+          <div class="h-10 w-10 rounded-full bg-muted flex items-center justify-center mb-3">
+            <Layers class="h-5 w-5 text-muted-foreground/80" />
+          </div>
+          <h3 class="font-bold text-base text-foreground">Tidak ada artikel</h3>
+          <p class="text-muted-foreground text-xs max-w-xs mt-1 leading-relaxed">
+            Belum ada artikel yang ditandai dengan kategori "{selectedCategory}" untuk saat ini.
+          </p>
+          <a href="/blog" class="mt-4 inline-flex items-center justify-center h-8 px-4 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/95 transition-colors cursor-pointer">
+            Kembali ke Semua Artikel
+          </a>
+        </div>
+      ) : (
+        filteredPosts.map((post, index) => (
           <>
             {/* CARD ARTIKEL UTAMA */}
-            <div class="blog-card-lazy flex w-full ">
+            <div class="blog-card-lazy flex w-full">
               {post.slug || post.id ? (
                 <CardBlog
                   postData={post.data}
@@ -67,10 +123,9 @@ const sortedPosts = dbPosts.map((post) => ({
               ) : null}
             </div>
 
-            {/* SISIPAN BREAKING NEWS: Muncul tepat setelah Artikel Pertama (index === 0) */}
-            {index === 0 && (
-              <div class=" my-4  pb-6 -mx-4 px-4 sm:mx-0 sm:px-0 rounded-none sm:rounded-xl ">
-                {/* Header Section News */}
+            {/* SISIPAN BREAKING NEWS: Muncul tepat setelah Artikel Pertama */}
+            {index === 0 && !selectedCategory && (
+              <div class="my-4 pb-6 -mx-4 px-4 sm:mx-0 sm:px-0 rounded-none sm:rounded-xl">
                 <div class="flex items-center gap-2 mb-4">
                   <h4 class="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Breaking News
@@ -78,16 +133,12 @@ const sortedPosts = dbPosts.map((post) => ({
                   <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
                 </div>
 
-                {/* KONTEN BERITA SUPER COMPACT */}
-                {/* Di HP: Menjadi baris horizontal yang bisa di-scroll kesamping */}
-                {/* Di Desktop (sm ke atas): Otomatis berjajar rapi 3 kolom memenuhi layar */}
                 <div class="flex overflow-x-auto snap-x snap-mandatory gap-3 sm:gap-4 pb-3 scrollbar-none sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:overflow-visible sm:pb-0">
                   {[1, 2, 3].map((item) => (
                     <a
                       href="#"
                       class="group w-[85vw] shrink-0 snap-start rounded-lg border border-border/50 bg-card p-1.5 transition-all hover:border-primary/40 hover:shadow-sm sm:w-full flex gap-3 items-center"
                     >
-                      {/* --- GAMBAR BERITA --- */}
                       <div class="relative shrink-0 w-14 h-14 sm:w-16 sm:h-16 overflow-hidden rounded-md bg-muted">
                         <img
                           alt="News Thumbnail"
@@ -97,9 +148,7 @@ const sortedPosts = dbPosts.map((post) => ({
                         />
                       </div>
 
-                      {/* --- TEKS BERITA --- */}
                       <div class="flex-1 min-w-0 flex flex-col justify-center pr-2">
-                        {/* METADATA */}
                         <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-medium text-muted-foreground mb-1">
                           <span class="text-primary font-semibold">
                             TechCrunch
@@ -108,7 +157,6 @@ const sortedPosts = dbPosts.map((post) => ({
                           <span>5m ago</span>
                         </div>
 
-                        {/* JUDUL */}
                         <h5 class="font-medium text-xs sm:text-sm text-foreground line-clamp-2 leading-snug transition-colors group-hover:text-primary">
                           OpenAI Announces New Advanced AI Models for Everyday
                           Developers
@@ -121,7 +169,7 @@ const sortedPosts = dbPosts.map((post) => ({
             )}
           </>
         ))
-      }
+      )}
     </div>
   </div>
 </Layout>

@@ -196,3 +196,8 @@ oke, kalau begitu hapus saja bagian tambah gambar mdx karena input gambar isi ko
 2. atur atau kalau perlu rombak layouting antara daftar project dan blog dengan section editor konten supaya nyaman, fokus dan luas 
 3. buat tab khusus untuk halaman blog di panel admin
 buatkan plan rinci dan terstruktur untuk mengerjakan ini yang akan dijalankan oleh junior programmer atau model ai yang lebih murah
+
+
+1. buat [blog-dropdown.tsx](file;file:///f%3A/Career/Web%20Design/porto-astro/web-porto/src/components/components/ui/blog-dropdown.tsx) supaya sinkron dengan tags yang ada di blog, analisa dan sesuaikan juga layouting supaya aman di frontend publik
+2. analisa apakah fitur featured dan hidden sudah berjalan di admin panel blogs
+buatkan plan rinci dan terstruktur untuk mengerjakan ini yang akan dijalankan oleh junior programmer atau model ai yang lebih murah

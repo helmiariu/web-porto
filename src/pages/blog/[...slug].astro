@@ -19,23 +19,28 @@ const rawDb = getDB();
 const db = drizzle(rawDb);
 
 // Ambil artikel blog dari D1
-const blogList = await db.select().from(blogs).where(eq(blogs.slug, slug)).limit(1);
+const blogList = await db
+  .select()
+  .from(blogs)
+  .where(eq(blogs.slug, slug))
+  .limit(1);
 if (blogList.length === 0 || blogList[0].isHidden) {
   return Astro.redirect("/404");
 }
 const blog = blogList[0];
-const { title, description, summary, subtitle, publishedAt, image, content } = blog;
-
-const person = {
-  name: "Author Name",
-  avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100",
-};
+const { title, description, summary, subtitle, publishedAt, image, content } =
+  blog;
 
 const baseURL = Astro.site || "http://localhost:4321";
 const currentURL = new URL(Astro.url.pathname, baseURL).href;
 
 // Ambil postingan terbaru (recent posts) dari database
-const allPosts = await db.select().from(blogs).where(eq(blogs.isHidden, false)).orderBy(sql`published_at desc`).limit(3);
+const allPosts = await db
+  .select()
+  .from(blogs)
+  .where(eq(blogs.isHidden, false))
+  .orderBy(sql`published_at desc`)
+  .limit(3);
 const recentPosts = allPosts.filter((p) => p.slug !== slug).slice(0, 2);
 
 const rawDate = publishedAt || new Date().toISOString();
@@ -48,16 +53,16 @@ function extractHeadings(markdownText: string) {
   const headingRegex = /^(##|###)\s+(.*)$/gm;
   const headings = [];
   let match;
-  
+
   while ((match = headingRegex.exec(markdownText)) !== null) {
     const depth = match[1].length; // 2 untuk ##, 3 untuk ###
     const text = match[2].trim();
     const cleanSlug = text
       .toLowerCase()
-      .replace(/[^a-z0-9\s-]/g, '')
-      .replace(/\s+/g, '-')
-      .replace(/-+/g, '-');
-      
+      .replace(/[^a-z0-9\s-]/g, "")
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-");
+
     headings.push({ depth, text, slug: cleanSlug });
   }
   return headings;
@@ -83,11 +88,6 @@ const headings = extractHeadings(content || "");
       image:
         image ||
         `${baseURL}/api/og/generate?title=${encodeURIComponent(title)}`,
-      author: {
-        "@type": "Person",
-        name: person.name,
-        image: person.avatar,
-      },
     })}
   />
 

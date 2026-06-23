@@ -10,6 +10,7 @@ interface CardBlogProps {
         title?: string;
         description?: string;
         category?: string;
+        tags?: string[];
         image?: string;
         readTime?: string;
         pubDate?: string | Date;
@@ -19,10 +20,11 @@ interface CardBlogProps {
 
 export function CardBlog({ postData, url }: CardBlogProps) {
     // Nilai cadangan (fallback) jika ada frontmatter yang kosong di file markdown
+    const tags = postData.tags || [];
     const {
         title = "Untitled Post",
         description = "No description available.",
-        category = "General",
+        category = postData.category || (tags.length > 0 ? tags[0] : "General"),
         image = "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150",
         readTime = "5 min read",
         pubDate = new Date(),
