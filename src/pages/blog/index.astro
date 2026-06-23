@@ -269,7 +269,7 @@ try {
 
                 <script>
                   // Client-side carousel controller
-                  document.addEventListener("DOMContentLoaded", () => {
+                  document.addEventListener("astro:page-load", () => {
                     const carousel = document.getElementById("news-carousel");
                     const prevBtn = document.getElementById("prev-news-btn") as HTMLButtonElement | null;
                     const nextBtn = document.getElementById("next-news-btn") as HTMLButtonElement | null;
@@ -347,6 +347,9 @@ try {
                       nextBtn.addEventListener("mouseenter", stopAutoplay);
                       nextBtn.addEventListener("mouseleave", startAutoplay);
                     }
+
+                    // Bersihkan interval sebelum halaman diganti oleh Astro View Transitions
+                    document.addEventListener("astro:before-swap", stopAutoplay, { once: true });
 
                     // Inisialisasi awal status tombol
                     setTimeout(updateButtons, 500);
