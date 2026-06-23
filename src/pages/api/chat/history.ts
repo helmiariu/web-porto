@@ -1,15 +1,14 @@
 import type { APIRoute } from "astro";
+import { env } from "cloudflare:workers";
 
 export const GET: APIRoute = async (context) => {
-  const runtime = context.locals.runtime;
-  if (!runtime || !runtime.env || !runtime.env.CHAT_DO) {
+  if (!env.CHAT_DO) {
     return new Response(JSON.stringify({ messages: [] }), {
       status: 200,
       headers: { "Content-Type": "application/json" }
     });
   }
 
-  const env = runtime.env;
   const doId = env.CHAT_DO.idFromName("global_lobby");
   const doStub = env.CHAT_DO.get(doId);
 
