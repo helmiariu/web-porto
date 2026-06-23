@@ -60,7 +60,7 @@ export function SidebarAuth({ user }: SidebarAuthProps) {
 
             {/* Dropdown Menu Logout */}
             {isOpen && (
-                <div className="absolute bottom-full mb-2 left-0 right-0 z-50 rounded-xl border border-border bg-popover p-1.5 shadow-md animate-in slide-in-from-bottom-2 duration-150">
+                <div className="absolute top-full mt-2 left-0 right-0 z-50 rounded-xl border border-border bg-popover p-1.5 shadow-md animate-in slide-in-from-top-2 duration-150">
                     <button
                         onClick={() => signOut()}
                         className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors border-none text-left bg-transparent"

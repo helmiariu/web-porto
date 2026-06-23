@@ -69,7 +69,7 @@ export const CategoryDropdown = ({ categories, selectedCategory }: CategoryDropd
         : "Categories";
 
     return (
-        <DropdownMenu>
+        <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
                 <Button variant="outline" className="gap-2 shadow-xs capitalize">
                     <Layers className="h-4 w-4 text-muted-foreground" />
