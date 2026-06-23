@@ -1,6 +1,7 @@
 # Example Cloudflare Wrangler configuration for Astro.js
 
 name = "auth-web-porto"
+main = "src/worker.ts"
 account_id = "aad5dedf7e6b22b552cd6c1184a70710"
 compatibility_date = "2026-05-19"
 compatibility_flags = [ "nodejs_compat_v2" ]
@@ -44,3 +45,12 @@ bucket_name = "dev-web-porto-r2"
 
 [vars]
 GALLERY_BUCKET_NAME = "dev-web-porto-r2"
+
+[durable_objects]
+bindings = [
+    { name = "CHAT_DO", class_name = "RealtimeChatDO" }
+]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["RealtimeChatDO"]

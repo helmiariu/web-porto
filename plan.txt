@@ -208,3 +208,10 @@ sip, sebenarnya 1 kali request itu menampung berapa berita karena ini kan 3 tera
 2. di tampilan layar hp akan bisa di swipe ke kiri kanan 9 berita
 3. ganti text breaking news dengan yang lebih pas
 buatkan plan rinci dan terstruktur untuk mengerjakan ini yang akan dijalankan oleh junior programmer atau model ai yang lebih murah
+
+anda adalah expert fullstack developer dan ui ux desainer level enterprice
+1. buat mindmap rinci untuk sistem membuat fitur chat real time seperti referensi di konsep/chat.png, menggunakan durable object cloudflare(anda bisa pelajari dokumentasinya kalau kalau ada update versi terbaru), dari backend, API dan frontend
+2. fitur ini hanya bisa di akses bagi user yang sudah login pada halaman /chat
+3. data chat akan di simpan dalam database durable object terpisah dari D1, sesuai user id atau email yang ada di database D1
+4. gunakan desain shadcn yang tersedia dan kalau butuh komponen lain bisa anda download dulu
+5. tanyakan semua hal yang di perlukan kepada saya saat diskusi awal ini

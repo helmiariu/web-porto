@@ -15,9 +15,7 @@ const isDev = process.env.NODE_ENV === "development" || process.argv.includes("d
 
 export default defineConfig({
   output: "server",
-  adapter: isDev
-    ? node({ mode: "standalone" })
-    : cloudflare({ platformProxy: { enabled: true } }),
+  adapter: cloudflare({ platformProxy: { enabled: true } }),
 
   integrations: [react(), mdx(), auth()],
   vite: {
