@@ -1659,6 +1659,74 @@ app.post("/admin/blogs/delete", async (c) => {
   }
 });
 
+// Endpoint: GET /api/news (Proxy Currents API dengan Cache KV 1 Jam)
+app.get("/news", async (c) => {
+  const cfEnv = getCfEnv();
+  const apiKey = cfEnv.CURRENTS_API_KEY || import.meta.env.CURRENTS_API_KEY;
+
+  if (!apiKey) {
+    return c.json({ error: "Configuration missing: Currents API Key tidak dikonfigurasi." }, 500);
+  }
+
+  const kv = getKV();
+  const CACHE_KEY = "currents_news_cache";
+
+  try {
+    // 1. Coba ambil data dari KV Cache
+    const cachedData = await kv.get(CACHE_KEY);
+    if (cachedData) {
+      try {
+        return c.json(JSON.parse(cachedData));
+      } catch (parseErr) {
+        console.warn("Gagal parse cache, melakukan fetch ulang:", parseErr);
+      }
+    }
+
+    // 2. Jika tidak ada cache, panggil Currents API
+    const response = await fetch(`https://api.currentsapi.services/v1/latest-news?language=en&apiKey=${apiKey}`);
+    if (!response.ok) {
+      return c.json({ error: "Gagal mengambil data dari Currents API" }, response.status);
+    }
+
+    const data = await response.json() as any;
+    const rawNewsList = data.news || [];
+
+    // 3. Olah & bersihkan data (Ambil 3 artikel teratas)
+    const mappedNews = rawNewsList.slice(0, 3).map((item: any) => {
+      const publishedDate = new Date(item.published);
+      const diffMinutes = Math.floor((Date.now() - publishedDate.getTime()) / 60000);
+      let timeAgo = "Just now";
+      if (diffMinutes > 0 && diffMinutes < 60) {
+        timeAgo = `${diffMinutes}m ago`;
+      } else if (diffMinutes >= 60 && diffMinutes < 1440) {
+        timeAgo = `${Math.floor(diffMinutes / 60)}h ago`;
+      } else if (diffMinutes >= 1440) {
+        timeAgo = `${Math.floor(diffMinutes / 1440)}d ago`;
+      }
+
+      return {
+        title: item.title,
+        author: item.author || "Global News",
+        url: item.url,
+        timeAgo: timeAgo,
+        image: item.image && item.image !== "None" 
+          ? item.image 
+          : "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=60"
+      };
+    });
+
+    // 4. Simpan hasil olahan ke KV Cache selama 1 jam (3600 detik)
+    if (mappedNews.length > 0) {
+      await kv.put(CACHE_KEY, JSON.stringify(mappedNews), { expirationTtl: 3600 });
+    }
+
+    return c.json(mappedNews);
+  } catch (err: any) {
+    console.error("News API Error:", err);
+    return c.json({ error: "Gagal memproses berita", details: err.message }, 500);
+  }
+});
+
 export type AppType = typeof app;
 export const ALL = async (context: any) => {
   return app.fetch(context.request, context.locals);

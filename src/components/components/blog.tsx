@@ -1,5 +1,5 @@
 // src/components/blog.tsx
-
+import React, { useState, useEffect } from "react";
 import {
   BadgeDollarSign,
   Bike,
@@ -112,6 +112,22 @@ const categories = [
 ];
 
 const Blog = () => {
+  const [news, setNews] = useState<any[]>([]);
+  const [loadingNews, setLoadingNews] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/news")
+      .then((res) => {
+        if (!res.ok) throw new Error("Fetch failed");
+        return res.json();
+      })
+      .then((data) => {
+        if (Array.isArray(data)) setNews(data);
+      })
+      .catch((err) => console.error("Error loading news:", err))
+      .finally(() => setLoadingNews(false));
+  }, []);
+
   return (
     <div className="w-full space-y-8">
 
@@ -167,41 +183,50 @@ const Blog = () => {
 
           {/* KONTEN BERITA */}
           <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 px-0 sm:px-0 scrollbar-none sm:grid sm:grid-cols-3 sm:overflow-x-visible sm:pb-0">
-
-            {[1, 2, 3].map((item) => (
-              <div
-                key={item}
-                className="w-[88%] shrink-0 snap-center rounded-lg border bg-card p-0 pr-3 sm:pr-4 transition-hover hover:border-primary/50 sm:w-full flex gap-3 items-center overflow-hidden"
-              >
-
-                {/* PERBAIKAN 2: GAMBAR LANGSUNG MEPEET (Tanpa div pembungkus lagi) */}
-                {/* Ukuran h-16 (64px) di HP & h-20 (80px) di desktop akan mengunci tinggi total container */}
-                <img
-                  alt="News"
-                  className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 object-cover"
-                  src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=60"
-                  loading="lazy"
-                />
-
-                {/* PERBAIKAN 3: WADAH KONTEN TEKS */}
-                {/* Ditambahkan py-1.5 agar teks memiliki sedikit jarak aman dari batas atas/bawah gambar */}
-                <div className="flex-1 min-w-0 py-1.5">
-                  {/* Sumber & Waktu Berita */}
-                  <div className="flex items-center gap-2 text-[10px] font-medium text-muted-foreground mb-0.5 -mt-0.5">
-                    <span className="text-primary font-semibold">TechCrunch</span>
-                    <span>•</span>
-                    <span>5m ago</span>
+            {loadingNews ? (
+              // Skeleton Loading (3 Cards)
+              [1, 2, 3].map((idx) => (
+                <div key={idx} className="w-[88%] shrink-0 snap-center rounded-lg border bg-card p-0 pr-3 sm:pr-4 sm:w-full flex gap-3 items-center overflow-hidden animate-pulse">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 bg-muted shrink-0" />
+                  <div className="flex-1 py-1.5 space-y-2">
+                    <div className="h-2.5 w-1/3 bg-muted rounded"></div>
+                    <div className="h-3 w-11/12 bg-muted rounded"></div>
+                    <div className="h-3 w-4/5 bg-muted rounded"></div>
                   </div>
-
-                  {/* Judul Berita API */}
-                  <h5 className="font-medium text-xs sm:text-sm text-foreground line-clamp-2 leading-snug hover:text-primary cursor-pointer">
-                    OpenAI Announces New Advanced AI Models for Everyday Developers
-                  </h5>
                 </div>
-
+              ))
+            ) : news.length === 0 ? (
+              <div className="col-span-3 text-center text-xs text-muted-foreground py-4">
+                Tidak ada berita terbaru saat ini.
               </div>
-            ))}
-
+            ) : (
+              news.map((item, idx) => (
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  key={idx}
+                  className="w-[88%] shrink-0 snap-center rounded-lg border bg-card p-0 pr-3 sm:pr-4 transition-all hover:border-primary/50 sm:w-full flex gap-3 items-center overflow-hidden group cursor-pointer"
+                >
+                  <img
+                    alt={item.title}
+                    className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 object-cover transition-transform group-hover:scale-103 duration-300"
+                    src={item.image}
+                    loading="lazy"
+                  />
+                  <div className="flex-1 min-w-0 py-1.5">
+                    <div className="flex items-center gap-2 text-[10px] font-medium text-muted-foreground mb-0.5 -mt-0.5">
+                      <span className="text-primary font-semibold">{item.author}</span>
+                      <span>•</span>
+                      <span>{item.timeAgo}</span>
+                    </div>
+                    <h5 className="font-medium text-xs sm:text-sm text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+                      {item.title}
+                    </h5>
+                  </div>
+                </a>
+              ))
+            )}
           </div>
         </div>
         {blogPosts.map((post) => (
