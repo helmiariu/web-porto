@@ -1,184 +1,236 @@
 ---
 // src/components/home/FeaturedSection.astro
-import { getCollection } from "astro:content";
-import { InteractiveFeatured } from "./InteractiveFeatured";
-import { getCfEnv, getDB } from "@/lib/cloudflare";
-import { drizzle } from "drizzle-orm/d1";
-import { softwareTools, albumMetadata, projects } from "../../db/schema";
-
-// 1. Fetch Blogs (sorted by pubDate descending, take top 2)
-const rawBlogs = await getCollection("blogs");
-const blogs = rawBlogs
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 2);
-
-// 2. Setup D1 Database Connection
-const rawDb = getDB();
-const db = drizzle(rawDb);
-
-let allSoftware: any[] = [];
-let allMeta: any[] = [];
-let rawProjects: any[] = [];
-
-try {
-  allSoftware = await db.select().from(softwareTools);
-  allMeta = await db.select().from(albumMetadata);
-  rawProjects = await db.select().from(projects);
-} catch (e) {
-  console.error(
-    "Gagal mengambil data dari database D1 untuk FeaturedSection:",
-    e,
-  );
-}
-
-// Buat Map pencarian cepat software tools
-const softwareMap = new Map(allSoftware.map((s) => [s.slug, s]));
-const metaMap = new Map(allMeta.map((m) => [m.albumSlug, m]));
-
-// Map D1 projects to InteractiveFeatured schema and sort/slice top 2
-const projects = rawProjects
-  .map((p) => {
-    let techStack = [];
-    try {
-      techStack = JSON.parse(p.techStack || "[]");
-    } catch (e) {}
-
-    const mappedTechs = techStack.map((tech: any) => {
-      if (typeof tech === "object" && tech !== null) return tech;
-      const tool = softwareMap.get(tech);
-      if (tool) {
-        return {
-          icon: tool.iconValue,
-          color: tool.color || undefined,
-          name: tool.name,
-          iconType: tool.iconType,
-        };
-      }
-      if (typeof tech === "string" && tech.includes(":")) {
-        return {
-          icon: tech,
-          name: tech.split(":").pop() || tech,
-          iconType: "iconify",
-        };
-      }
-      return {
-        icon: "simple-icons:simpleicons",
-        name: tech,
-        iconType: "iconify",
-      };
-    });
-
-    return {
-      id: p.slug,
-      data: {
-        title: p.title,
-        description: p.description,
-        heroImage: p.heroImage,
-        techStack: mappedTechs,
-        isFeatured: p.isFeatured,
-      },
-    };
-  })
-  .sort((a, b) => (b.data.isFeatured ? 1 : 0) - (a.data.isFeatured ? 1 : 0))
-  .slice(0, 2);
-
-// Inisialisasi R2
-const cfEnv = getCfEnv();
-const bucket = cfEnv.GALLERY_BUCKET;
-
-interface AlbumData {
-  name: string;
-  title?: string;
-  images: string[];
-  modelUrl?: string;
-  wireframeUrl?: string;
-  softwareTools: any[];
-}
-
-const albumsMap: Record<string, AlbumData> = {};
-
-if (bucket) {
-  try {
-    const response = await bucket.list({ prefix: "assets/3Dgallery/" });
-
-    for (const obj of response.objects) {
-      const key = obj.key;
-      const parts = key.split("/");
-
-      if (parts.length >= 4) {
-        const albumSlug = parts[2]; // "helmet"
-        const fileName = parts[3]; // "model.glb"
-
-        if (!albumSlug) continue;
-
-        if (!albumsMap[albumSlug]) {
-          const dbMeta = metaMap.get(albumSlug);
-          let tools: any[] = [];
-
-          if (dbMeta) {
-            try {
-              const slugList = JSON.parse(dbMeta.softwareList) as string[];
-              tools = slugList
-                .map((slug) => softwareMap.get(slug))
-                .filter(Boolean);
-            } catch (jsonErr) {
-              console.error(
-                `Gagal melakukan parse softwareList untuk ${albumSlug} di FeaturedSection:`,
-                jsonErr,
-              );
-            }
-          }
-
-          albumsMap[albumSlug] = {
-            name: albumSlug,
-            title: dbMeta?.title,
-            images: [],
-            softwareTools: tools,
-          };
-        }
-
-        const fileUrl = `/api/assets/${key}`;
-
-        // Kategorikan File
-        if (fileName.endsWith(".glb")) {
-          if (fileName.toLowerCase().includes("wireframe")) {
-            albumsMap[albumSlug].wireframeUrl = fileUrl;
-          } else {
-            albumsMap[albumSlug].modelUrl = fileUrl;
-          }
-        } else if (/\.(jpg|jpeg|png|webp|avif|gif|svg)$/i.test(fileName)) {
-          albumsMap[albumSlug].images.push(fileUrl);
-        }
-      }
-    }
-  } catch (r2Err) {
-    console.error("Gagal melakukan list object R2 di FeaturedSection:", r2Err);
-  }
-}
-
-// Ambil 2 album teratas
-const featuredAlbums = Object.values(albumsMap).slice(0, 2);
+import { LayoutGrid, User, Cpu, Award, MessageCircleCode, Briefcase } from "@lucide/astro";
 ---
 
 <section class="w-full py-8 text-foreground antialiased">
   {/* Header Section */}
-  <div class="flex items-center justify-between mb-8">
-    <div class="flex flex-col gap-1">
+  <div class="flex flex-col gap-2 mb-8">
+    <div class="flex items-center gap-2">
+      <LayoutGrid class="w-6 h-6 text-primary" />
       <h2
-        class="text-2xl font-bold tracking-tight sm:text-3xl text-foreground relative after:block after:w-16 after:h-[3px] after:bg-primary after:mt-1.5 after:rounded-full"
+        class="text-2xl font-bold tracking-tight text-foreground relative after:block after:w-12 after:h-[3px] after:bg-primary after:mt-1 after:rounded-full"
       >
-        Featured Creations
+        Featured Sections
       </h2>
-      <p class="text-xs sm:text-sm text-muted-foreground">
-        A handpicked selection of my latest projects, articles, and 3D models.
-      </p>
     </div>
+    <p class="text-xs sm:text-sm text-muted-foreground">
+      Explore everything I've crafted, contributed, and accomplished.
+    </p>
   </div>
 
-  <InteractiveFeatured
-    client:load
-    projects={projects}
-    blogs={blogs}
-    albums={featuredAlbums}
-  />
+  {/* Bento Grid */}
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+    
+    {/* Card 1: Projects Showcase */}
+    <a
+      href="/project"
+      data-astro-reload
+      class="group relative md:col-span-2 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[220px]"
+    >
+      <div class="flex flex-col gap-4">
+        <div class="w-10 h-10 rounded-lg bg-secondary/50 flex items-center justify-center border border-border group-hover:scale-105 transition-transform duration-300">
+          <Briefcase class="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <h3 class="text-lg font-bold text-foreground group-hover:text-primary transition-colors">
+            Projects Showcase
+          </h3>
+          <p class="text-sm text-muted-foreground leading-relaxed max-w-sm">
+            A selection of real apps built to solve real problems.
+          </p>
+        </div>
+      </div>
+      
+      {/* Background icon overlay */}
+      <div class="absolute bottom-4 right-4 opacity-5 group-hover:opacity-10 transition-opacity duration-300">
+        <Briefcase class="w-24 h-24" />
+      </div>
+    </a>
+
+    {/* Card 2: About Me */}
+    <a
+      href="/cv/id"
+      target="_blank"
+      class="group relative md:col-span-1 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[220px]"
+    >
+      <div class="flex flex-col gap-4">
+        <div class="w-10 h-10 rounded-lg bg-secondary/50 flex items-center justify-center border border-border group-hover:scale-105 transition-transform duration-300">
+          <User class="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <h3 class="text-lg font-bold text-foreground group-hover:text-primary transition-colors">
+            About Me
+          </h3>
+          <p class="text-xs text-muted-foreground leading-relaxed">
+            Get to know my journey, professional experience, and passions.
+          </p>
+        </div>
+      </div>
+      
+      {/* Silhouette Graphic */}
+      <div class="absolute bottom-0 right-0 w-24 h-20 opacity-20 dark:opacity-30 flex items-end justify-end pointer-events-none">
+        <svg class="w-full h-full text-muted-foreground/30 translate-y-2 translate-x-2" viewBox="0 0 100 100" fill="currentColor">
+          <circle cx="50" cy="35" r="20" />
+          <path d="M50 60c-25 0-35 15-35 30h70c0-15-10-30-35-30z" />
+        </svg>
+      </div>
+    </a>
+
+    {/* Card 3: Skills & Tools */}
+    <a
+      href="/tools"
+      class="group relative md:col-span-1 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[220px]"
+    >
+      <div class="flex flex-col gap-4">
+        <div class="w-10 h-10 rounded-lg bg-secondary/50 flex items-center justify-center border border-border group-hover:scale-105 transition-transform duration-300">
+          <Cpu class="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <h3 class="text-lg font-bold text-foreground group-hover:text-primary transition-colors">
+            Skills & Tools
+          </h3>
+          <p class="text-xs text-muted-foreground leading-relaxed">
+            The languages, frameworks, and technologies I use to build.
+          </p>
+        </div>
+      </div>
+      
+      {/* Decorative Grid items pattern */}
+      <div class="absolute bottom-3 right-3 grid grid-cols-3 gap-1 opacity-20 dark:opacity-40 group-hover:scale-105 transition-transform duration-300">
+        <div class="w-4 h-4 rounded-sm bg-muted-foreground/30"></div>
+        <div class="w-4 h-4 rounded-sm bg-primary/40"></div>
+        <div class="w-4 h-4 rounded-sm bg-muted-foreground/30"></div>
+        <div class="w-4 h-4 rounded-sm bg-muted-foreground/30"></div>
+        <div class="w-4 h-4 rounded-sm bg-muted-foreground/30"></div>
+        <div class="w-4 h-4 rounded-sm bg-primary/40"></div>
+      </div>
+    </a>
+
+    {/* Card 4: Achievements */}
+    <a
+      href="/cv/id"
+      target="_blank"
+      class="group relative md:col-span-1 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[260px] overflow-hidden"
+    >
+      <div class="flex flex-col gap-4">
+        <div class="w-10 h-10 rounded-lg bg-secondary/50 flex items-center justify-center border border-border group-hover:scale-105 transition-transform duration-300">
+          <Award class="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <h3 class="text-lg font-bold text-foreground group-hover:text-primary transition-colors">
+            Achievements
+          </h3>
+          <p class="text-xs text-muted-foreground leading-relaxed">
+            Milestones from programs, projects, and communities.
+          </p>
+        </div>
+      </div>
+      
+      {/* Visual CSS Folder & Overlapping Milestone Cards */}
+      <div class="relative w-full h-24 mt-2 flex justify-center items-end select-none pointer-events-none">
+        {/* Milestone Cards */}
+        <div class="w-12 h-16 bg-card border border-border rounded-md shadow-md absolute z-10 transform -rotate-[15deg] -translate-x-6 translate-y-2 group-hover:-rotate-[25deg] group-hover:-translate-x-8 transition-transform duration-500">
+          <div class="w-full h-2 bg-zinc-700/50 rounded-t-sm"></div>
+          <div class="p-1 space-y-1">
+            <div class="w-6 h-1 bg-muted rounded-full"></div>
+            <div class="w-8 h-1 bg-muted rounded-full"></div>
+          </div>
+        </div>
+        <div class="w-12 h-16 bg-card border border-border rounded-md shadow-lg absolute z-15 transform -translate-y-1 group-hover:-translate-y-3 transition-transform duration-500 flex flex-col justify-between">
+          <div class="w-full h-2 bg-yellow-500/50 rounded-t-sm"></div>
+          <div class="p-1 space-y-1 flex-1">
+            <div class="w-8 h-1 bg-muted rounded-full"></div>
+            <div class="w-5 h-1 bg-muted rounded-full"></div>
+          </div>
+          <div class="flex justify-end p-0.5"><div class="w-2 h-2 rounded-full bg-yellow-500"></div></div>
+        </div>
+        <div class="w-12 h-16 bg-card border border-border rounded-md shadow-md absolute z-10 transform rotate-[15deg] translate-x-6 translate-y-2 group-hover:rotate-[25deg] group-hover:translate-x-8 transition-transform duration-500">
+          <div class="w-full h-2 bg-zinc-700/50 rounded-t-sm"></div>
+          <div class="p-1 space-y-1">
+            <div class="w-8 h-1 bg-muted rounded-full"></div>
+            <div class="w-6 h-1 bg-muted rounded-full"></div>
+          </div>
+        </div>
+
+        {/* Yellow Folder shape wrapper */}
+        <div class="w-28 h-10 bg-amber-500 dark:bg-amber-600 rounded-lg absolute bottom-0 z-20 shadow-[0_-4px_10px_rgba(245,158,11,0.15)] transform translate-y-1 flex items-center justify-center border border-amber-400/30">
+          <div class="w-1/3 h-1 bg-amber-400/50 rounded-full"></div>
+        </div>
+      </div>
+    </a>
+
+    {/* Card 5: Chat Room */}
+    <a
+      href="/chat"
+      class="group relative md:col-span-1 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[260px] overflow-hidden"
+    >
+      <div class="flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div class="w-10 h-10 rounded-lg bg-secondary/50 flex items-center justify-center border border-border group-hover:scale-105 transition-transform duration-300">
+            <MessageCircleCode class="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+          </div>
+          {/* Badge Under Development */}
+          <span class="inline-flex items-center bg-amber-500/10 text-amber-500 dark:text-amber-400 border border-amber-500/20 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide animate-pulse">
+            Under Dev
+          </span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <h3 class="text-lg font-bold text-foreground group-hover:text-primary transition-colors">
+            Chat Room
+          </h3>
+          <p class="text-xs text-muted-foreground leading-relaxed">
+            Open space to talk and collaborate.
+          </p>
+        </div>
+      </div>
+
+      {/* Simulated Chat Interface */}
+      <div class="mt-4 flex flex-col gap-2 pointer-events-none select-none">
+        <div class="bg-secondary/40 text-foreground border border-border rounded-2xl rounded-tl-none px-3 py-1.5 text-[11px] max-w-[85%] self-start leading-snug">
+          Hi Helmi, good job!
+        </div>
+        <div class="bg-blue-500 text-white rounded-2xl rounded-tr-none px-3 py-1.5 text-[11px] max-w-[85%] self-end leading-snug shadow-sm">
+          Hi sir, welcome and thank you!
+        </div>
+      </div>
+    </a>
+
+    {/* Card 6: Services */}
+    <a
+      href="/contact"
+      class="group relative md:col-span-2 flex flex-col md:flex-row justify-between items-start md:items-center p-6 rounded-2xl border border-border bg-card/40 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[260px] overflow-hidden gap-6"
+    >
+      <div class="flex flex-col gap-4 max-w-sm">
+        <div class="w-10 h-10 rounded-lg bg-secondary/50 flex items-center justify-center border border-border group-hover:scale-105 transition-transform duration-300">
+          <LayoutGrid class="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <h3 class="text-lg font-bold text-foreground group-hover:text-primary transition-colors">
+            Services
+          </h3>
+          <p class="text-sm text-muted-foreground leading-relaxed">
+            End-to-end solutions in web, mobile, AI, and design.
+          </p>
+        </div>
+      </div>
+
+      {/* Focused depth-of-field stack text display */}
+      <div class="flex-1 flex flex-col gap-1 items-end justify-center select-none font-bold text-xl md:text-2xl tracking-wide uppercase pr-2 pointer-events-none">
+        <span class="text-zinc-500/40 dark:text-zinc-600/40 filter blur-[1.5px] group-hover:blur-0 group-hover:text-foreground transition-all duration-500 leading-none">
+          Web
+        </span>
+        <span class="text-zinc-400/50 dark:text-zinc-500/50 filter blur-[1px] group-hover:blur-0 group-hover:text-foreground transition-all duration-500 leading-none">
+          Mobile
+        </span>
+        <span class="text-zinc-400/60 dark:text-zinc-500/60 filter blur-[1.2px] group-hover:blur-0 group-hover:text-foreground transition-all duration-500 leading-none">
+          AI
+        </span>
+        <span class="text-foreground filter blur-0 scale-105 leading-none transition-transform duration-500 shadow-white/10 text-shadow-sm font-extrabold">
+          UI/UX
+        </span>
+      </div>
+    </a>
+
+  </div>
 </section>

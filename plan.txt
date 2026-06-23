@@ -184,6 +184,6 @@ anda adalah expert ui ux desainer dan fullstack developer level enterprice
 buatkan plan rinci dan terstruktur untuk mengerjakan ini yang akan dijalankan oleh junior programmer atau model ai yang lebih murah
 
 anda adalah expert ui ux desainer dan fullstack developer level enterprice
-1. ubah featuredsection.astro menjadi seperti konsep/featured.png
+1. ubah featuredsection.astro menjadi seperti konsep/featured.png, ambil dari halaman-halaman yang tersedia di project ini, untuk chat karena masih dalam tahap development bisa di tulis under development, buat simple dan tetap menarik
 2. buat supaya senada dengan tema, warna, serta bentuk web project ini
 buatkan plan rinci dan terstruktur untuk mengerjakan ini yang akan dijalankan oleh junior programmer atau model ai yang lebih murah
