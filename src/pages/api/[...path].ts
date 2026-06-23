@@ -1697,7 +1697,7 @@ app.get("/news", async (c) => {
   }
 
   const kv = getKV();
-  const CACHE_KEY = "currents_news_cache_v3";
+  const CACHE_KEY = "currents_news_cache_v5";
 
   try {
     // 1. Coba ambil data dari KV Cache
@@ -1756,8 +1756,8 @@ app.get("/news", async (c) => {
       return c.json(fallbackNews);
     }
 
-    // 3. Olah & bersihkan data (Ambil 3 artikel teratas)
-    const mappedNews = filteredRawNews.slice(0, 3).map((item: any) => {
+    // 3. Olah & bersihkan data (Ambil seluruh artikel hasil filter)
+    const mappedNews = filteredRawNews.map((item: any) => {
       const publishedDate = new Date(item.published);
       const diffMinutes = Math.floor((Date.now() - publishedDate.getTime()) / 60000);
       let timeAgo = "Just now";
@@ -1783,7 +1783,7 @@ app.get("/news", async (c) => {
     // 4. Simpan hasil olahan ke KV Cache selama 1 jam (3600 detik)
     if (mappedNews.length > 0) {
       console.log("[API GET /news] Saving news to KV cache.");
-      await kv.put("currents_news_cache_v3", JSON.stringify(mappedNews), { expirationTtl: 3600 });
+      await kv.put("currents_news_cache_v5", JSON.stringify(mappedNews), { expirationTtl: 3600 });
     }
 
     return c.json(mappedNews);

@@ -201,3 +201,10 @@ buatkan plan rinci dan terstruktur untuk mengerjakan ini yang akan dijalankan ol
 1. buat [blog-dropdown.tsx](file;file:///f%3A/Career/Web%20Design/porto-astro/web-porto/src/components/components/ui/blog-dropdown.tsx) supaya sinkron dengan tags yang ada di blog, analisa dan sesuaikan juga layouting supaya aman di frontend publik
 2. analisa apakah fitur featured dan hidden sudah berjalan di admin panel blogs
 buatkan plan rinci dan terstruktur untuk mengerjakan ini yang akan dijalankan oleh junior programmer atau model ai yang lebih murah
+
+
+sip, sebenarnya 1 kali request itu menampung berapa berita karena ini kan 3 teratas?
+1. saya ada ide kita ambil 9 berita teratas, buat tombol atas bawah kecil di samping kanan untuk scroll 3 berita pertama, 2 berita kedua, 3 berita ketiga, dan auto scroll dalam jangka waktu tertentu ketika hanya stay saja
+2. di tampilan layar hp akan bisa di swipe ke kiri kanan 9 berita
+3. ganti text breaking news dengan yang lebih pas
+buatkan plan rinci dan terstruktur untuk mengerjakan ini yang akan dijalankan oleh junior programmer atau model ai yang lebih murah
