@@ -11,11 +11,16 @@ import cloudflare from "@astrojs/cloudflare";
 import node from "@astrojs/node";
 
 // Cek apakah sedang running di local development
-const isDev = process.env.NODE_ENV === "development" || process.argv.includes("dev");
+const isDev = (process.env.NODE_ENV === "development" || process.argv.includes("dev")) && !process.argv.includes("build");
+
+
 
 export default defineConfig({
   output: "server",
-  adapter: cloudflare({ platformProxy: { enabled: true } }),
+  adapter: cloudflare({ 
+    platformProxy: { enabled: isDev },
+    prerenderEnvironment: "node"
+  }),
 
   integrations: [react(), mdx(), auth()],
   vite: {

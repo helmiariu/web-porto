@@ -1,4 +1,3 @@
-import { DurableObject } from "cloudflare:workers";
 import { drizzle } from "drizzle-orm/durable-sqlite";
 import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 
@@ -14,47 +13,53 @@ export const doMessages = sqliteTable("messages", {
   createdAt: integer("createdAt").notNull(),
 });
 
-export class RealtimeChatDO extends DurableObject {
+export class ChatLobbyDO {
+  state: DurableObjectState;
+  env: any;
   db: ReturnType<typeof drizzle>;
 
-  constructor(ctx: DurableObjectState, env: any) {
-    super(ctx, env);
+  constructor(state: DurableObjectState, env: any) {
+    this.state = state;
+    this.env = env;
+    
+    console.log("Durable Object init - state.storage.sql exists:", !!state.storage?.sql);
     
     // Inisialisasi/Auto-migrate tabel SQLite internal Durable Object
-    ctx.blockConcurrencyWhile(async () => {
-      await this.ctx.storage.sql.exec(`
-        CREATE TABLE IF NOT EXISTS messages (
-          id TEXT PRIMARY KEY,
-          userId TEXT NOT NULL,
-          userName TEXT NOT NULL,
-          userEmail TEXT NOT NULL,
-          userImage TEXT,
-          role TEXT NOT NULL,
-          content TEXT NOT NULL,
-          createdAt INTEGER NOT NULL
-        );
-      `);
-      await this.ctx.storage.sql.exec(`
-        CREATE INDEX IF NOT EXISTS idx_messages_created ON messages(createdAt);
-      `);
+    state.blockConcurrencyWhile(async () => {
+      if (state.storage?.sql) {
+        await state.storage.sql.exec(`
+          CREATE TABLE IF NOT EXISTS messages (
+            id TEXT PRIMARY KEY,
+            userId TEXT NOT NULL,
+            userName TEXT NOT NULL,
+            userEmail TEXT NOT NULL,
+            userImage TEXT,
+            role TEXT NOT NULL,
+            content TEXT NOT NULL,
+            createdAt INTEGER NOT NULL
+          );
+        `);
+        await state.storage.sql.exec(`
+          CREATE INDEX IF NOT EXISTS idx_messages_created ON messages(createdAt);
+        `);
+      } else {
+        console.error("CRITICAL: state.storage.sql is undefined! SQLite migration was not applied.");
+      }
     });
 
-    this.db = drizzle(this.ctx.storage.sql);
+    this.db = drizzle(state.storage.sql);
   }
 
   async fetch(request: Request) {
     const url = new URL(request.url);
 
-    // 1. Endpoint khusus untuk upgrade WebSocket
-    if (url.pathname === "/websocket") {
-      if (request.headers.get("Upgrade") !== "websocket") {
-        return new Response("Expected Upgrade: websocket", { status: 426 });
-      }
+    // 1. Endpoint khusus untuk upgrade WebSocket (berdasarkan header Upgrade)
+    if (request.headers.get("Upgrade")?.toLowerCase() === "websocket") {
       const pair = new WebSocketPair();
       const [client, server] = Object.values(pair);
 
       // Terima WebSocket menggunakan Hibernation API
-      this.ctx.acceptWebSocket(server);
+      this.state.acceptWebSocket(server);
       return new Response(null, { status: 101, webSocket: client });
     }
 
@@ -98,7 +103,7 @@ export class RealtimeChatDO extends DurableObject {
 
       // Broadcast ke seluruh client yang sedang terhubung aktif
       const broadcastPayload = JSON.stringify({ type: "message", data: newMsg });
-      this.ctx.getWebSockets().forEach((client) => {
+      this.state.getWebSockets().forEach((client) => {
         client.send(broadcastPayload);
       });
     } catch (e) {

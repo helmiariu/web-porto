@@ -1,7 +1,8 @@
 import { handle } from '@astrojs/cloudflare/handler';
-import { RealtimeChatDO } from './db/RealtimeChatDO';
+import { ChatLobbyDO } from './db/RealtimeChatDO';
 
-export { RealtimeChatDO };
+export { ChatLobbyDO };
+export const LobbyChatDO = ChatLobbyDO;
 
 export default {
   async fetch(request, env, ctx) {

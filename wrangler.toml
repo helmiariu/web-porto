@@ -48,9 +48,19 @@ GALLERY_BUCKET_NAME = "dev-web-porto-r2"
 
 [durable_objects]
 bindings = [
-    { name = "CHAT_DO", class_name = "RealtimeChatDO" }
+    { name = "CHAT_DO", class_name = "ChatLobbyDO" }
 ]
 
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["RealtimeChatDO"]
+
+[[migrations]]
+tag = "v_sqlite_init_chat"
+renamed_classes = [
+    { from = "RealtimeChatDO", to = "LobbyChatDO" }
+]
+
+[[migrations]]
+tag = "v_sqlite_chat_lobby"
+new_sqlite_classes = ["ChatLobbyDO"]
