@@ -183,5 +183,7 @@ anda adalah expert ui ux desainer dan fullstack developer level enterprice
 3. jelaskan bagaimana saya setup dengan resend untuk bagian send a message
 buatkan plan rinci dan terstruktur untuk mengerjakan ini yang akan dijalankan oleh junior programmer atau model ai yang lebih murah
 
-1. buat efek hover di tombol go to yang tetap minimalis tapi tetap terlihat
-2. 
+anda adalah expert ui ux desainer dan fullstack developer level enterprice
+1. ubah featuredsection.astro menjadi seperti konsep/featured.png
+2. buat supaya senada dengan tema, warna, serta bentuk web project ini
+buatkan plan rinci dan terstruktur untuk mengerjakan ini yang akan dijalankan oleh junior programmer atau model ai yang lebih murah

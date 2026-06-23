@@ -18,8 +18,8 @@ export function SidebarAuth({ user }: SidebarAuthProps) {
     // KONDISI 1: JIKA USER BELUM LOGIN (Menggunakan desain aslimu)
     if (!user) {
         return (
-            <a href="/auth" className="block outline-none hover:opacity-90 transition-opacity">
-                <div className="flex flex-col rounded-2xl border border-border bg-background p-1 shadow-sm w-full">
+            <a href="/auth" className="group block outline-none hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 w-full">
+                <div className="flex flex-col rounded-2xl border border-border bg-background p-1 shadow-sm w-full group-hover:border-zinc-400 dark:group-hover:border-zinc-700 transition-colors duration-200">
                     <div className="flex w-full items-center justify-between gap-4 p-3 pb-3 border-border/60">
                         <div className="flex flex-col text-left">
                             <p className="text-sm font-semibold text-foreground leading-tight">
@@ -29,7 +29,7 @@ export function SidebarAuth({ user }: SidebarAuthProps) {
                                 To access all features and personalization
                             </span>
                         </div>
-                        <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                        <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </div>
                 </div>
             </a>
@@ -38,10 +38,10 @@ export function SidebarAuth({ user }: SidebarAuthProps) {
 
     // KONDISI 2: JIKA USER SUDAH LOGIN (Menampilkan Avatar & Menu Logout)
     return (
-        <div className="relative min-w-[260px]">
+        <div className="relative w-full">
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="w-full flex items-center gap-3 rounded-2xl border border-border bg-background p-3 shadow-sm hover:bg-accent/50 transition-colors text-left focus:outline-none"
+                className="w-full flex items-center gap-3 rounded-2xl border border-border bg-background p-3 shadow-sm hover:bg-accent/50 hover:border-zinc-400 dark:hover:border-zinc-700 hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 text-left focus:outline-none"
             >
                 <img
                     src={user.avatar || "/placeholder-avatar.png"}
@@ -60,7 +60,7 @@ export function SidebarAuth({ user }: SidebarAuthProps) {
 
             {/* Dropdown Menu Logout */}
             {isOpen && (
-                <div className="absolute top-full mt-2 left-0 right-0 z-50 rounded-xl border border-border bg-popover p-1.5 shadow-md animate-in slide-in-from-top-2 duration-150">
+                <div className="absolute bottom-full mb-2 left-0 right-0 z-50 rounded-xl border border-border bg-popover p-1.5 shadow-md animate-in slide-in-from-bottom-2 duration-150">
                     <button
                         onClick={() => signOut()}
                         className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors border-none text-left bg-transparent"
