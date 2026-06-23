@@ -68,22 +68,22 @@ const filteredPosts = selectedCategory
 <Layout title="Blog">
   <div class="w-full space-y-8 max-w-[52rem]">
     <div
-      class="sticky top-0 z-40 flex flex-col sm:flex-row sm:items-center justify-between bg-background border-b pb-4 pt-4 backdrop-blur-sm gap-4"
+      class="sticky top-0 z-40 flex items-center justify-between bg-background/90 border-b pb-3 pt-3 backdrop-blur-md gap-4"
     >
       <div>
-        <h2 class="text-xl font-semibold tracking-tight">Articles</h2>
-        <p class="text-muted-foreground text-xs sm:text-sm">
+        <h2 class="text-lg sm:text-xl font-semibold tracking-tight">Articles</h2>
+        <p class="text-muted-foreground text-xs sm:text-sm hidden sm:block">
           Explore our latest insights and tutorials
         </p>
         
         {/* Tampilkan indikator filter yang aktif */}
         {selectedCategory && (
-          <div class="flex items-center gap-2 mt-2">
-            <span class="text-xs text-muted-foreground">Active Filter:</span>
-            <div class="inline-flex items-center gap-1.5 bg-primary/10 border border-primary/20 text-primary px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize">
+          <div class="flex items-center gap-2 mt-1">
+            <span class="text-[10px] sm:text-xs text-muted-foreground">Active:</span>
+            <div class="inline-flex items-center gap-1 bg-primary/10 border border-primary/20 text-primary px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold capitalize">
               <span>{selectedCategory}</span>
               <a href="/blog" class="hover:bg-primary/20 rounded-full p-0.5 transition-colors" title="Clear filter">
-                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-2.5 w-2.5"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
               </a>
             </div>
           </div>

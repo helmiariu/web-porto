@@ -1495,7 +1495,7 @@ app.post("/admin/blogs", async (c) => {
 });
 
 // 3. PUT /api/admin/blogs/:id (Perbarui blog)
-app.put("/api/admin/blogs/:id", async (c) => {
+app.put("/admin/blogs/:id", async (c) => {
   const authorized = await isAdmin(c);
   if (!authorized) return c.json({ error: "Unauthorized" }, 401);
 
@@ -1603,7 +1603,7 @@ app.put("/api/admin/blogs/:id", async (c) => {
 });
 
 // 4. POST /api/admin/blogs/delete (Hapus blog secara bulk)
-app.post("/api/admin/blogs/delete", async (c) => {
+app.post("/admin/blogs/delete", async (c) => {
   const authorized = await isAdmin(c);
   if (!authorized) return c.json({ error: "Unauthorized" }, 401);
 
