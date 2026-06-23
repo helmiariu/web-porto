@@ -6,6 +6,24 @@ import { z } from "zod";
 
 const app = new Hono().basePath("/api");
 
+let mockBlogsList = [
+  {
+    id: 1,
+    slug: "migrasi-mdxeditor-astro",
+    title: "Migrasi MDXEditor di Astro",
+    description: "Panduan lengkap mengintegrasikan MDXEditor di dalam halaman admin Astro berbasis SSR.",
+    subtitle: "Integrasi Editor Visual & Database D1",
+    summary: "Panduan integrasi MDXEditor di Astro dengan Cloudflare D1.",
+    publishedAt: new Date().toISOString(),
+    image: "/placeholder.jpg",
+    tags: JSON.stringify(["astro", "react"]),
+    content: "## Pendahuluan\nMDXEditor adalah editor markdown visual yang kaya fitur untuk aplikasi React.",
+    isFeatured: true,
+    isHidden: false,
+    createdAt: new Date().toISOString(),
+  }
+];
+
 // --- IN-MEMORY MOCK DATA FOR LOCAL DEVELOPMENT (bun run dev) ---
 let mockProjectsList = [
   {
@@ -111,7 +129,7 @@ app.post("/send-email", zValidator("json", sendEmailSchema), async (c) => {
 
 import { drizzle } from "drizzle-orm/d1";
 import { eq, sql } from "drizzle-orm";
-import { users, softwareTools, albumMetadata, webAnalytics, aiChatMessages, activityLogs, projects } from "../../db/schema";
+import { users, softwareTools, albumMetadata, webAnalytics, aiChatMessages, activityLogs, projects, blogs } from "../../db/schema";
 import type { any } from "astro:schema";
 
 // Helper check admin
@@ -1343,6 +1361,301 @@ app.post("/admin/projects/delete", async (c) => {
   } catch (err: any) {
     console.error("Gagal menghapus proyek secara bulk:", err);
     return c.json({ error: "Gagal menghapus proyek dari database", details: err.message }, 500);
+  }
+});
+
+// --- REST API ADMIN: BLOGS MANAGEMENT ---
+
+// 1. GET /api/admin/blogs (Dapatkan semua blog)
+app.get("/admin/blogs", async (c) => {
+  const authorized = await isAdmin(c);
+  if (!authorized) return c.json({ error: "Unauthorized" }, 401);
+
+  const rawDb = getDB();
+  if ((rawDb as any).isMock) {
+    return c.json(mockBlogsList);
+  }
+
+  const db = drizzle(rawDb);
+  try {
+    const list = await db.select().from(blogs).orderBy(sql`published_at desc`);
+    return c.json(list);
+  } catch (e: any) {
+    return c.json({ error: "Gagal mengambil data blog", details: e.message }, 500);
+  }
+});
+
+// 2. POST /api/admin/blogs (Buat blog baru)
+app.post("/admin/blogs", async (c) => {
+  const authorized = await isAdmin(c);
+  if (!authorized) return c.json({ error: "Unauthorized" }, 401);
+
+  try {
+    const body = await c.req.parseBody();
+    const slug = body.slug as string;
+    const title = body.title as string;
+    const subtitle = body.subtitle as string;
+    const description = body.description as string;
+    const summary = body.summary as string;
+    const content = body.content as string;
+    const tags = body.tags as string; // JSON string
+    const isFeaturedStr = body.isFeatured as string; // 'true' | 'false'
+    const isHiddenStr = body.isHidden as string; // 'true' | 'false'
+    const file = body.file as File;
+    let image = body.image as string;
+
+    if (!slug || !title || !description || !content) {
+      return c.json({ error: "Kolom wajib tidak boleh kosong" }, 400);
+    }
+
+    const cleanSlug = slug.toLowerCase().replace(/[^a-z0-9-]/g, "");
+    const isFeatured = isFeaturedStr === "true";
+    const isHidden = isHiddenStr === "true";
+
+    const rawDb = getDB();
+    const isMock = !!(rawDb as any).isMock;
+
+    // Handle file upload jika ada hero image kustom
+    if (file && file.size > 0 && !isMock) {
+      const cfEnv = getCfEnv();
+      const bucket = cfEnv.GALLERY_BUCKET;
+      if (!bucket) return c.json({ error: "R2 bucket tidak bound" }, 500);
+
+      const fileExt = file.name.split('.').pop() || 'webp';
+      const r2Key = `assets/blogs/${cleanSlug}/hero.${fileExt}`;
+      const arrayBuffer = await file.arrayBuffer();
+
+      await bucket.put(r2Key, arrayBuffer, {
+        httpMetadata: { contentType: file.type || "image/webp" }
+      });
+      image = `/api/assets/${r2Key}`;
+    } else if (file && file.size > 0 && isMock) {
+      image = "/placeholder.jpg";
+    }
+
+    if (!image) {
+      image = "/placeholder.jpg";
+    }
+
+    if (isMock) {
+      const existing = mockBlogsList.find(b => b.slug === cleanSlug);
+      if (existing) {
+        return c.json({ error: "Slug blog sudah terdaftar, silakan gunakan slug lain." }, 400);
+      }
+      const newBlog = {
+        id: Date.now(),
+        slug: cleanSlug,
+        title,
+        subtitle: subtitle || "",
+        description,
+        summary: summary || description,
+        image,
+        content,
+        tags: tags || "[]",
+        isFeatured,
+        isHidden,
+        publishedAt: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+      };
+      mockBlogsList.unshift(newBlog);
+      return c.json({ success: true });
+    }
+
+    const db = drizzle(rawDb);
+
+    // Cek slug unik
+    const existing = await db.select().from(blogs).where(eq(blogs.slug, cleanSlug)).limit(1);
+    if (existing.length > 0) {
+      return c.json({ error: "Slug blog sudah terdaftar, silakan gunakan slug lain." }, 400);
+    }
+
+    await db.insert(blogs).values({
+      slug: cleanSlug,
+      title,
+      subtitle: subtitle || null,
+      description,
+      summary: summary || description,
+      image,
+      content,
+      tags: tags || "[]",
+      isFeatured,
+      isHidden,
+    });
+
+    try {
+      const { logActivity } = await import("@/lib/activity");
+      await logActivity("admin_create_blog", `Admin membuat blog baru: "${title}" (${cleanSlug})`);
+    } catch (e) { }
+
+    return c.json({ success: true });
+  } catch (err: any) {
+    console.error("Gagal membuat blog:", err);
+    return c.json({ error: "Gagal menyimpan blog ke database", details: err.message }, 500);
+  }
+});
+
+// 3. PUT /api/admin/blogs/:id (Perbarui blog)
+app.put("/api/admin/blogs/:id", async (c) => {
+  const authorized = await isAdmin(c);
+  if (!authorized) return c.json({ error: "Unauthorized" }, 401);
+
+  const id = parseInt(c.req.param("id"));
+
+  try {
+    const body = await c.req.parseBody();
+    const slug = body.slug as string;
+    const title = body.title as string;
+    const subtitle = body.subtitle as string;
+    const description = body.description as string;
+    const summary = body.summary as string;
+    const content = body.content as string;
+    const tags = body.tags as string; // JSON string
+    const isFeaturedStr = body.isFeatured as string; // 'true' | 'false'
+    const isHiddenStr = body.isHidden as string; // 'true' | 'false'
+    const file = body.file as File;
+    let image = body.image as string;
+
+    if (!slug || !title || !description || !content) {
+      return c.json({ error: "Kolom wajib tidak boleh kosong" }, 400);
+    }
+
+    const cleanSlug = slug.toLowerCase().replace(/[^a-z0-9-]/g, "");
+    const isFeatured = isFeaturedStr === "true";
+    const isHidden = isHiddenStr === "true";
+
+    const rawDb = getDB();
+    const isMock = !!(rawDb as any).isMock;
+
+    // Handle file upload jika ada file baru diunggah
+    if (file && file.size > 0 && !isMock) {
+      const cfEnv = getCfEnv();
+      const bucket = cfEnv.GALLERY_BUCKET;
+      if (!bucket) return c.json({ error: "R2 bucket tidak bound" }, 500);
+
+      const fileExt = file.name.split('.').pop() || 'webp';
+      const r2Key = `assets/blogs/${cleanSlug}/hero.${fileExt}`;
+      const arrayBuffer = await file.arrayBuffer();
+
+      await bucket.put(r2Key, arrayBuffer, {
+        httpMetadata: { contentType: file.type || "image/webp" }
+      });
+      image = `/api/assets/${r2Key}`;
+    } else if (file && file.size > 0 && isMock) {
+      image = "/placeholder.jpg";
+    }
+
+    if (isMock) {
+      const existing = mockBlogsList.find(b => b.slug === cleanSlug && b.id !== id);
+      if (existing) {
+        return c.json({ error: "Slug blog sudah terdaftar oleh blog lain." }, 400);
+      }
+      mockBlogsList = mockBlogsList.map(b =>
+        b.id === id ? {
+          ...b,
+          slug: cleanSlug,
+          title,
+          subtitle: subtitle || "",
+          description,
+          summary: summary || description,
+          image: image || b.image || "/placeholder.jpg",
+          content,
+          tags: tags || "[]",
+          isFeatured,
+          isHidden
+        } : b
+      );
+      return c.json({ success: true });
+    }
+
+    const db = drizzle(rawDb);
+
+    // Cek slug unik
+    const existing = await db.select().from(blogs).where(eq(blogs.slug, cleanSlug)).limit(1);
+    if (existing.length > 0 && existing[0].id !== id) {
+      return c.json({ error: "Slug blog sudah terdaftar oleh blog lain." }, 400);
+    }
+
+    await db.update(blogs)
+      .set({
+        slug: cleanSlug,
+        title,
+        subtitle: subtitle || null,
+        description,
+        summary: summary || description,
+        image: image || "/placeholder.jpg",
+        content,
+        tags: tags || "[]",
+        isFeatured,
+        isHidden,
+      })
+      .where(eq(blogs.id, id));
+
+    try {
+      const { logActivity } = await import("@/lib/activity");
+      await logActivity("admin_update_blog", `Admin memperbarui blog: "${title}" (${cleanSlug})`);
+    } catch (e) { }
+
+    return c.json({ success: true });
+  } catch (err: any) {
+    console.error("Gagal memperbarui blog:", err);
+    return c.json({ error: "Gagal memperbarui blog di database", details: err.message }, 500);
+  }
+});
+
+// 4. POST /api/admin/blogs/delete (Hapus blog secara bulk)
+app.post("/api/admin/blogs/delete", async (c) => {
+  const authorized = await isAdmin(c);
+  if (!authorized) return c.json({ error: "Unauthorized" }, 401);
+
+  try {
+    const body = await c.req.json();
+    const { ids, slugs } = body;
+
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+      return c.json({ error: "Parameter ids wajib diisi" }, 400);
+    }
+
+    const rawDb = getDB();
+    if ((rawDb as any).isMock) {
+      mockBlogsList = mockBlogsList.filter(b => !ids.includes(b.id));
+      return c.json({ success: true });
+    }
+
+    const cfEnv = getCfEnv();
+    const bucket = cfEnv.GALLERY_BUCKET;
+
+    const db = drizzle(rawDb);
+
+    // 1. Hapus berkas R2 di folder assets/blogs/[slug] jika ada
+    if (bucket && slugs && Array.isArray(slugs)) {
+      for (const slug of slugs) {
+        let response = await bucket.list({ prefix: `assets/blogs/${slug}/` });
+        while (response.objects.length > 0) {
+          const keys = response.objects.map((obj: any) => obj.key);
+          await Promise.all(keys.map((key: any) => bucket.delete(key)));
+          if (response.truncated) {
+            response = await bucket.list({ prefix: `assets/blogs/${slug}/`, cursor: response.cursor });
+          } else {
+            break;
+          }
+        }
+      }
+    }
+
+    // 2. Hapus data metadata blog dari database D1
+    for (const id of ids) {
+      await db.delete(blogs).where(eq(blogs.id, id));
+    }
+
+    try {
+      const { logActivity } = await import("@/lib/activity");
+      await logActivity("admin_delete_blogs", `Admin menghapus bulk ${ids.length} blog`);
+    } catch (e) { }
+
+    return c.json({ success: true });
+  } catch (err: any) {
+    console.error("Gagal menghapus blog secara bulk:", err);
+    return c.json({ error: "Gagal menghapus blog dari database", details: err.message }, 500);
   }
 });
 

@@ -1,22 +1,30 @@
 ---
 // src/pages/blog/[...slug].astro
 import Layout from "@layouts/Layout.astro";
-import { getCollection, render } from "astro:content";
+import { getDB } from "@lib/cloudflare";
+import { drizzle } from "drizzle-orm/d1";
+import { eq, sql } from "drizzle-orm";
+import { blogs } from "@/db/schema";
+import { ProjectDetailRenderer } from "@/components/components/ProjectDetailRenderer";
 import { formatDate } from "/utils/formatDate";
 
-export const prerender = true;
-export async function getStaticPaths() {
-  const blogEntries = await getCollection("blogs");
-  return blogEntries.map((entry) => ({
-    params: { slug: entry.slug || entry.id },
-    props: { entry },
-  }));
+export const prerender = false;
+
+const { slug } = Astro.params;
+if (!slug) {
+  return Astro.redirect("/404");
 }
 
-const { entry } = Astro.props;
-const { title, description, summary, subtitle, publishedAt, pubDate, image } =
-  entry.data;
-const { Content, headings } = await render(entry);
+const rawDb = getDB();
+const db = drizzle(rawDb);
+
+// Ambil artikel blog dari D1
+const blogList = await db.select().from(blogs).where(eq(blogs.slug, slug)).limit(1);
+if (blogList.length === 0 || blogList[0].isHidden) {
+  return Astro.redirect("/404");
+}
+const blog = blogList[0];
+const { title, description, summary, subtitle, publishedAt, image, content } = blog;
 
 const person = {
   name: "Author Name",
@@ -26,16 +34,36 @@ const person = {
 const baseURL = Astro.site || "http://localhost:4321";
 const currentURL = new URL(Astro.url.pathname, baseURL).href;
 
-const allPosts = await getCollection("blogs");
-const recentPosts = allPosts
-  .filter((p) => (p.slug || p.id) !== (entry.slug || entry.id))
-  .slice(0, 2);
+// Ambil postingan terbaru (recent posts) dari database
+const allPosts = await db.select().from(blogs).where(eq(blogs.isHidden, false)).orderBy(sql`published_at desc`).limit(3);
+const recentPosts = allPosts.filter((p) => p.slug !== slug).slice(0, 2);
 
-const rawDate = publishedAt || pubDate || new Date();
-const dateParam = rawDate instanceof Date ? rawDate.toISOString() : rawDate;
+const rawDate = publishedAt || new Date().toISOString();
 const displayDate = formatDate
-  ? formatDate(dateParam)
+  ? formatDate(rawDate)
   : new Date(rawDate).toLocaleDateString("en-US");
+
+// Ekstrak heading markdown untuk Table of Contents (TOC) di sidebar
+function extractHeadings(markdownText: string) {
+  const headingRegex = /^(##|###)\s+(.*)$/gm;
+  const headings = [];
+  let match;
+  
+  while ((match = headingRegex.exec(markdownText)) !== null) {
+    const depth = match[1].length; // 2 untuk ##, 3 untuk ###
+    const text = match[2].trim();
+    const cleanSlug = text
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-');
+      
+    headings.push({ depth, text, slug: cleanSlug });
+  }
+  return headings;
+}
+
+const headings = extractHeadings(content || "");
 ---
 
 <Layout
@@ -146,7 +174,7 @@ const displayDate = formatDate
         prose-strong:text-foreground prose-code:text-foreground
         prose-img:rounded-xl prose-img:border"
       >
-        <Content />
+        <ProjectDetailRenderer content={content} client:load />
       </article>
 
       {/* ================= RECENT POSTS SECTION ================= */}
@@ -165,20 +193,20 @@ const displayDate = formatDate
           {
             recentPosts.map((post) => (
               <a
-                href={`/blog/${post.slug || post.id}/`}
+                href={`/blog/${post.slug}/`}
                 class="group flex flex-col gap-3 w-full"
               >
-                {post.data.image && (
+                {post.image && (
                   <div class="aspect-video w-full rounded-lg overflow-hidden border bg-muted">
                     <img
-                      src={post.data.image}
-                      alt={post.data.title}
+                      src={post.image}
+                      alt={post.title}
                       class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-103"
                     />
                   </div>
                 )}
                 <h3 class="font-semibold text-base text-foreground group-hover:text-primary transition-colors line-clamp-2">
-                  {post.data.title}
+                  {post.title}
                 </h3>
               </a>
             ))

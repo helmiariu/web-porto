@@ -102,3 +102,20 @@ export const projects = sqliteTable("projects", {
   createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
 });
 
+export const blogs = sqliteTable("blogs", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  slug: text("slug").unique().notNull(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  subtitle: text("subtitle"),
+  summary: text("summary"), // Untuk SEO meta description
+  publishedAt: text("published_at").default(sql`CURRENT_TIMESTAMP`),
+  image: text("image"), // URL Hero Image
+  tags: text("tags").notNull(), // JSON Array string: '["Astro", "React"]'
+  content: text("content").notNull(), // Menyimpan raw MDX / Markdown dari MDXEditor
+  isFeatured: integer("is_featured", { mode: "boolean" }).default(false).notNull(),
+  isHidden: integer("is_hidden", { mode: "boolean" }).default(false).notNull(),
+  createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
+});
+
+

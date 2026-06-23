@@ -105,10 +105,11 @@ export function ProjectList({
     }
   };
 
+  const isEditing = activeMode === 'projects';
   const isSelectedAny = selectedProject !== null || activeMode === 'software';
 
   return (
-    <Card className={`lg:col-span-5 xl:col-span-4 flex flex-col h-full bg-transparent sm:bg-card/40 border-0 sm:border border-border/60 rounded-none sm:rounded-2xl overflow-hidden shadow-none sm:shadow-xs pt-0 sm:pt-0 ${isSelectedAny ? 'hidden lg:flex' : 'flex'}`}>
+    <Card className={`lg:col-span-5 xl:col-span-4 flex flex-col h-full bg-transparent sm:bg-card/40 border-0 sm:border border-border/60 rounded-none sm:rounded-2xl overflow-hidden shadow-none sm:shadow-xs pt-0 sm:pt-0 ${isEditing ? 'hidden' : (isSelectedAny ? 'hidden lg:flex' : 'flex')}`}>
       <CardHeader className="px-0.5 sm:p-5 sm:mt-0 pb-0 sm:pb-0 bg-muted/5 sm:bg-muted/10 shrink-0 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-md font-bold text-foreground">

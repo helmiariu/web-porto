@@ -26,6 +26,7 @@
     "@iconify/react": "^6.0.2",
     "@lucide/astro": "^1.16.0",
     "@marsidev/react-turnstile": "^1.5.3",
+    "@mdxeditor/editor": "^4.0.4",
     "@nanostores/react": "^0.8.4",
     "@radix-ui/react-alert-dialog": "latest",
     "@radix-ui/react-avatar": "latest",

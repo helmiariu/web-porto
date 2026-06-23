@@ -107,8 +107,12 @@ export const sidebarData: SidebarData = {
           title: 'Project Management',
           url: '/admin/projects',
           icon: 'Briefcase',
+        },
+        {
+          title: 'Blog Management',
+          url: '/admin/blogs',
+          icon: 'BookOpen',
         }
-
       ],
     },
     {

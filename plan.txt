@@ -187,3 +187,12 @@ anda adalah expert ui ux desainer dan fullstack developer level enterprice
 1. ubah featuredsection.astro menjadi seperti konsep/featured.png, ambil dari halaman-halaman yang tersedia di project ini, untuk chat karena masih dalam tahap development bisa di tulis under development, buat simple dan tetap menarik
 2. buat supaya senada dengan tema, warna, serta bentuk web project ini
 buatkan plan rinci dan terstruktur untuk mengerjakan ini yang akan dijalankan oleh junior programmer atau model ai yang lebih murah
+
+anda adalah expert fullstack developer dan ui ux desainer level enterprice
+1. buat rancangan sistem dan mindmap untuk menerapkan https://mdxeditor.dev/editor/docs/getting-started di panel admin untuk halaman project dan blog yang akan dimigrasi juga
+2. kita akan membahas dulu lengkap bagaimana sistem ini akan diterapkan dari backend, api, dan frontend
+
+oke, kalau begitu hapus saja bagian tambah gambar mdx karena input gambar isi konten akan langsung masuk MDXEditor,
+2. atur atau kalau perlu rombak layouting antara daftar project dan blog dengan section editor konten supaya nyaman, fokus dan luas 
+3. buat tab khusus untuk halaman blog di panel admin
+buatkan plan rinci dan terstruktur untuk mengerjakan ini yang akan dijalankan oleh junior programmer atau model ai yang lebih murah

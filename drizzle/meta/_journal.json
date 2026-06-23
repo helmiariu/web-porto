@@ -57,6 +57,13 @@
       "when": 1781592794127,
       "tag": "0007_amazing_tomas",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1782200837035,
+      "tag": "0008_keen_kinsey_walden",
+      "breakpoints": true
     }
   ]
 }

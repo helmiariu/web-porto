@@ -1,14 +1,38 @@
 ---
 // src/pages/blog/index.astro
 import Layout from "@layouts/Layout.astro";
-import { getCollection } from "astro:content";
 import { CategoryDropdown } from "@components/components/ui/blog-dropdown.tsx";
 import { CardBlog } from "@components/components/blog-card.tsx";
+import { getDB } from "@lib/cloudflare";
+import { drizzle } from "drizzle-orm/d1";
+import { eq, sql } from "drizzle-orm";
+import { blogs } from "@/db/schema";
 
-const allPosts = await getCollection("blogs");
-const sortedPosts = allPosts.sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+export const prerender = false;
+
+const rawDb = getDB();
+const db = drizzle(rawDb);
+
+// Ambil semua artikel blog aktif (tidak disembunyikan) dari D1
+const dbPosts = await db.select().from(blogs).where(eq(blogs.isHidden, false)).orderBy(sql`published_at desc`);
+
+const sortedPosts = dbPosts.map((post) => ({
+  id: post.id,
+  slug: post.slug,
+  data: {
+    title: post.title,
+    description: post.description,
+    pubDate: new Date(post.publishedAt || post.createdAt || Date.now()),
+    image: post.image || undefined,
+    tags: (() => {
+      try {
+        return JSON.parse(post.tags);
+      } catch (e) {
+        return [];
+      }
+    })()
+  }
+}));
 ---
 
 <Layout title="Blog">
