@@ -176,3 +176,9 @@ buat fitur tambah gambar di samping container !bg-blue-500 yang saya tandai di @
 buat plan lengkap apa yang akan anda kerjakan
 
 oke perbaikan sedikit pada path panjang di tampilan mobile jadi melebihi layar, buat turncate dan di tampilan mobile icon x sudah standby tanpa perlu hover, memanfaatkan ruang kosong di samping preview hero, mungkin bisa di buat preview screenshot saat 1 path di klik akan tampil preview screenshot1 di samping gambar hero preview dengan tulisan di bawahnya screenshoot[], buat plan lengkap apa yang akan anda kerjakan
+
+anda adalah expert ui ux desainer dan fullstack developer level enterprice 
+1. buat tampilan ContactForm.tsx dengan layout seperti konsep/contact.png
+2. sesuaikan styling dan warna mengikuti gaya web ini juga halaman lain supaya masih senada
+3. jelaskan bagaimana saya setup dengan resend untuk bagian send a message
+buatkan plan rinci dan terstruktur untuk mengerjakan ini yang akan dijalankan oleh junior programmer atau model ai yang lebih murah
