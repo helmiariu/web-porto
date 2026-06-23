@@ -1697,7 +1697,7 @@ app.get("/news", async (c) => {
   }
 
   const kv = getKV();
-  const CACHE_KEY = "currents_news_cache";
+  const CACHE_KEY = "currents_news_cache_v3";
 
   try {
     // 1. Coba ambil data dari KV Cache
@@ -1712,8 +1712,8 @@ app.get("/news", async (c) => {
     }
 
     console.log("[API GET /news] KV Cache Miss. Fetching from Currents API...");
-    // 2. Jika tidak ada cache, panggil Currents API
-    const response = await fetch(`https://api.currentsapi.services/v1/latest-news?language=en&apiKey=${apiKey}`);
+    // 2. Jika tidak ada cache, panggil Currents API (filter kategori technology, science, sports, health)
+    const response = await fetch(`https://api.currentsapi.services/v1/latest-news?language=en&category=technology,science,sports,health&apiKey=${apiKey}`);
     console.log(`[API GET /news] Currents API status: ${response.status}`);
     
     if (!response.ok) {
@@ -1734,13 +1734,30 @@ app.get("/news", async (c) => {
     const rawNewsList = data.news || [];
     console.log(`[API GET /news] Fetched ${rawNewsList.length} articles from Currents API.`);
 
-    if (rawNewsList.length === 0) {
-      console.warn("[API GET /news] Currents API returned 0 articles. Returning fallback news.");
+    // Filter out promotional/deal articles (case-insensitive checks)
+    const promoKeywords = [
+      "deal", "promo", "discount", "sale", "save", "coupon", 
+      "prime day", "buying guide", "best price", "shopping", 
+      "gift guide", "black friday", "cyber monday", "offer", "shop"
+    ];
+
+    const filteredRawNews = rawNewsList.filter((item: any) => {
+      const titleLower = (item.title || "").toLowerCase();
+      const descriptionLower = (item.description || "").toLowerCase();
+      return !promoKeywords.some(keyword => 
+        titleLower.includes(keyword) || descriptionLower.includes(keyword)
+      );
+    });
+
+    console.log(`[API GET /news] Filtered out promotional articles. Remaining: ${filteredRawNews.length}`);
+
+    if (filteredRawNews.length === 0) {
+      console.warn("[API GET /news] Currents API returned 0 articles after filtering. Returning fallback news.");
       return c.json(fallbackNews);
     }
 
     // 3. Olah & bersihkan data (Ambil 3 artikel teratas)
-    const mappedNews = rawNewsList.slice(0, 3).map((item: any) => {
+    const mappedNews = filteredRawNews.slice(0, 3).map((item: any) => {
       const publishedDate = new Date(item.published);
       const diffMinutes = Math.floor((Date.now() - publishedDate.getTime()) / 60000);
       let timeAgo = "Just now";
@@ -1766,7 +1783,7 @@ app.get("/news", async (c) => {
     // 4. Simpan hasil olahan ke KV Cache selama 1 jam (3600 detik)
     if (mappedNews.length > 0) {
       console.log("[API GET /news] Saving news to KV cache.");
-      await kv.put(CACHE_KEY, JSON.stringify(mappedNews), { expirationTtl: 3600 });
+      await kv.put("currents_news_cache_v3", JSON.stringify(mappedNews), { expirationTtl: 3600 });
     }
 
     return c.json(mappedNews);

@@ -208,35 +208,35 @@ try {
                     <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
                   </div>
 
-                  <div class="flex overflow-x-auto snap-x snap-mandatory gap-3 sm:gap-4 pb-3 scrollbar-none sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:overflow-visible sm:pb-0">
+                  <div class="flex overflow-x-auto snap-x snap-mandatory gap-3 sm:gap-4 pb-3 scrollbar-none sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0">
                     {breakingNews.map((item) => (
                       <a
                         href={item.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="group w-[85vw] shrink-0 snap-start rounded-lg border border-border/50 bg-card p-1.5 transition-all hover:border-primary/40 hover:shadow-sm sm:w-full flex gap-3 items-center"
+                        class="group w-[280px] sm:w-full shrink-0 snap-start rounded-xl border border-border/60 bg-card/60 backdrop-blur-xs p-2 transition-all duration-300 hover:border-primary/40 hover:bg-card hover:shadow-xs flex gap-3 items-center h-20 sm:h-24"
                       >
-                        <div class="relative shrink-0 w-14 h-14 sm:w-16 sm:h-16 overflow-hidden rounded-md bg-muted">
+                        <div class="relative shrink-0 w-14 h-14 sm:w-16 sm:h-16 overflow-hidden rounded-lg bg-muted border border-border/40">
                           <img
                             alt="News Thumbnail"
-                            class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                             src={item.image}
                             loading="lazy"
                           />
                         </div>
 
-                        <div class="flex-1 min-w-0 flex flex-col justify-center pr-2">
-                          <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-medium text-muted-foreground mb-1">
-                            <span class="text-primary font-semibold">
+                        <div class="flex-1 min-w-0 flex flex-col justify-between h-full py-0.5 pr-1">
+                          <h5 class="font-semibold text-[11px] sm:text-xs text-foreground line-clamp-2 leading-snug transition-colors group-hover:text-primary">
+                            {item.title}
+                          </h5>
+
+                          <div class="flex items-center gap-1.5 text-[9px] sm:text-[10px] font-medium text-muted-foreground mt-1">
+                            <span class="text-primary font-bold truncate max-w-[80px] sm:max-w-[100px]">
                               {item.author}
                             </span>
                             <span>•</span>
                             <span>{item.timeAgo}</span>
                           </div>
-
-                          <h5 class="font-medium text-xs sm:text-sm text-foreground line-clamp-2 leading-snug transition-colors group-hover:text-primary">
-                            {item.title}
-                          </h5>
                         </div>
                       </a>
                     ))}
