@@ -43,6 +43,11 @@ const allPosts = await db
   .limit(3);
 const recentPosts = allPosts.filter((p) => p.slug !== slug).slice(0, 2);
 
+const person = {
+  name: "Author Name",
+  avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100",
+};
+
 const rawDate = publishedAt || new Date().toISOString();
 const displayDate = formatDate
   ? formatDate(rawDate)

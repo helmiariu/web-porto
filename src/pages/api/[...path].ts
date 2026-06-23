@@ -4,7 +4,7 @@ import { Resend } from "resend";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 
-const app = new Hono().basePath("/api");
+export const app = new Hono().basePath("/api");
 
 let mockBlogsList = [
   {
@@ -1659,13 +1659,41 @@ app.post("/admin/blogs/delete", async (c) => {
   }
 });
 
+// Fallback news list when Currents API is rate limited or fails
+const fallbackNews = [
+  {
+    title: "Astro v6 introduces revolutionary performance optimizations for Island Architecture",
+    author: "Tech Chronicles",
+    url: "https://astro.build",
+    timeAgo: "2h ago",
+    image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=60"
+  },
+  {
+    title: "Cloudflare Workers KV now features sub-millisecond global replication times",
+    author: "Cloudflare Blog",
+    url: "https://blog.cloudflare.com",
+    timeAgo: "5h ago",
+    image: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=150&auto=format&fit=crop&q=60"
+  },
+  {
+    title: "How Hono became the fastest web framework for serverless edge runtimes",
+    author: "Edge Weekly",
+    url: "https://hono.dev",
+    timeAgo: "1d ago",
+    image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=150&auto=format&fit=crop&q=60"
+  }
+];
+
 // Endpoint: GET /api/news (Proxy Currents API dengan Cache KV 1 Jam)
 app.get("/news", async (c) => {
   const cfEnv = getCfEnv();
   const apiKey = cfEnv.CURRENTS_API_KEY || import.meta.env.CURRENTS_API_KEY;
 
+  console.log("[API GET /news] Request received");
   if (!apiKey) {
-    return c.json({ error: "Configuration missing: Currents API Key tidak dikonfigurasi." }, 500);
+    console.error("[API GET /news] Currents API Key is missing!");
+    console.log("[API GET /news] Returning fallback news due to missing API key.");
+    return c.json(fallbackNews);
   }
 
   const kv = getKV();
@@ -1676,20 +1704,40 @@ app.get("/news", async (c) => {
     const cachedData = await kv.get(CACHE_KEY);
     if (cachedData) {
       try {
+        console.log("[API GET /news] KV Cache Hit!");
         return c.json(JSON.parse(cachedData));
       } catch (parseErr) {
-        console.warn("Gagal parse cache, melakukan fetch ulang:", parseErr);
+        console.warn("[API GET /news] Gagal parse cache, melakukan fetch ulang:", parseErr);
       }
     }
 
+    console.log("[API GET /news] KV Cache Miss. Fetching from Currents API...");
     // 2. Jika tidak ada cache, panggil Currents API
     const response = await fetch(`https://api.currentsapi.services/v1/latest-news?language=en&apiKey=${apiKey}`);
+    console.log(`[API GET /news] Currents API status: ${response.status}`);
+    
     if (!response.ok) {
-      return c.json({ error: "Gagal mengambil data dari Currents API" }, response.status);
+      const errText = await response.text();
+      console.error(`[API GET /news] Currents API Error response: ${errText}`);
+      console.log("[API GET /news] Returning fallback news due to non-ok API response.");
+      return c.json(fallbackNews);
     }
 
     const data = await response.json() as any;
+    
+    if (data.status === "error") {
+      console.error("[API GET /news] Currents API returned error status:", data.message);
+      console.log("[API GET /news] Returning fallback news due to status: error in API response.");
+      return c.json(fallbackNews);
+    }
+
     const rawNewsList = data.news || [];
+    console.log(`[API GET /news] Fetched ${rawNewsList.length} articles from Currents API.`);
+
+    if (rawNewsList.length === 0) {
+      console.warn("[API GET /news] Currents API returned 0 articles. Returning fallback news.");
+      return c.json(fallbackNews);
+    }
 
     // 3. Olah & bersihkan data (Ambil 3 artikel teratas)
     const mappedNews = rawNewsList.slice(0, 3).map((item: any) => {
@@ -1717,13 +1765,15 @@ app.get("/news", async (c) => {
 
     // 4. Simpan hasil olahan ke KV Cache selama 1 jam (3600 detik)
     if (mappedNews.length > 0) {
+      console.log("[API GET /news] Saving news to KV cache.");
       await kv.put(CACHE_KEY, JSON.stringify(mappedNews), { expirationTtl: 3600 });
     }
 
     return c.json(mappedNews);
   } catch (err: any) {
-    console.error("News API Error:", err);
-    return c.json({ error: "Gagal memproses berita", details: err.message }, 500);
+    console.error("[API GET /news] Gagal memproses berita:", err);
+    console.log("[API GET /news] Returning fallback news due to exception.");
+    return c.json(fallbackNews);
   }
 });
 
