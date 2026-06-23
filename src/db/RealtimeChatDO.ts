@@ -47,7 +47,7 @@ export class ChatLobbyDO {
       }
     });
 
-    this.db = drizzle(state.storage.sql);
+    this.db = drizzle(state.storage);
   }
 
   async fetch(request: Request) {
