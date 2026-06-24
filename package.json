@@ -82,6 +82,7 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260624.1",
     "@iconify-json/simple-icons": "^1.2.83",
     "@libsql/client": "^0.17.3",
     "@types/bun": "^1.2.0",

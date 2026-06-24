@@ -1,19 +1,20 @@
-let workerEnv: any = {};
-try {
-    // @ts-ignore
-    const workers = await import("cloudflare:workers");
-    workerEnv = workers.env;
-} catch (e) {
-    // Fallback untuk local Node.js dev mode
-    workerEnv = {};
-}
+let workerEnv: any = null;
 
 /**
  * Mendapatkan object env Cloudflare yang terikat pada runtime worker.
+ * Lazy initialization - hanya diinisialisasi saat pertama kali dipanggil.
  */
 export function getCfEnv() {
-    return workerEnv;
+    return workerEnv || {};
 }
+
+/**
+ * Menyuntikkan env dari Cloudflare runtime (dipanggil dari worker entry point atau middleware).
+ */
+export function setCfEnv(env: any) {
+    workerEnv = env;
+}
+
 
 /**
  * Fallback Mock KV Namespace untuk development lokal (Node.js)

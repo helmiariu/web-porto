@@ -1,8 +1,11 @@
 import type { APIRoute } from "astro";
-import { env } from "cloudflare:workers";
 
 export const GET: APIRoute = async (context) => {
-  if (!env.CHAT_DO) {
+  // 1. Ambil env (termasuk Durable Object binding) dari Astro context
+  const env = context.locals.runtime?.env;
+
+  // 2. Cek apakah env dan CHAT_DO tersedia
+  if (!env || !env.CHAT_DO) {
     return new Response(JSON.stringify({ messages: [] }), {
       status: 200,
       headers: { "Content-Type": "application/json" }
@@ -16,6 +19,7 @@ export const GET: APIRoute = async (context) => {
     // Ambil riwayat chat via internal HTTP request ke Durable Object
     const response = await doStub.fetch(new Request("https://chat-do/history"));
     const messages = await response.json();
+
     return new Response(JSON.stringify({ messages }), {
       status: 200,
       headers: {

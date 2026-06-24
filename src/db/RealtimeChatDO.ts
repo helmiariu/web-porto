@@ -103,7 +103,7 @@ export class ChatLobbyDO {
 
       // Broadcast ke seluruh client yang sedang terhubung aktif
       const broadcastPayload = JSON.stringify({ type: "message", data: newMsg });
-      this.state.getWebSockets().forEach((client) => {
+      this.state.getWebSockets().forEach((client: WebSocket) => {
         client.send(broadcastPayload);
       });
     } catch (e) {

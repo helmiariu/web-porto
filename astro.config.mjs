@@ -6,24 +6,19 @@ import react from "@astrojs/react";
 import mdx from "@astrojs/mdx";
 import auth from "auth-astro";
 
-// IMPOR KEDUA ADAPTER
+// Hanya gunakan adapter Cloudflare
 import cloudflare from "@astrojs/cloudflare";
-import node from "@astrojs/node";
-
-// Cek apakah sedang running di local development
-const isDev = (process.env.NODE_ENV === "development" || process.argv.includes("dev")) && !process.argv.includes("build");
-
-
 
 export default defineConfig({
   output: "server",
-  adapter: isDev ? node({ mode: "standalone" }) : cloudflare({
-    platformProxy: { enabled: isDev },
+  // Gunakan cloudflare adapter untuk dev dan prod.
+  adapter: cloudflare({
     prerenderEnvironment: "node"
   }),
 
   integrations: [react(), mdx(), auth()],
   vite: {
+    // @ts-ignore
     plugins: [tailwindcss()],
     resolve: {
       alias: {
@@ -32,10 +27,22 @@ export default defineConfig({
     },
     assetsInclude: ['**/*.glb'],
     optimizeDeps: {
-      exclude: ['auth-astro', '@auth/core', '@lucide/astro'],
+      exclude: [
+        'auth-astro',
+        '@auth/core',
+        '@lucide/astro',
+        'oauth4webapi',
+        'set-cookie-parser',
+        '@astrojs/cloudflare',
+        '@astrojs/cloudflare/handler',
+      ],
     },
     ssr: {
+      // Bundle auth packages inline via esbuild (CJS → ESM conversion)
+      // set-cookie-parser sudah di-patch di auth-astro/server.ts → tidak perlu di sini
       noExternal: ['auth-astro', '@auth/core', '@lucide/astro'],
+      // oauth4webapi adalah ESM edge-runtime package, biarkan external
+      external: ['oauth4webapi', '@astrojs/cloudflare'],
     },
   },
   image: {
