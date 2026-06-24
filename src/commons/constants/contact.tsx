@@ -50,7 +50,7 @@ export const socialCards: SocialCardConfig[] = [
     title: "Stay in Touch",
     description: "Reach out via email for inquiries or collaborations.",
     buttonText: "Go to Gmail",
-    href: SOCIAL_LINKS.email,
+    href: "#",
     gradientClass: "bg-gradient-to-r from-[#9A1B1B] to-[#4C0E0E]",
     buttonTextColor: "text-[#9A1B1B] hover:bg-red-50",
     logo: GmailLogo,

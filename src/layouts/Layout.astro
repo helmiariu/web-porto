@@ -103,6 +103,8 @@ import { ClientRouter } from "astro:transitions";
 </html>
 
 <script>
+  import { fetchEmailWithCache } from "@/lib/constants/socials";
+
   // ==========================================
   // 1. SINKRONISASI TEMA ANTAR-TAB
   // ==========================================
@@ -142,11 +144,35 @@ import { ClientRouter } from "astro:transitions";
   };
 
   // ==========================================
+  // 3. DINAMIS EMAIL HYDRATION (ANTI-CRAWLER)
+  // ==========================================
+  const hydrateEmails = async () => {
+    const email = await fetchEmailWithCache();
+    if (!email || email === "#") return;
+
+    // Hydrate text + href (e.g. ProfileCard, MobileMenuDrawer)
+    const displays = document.querySelectorAll(".email-display");
+    displays.forEach((link) => {
+      const anchor = link as HTMLAnchorElement;
+      anchor.textContent = email;
+      anchor.href = `mailto:${email}`;
+    });
+
+    // Hydrate href only (e.g. AvatarDropdown)
+    const hrefs = document.querySelectorAll(".email-href-only");
+    hrefs.forEach((link) => {
+      const anchor = link as HTMLAnchorElement;
+      anchor.href = `mailto:${email}`;
+    });
+  };
+
+  // ==========================================
   // INISIALISASI SAAT HALAMAN DI-LOAD
   // ==========================================
   document.addEventListener("astro:page-load", () => {
     handleSidebarScroll();
     syncThemeAcrossTabs();
+    hydrateEmails();
   });
 
   document.addEventListener("astro:before-swap", () => {

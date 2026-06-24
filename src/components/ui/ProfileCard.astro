@@ -58,7 +58,10 @@ const isMobile = variant === "mobile";
             <Bot class="h-3 w-3 text-blue-500" />
             My AI
           </a>
-          <a href="#" class="email-display">
+          <a
+            href="#"
+            class="email-display hover:underline hover:text-foreground"
+          >
             Load...
           </a>
         </span>
@@ -66,53 +69,3 @@ const isMobile = variant === "mobile";
     </div>
   )
 }
-
-<script>
-  document.addEventListener("astro:page-load", async () => {
-    // DIUBAH: Mengambil semua elemen dengan class .email-display
-    const emailLinks = document.querySelectorAll(".email-display");
-    if (emailLinks.length === 0) return;
-
-    // 1. Coba baca dari sessionStorage (bertahan saat navigasi halaman)
-    const sessionEmail = sessionStorage.getItem("cached_site_email");
-    if (sessionEmail) {
-      emailLinks.forEach((link) => {
-        const anchor = link as HTMLAnchorElement;
-        anchor.textContent = sessionEmail;
-        anchor.href = `mailto:${sessionEmail}`;
-      });
-      return;
-    }
-
-    // 2. Hubungkan ke request yang sama jika ada beberapa pemanggilan di halaman yang sama
-    if (!(window as any).__emailPromise) {
-      (window as any).__emailPromise = fetch("/api/get-email")
-        .then((res) => {
-          if (!res.ok) throw new Error("Fetch failed");
-          return res.json();
-        })
-        .then((data) => {
-          if (data.email) {
-            sessionStorage.setItem("cached_site_email", data.email);
-            return data.email;
-          }
-          throw new Error("No email in response");
-        });
-    }
-
-    try {
-      const email = await (window as any).__emailPromise;
-      emailLinks.forEach((link) => {
-        const anchor = link as HTMLAnchorElement;
-        anchor.textContent = email;
-        anchor.href = `mailto:${email}`;
-      });
-    } catch (err) {
-      emailLinks.forEach((link) => {
-        link.textContent = "...";
-      });
-      // Hapus promise yang gagal agar bisa dicoba lagi nanti
-      (window as any).__emailPromise = null;
-    }
-  });
-</script>

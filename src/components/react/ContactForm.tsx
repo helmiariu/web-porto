@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { checkContactRateLimit, recordContactSubmission, formatRemainingTime } from "@/commons/helpers/rate-limit";
 import { socialCards } from "@/commons/constants/contact";
+import { fetchEmailWithCache } from "@/lib/constants/socials";
 import { Clock, Send, Loader2, ArrowUpRight } from "lucide-react";
 
 const initialState = {
@@ -45,6 +46,15 @@ export default function ContactForm() {
   const [turnstileToken, setTurnstileToken] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [rateLimitRemaining, setRateLimitRemaining] = useState<number | null>(null);
+  const [emailHref, setEmailHref] = useState("#");
+
+  useEffect(() => {
+    fetchEmailWithCache().then((email) => {
+      if (email && email !== "#") {
+        setEmailHref(`mailto:${email}`);
+      }
+    });
+  }, []);
 
   useEffect(() => {
     const rateLimitStatus = checkContactRateLimit();
@@ -194,7 +204,7 @@ export default function ContactForm() {
                 </p>
               </div>
               <a
-                href={fullWidthCard.href}
+                href={fullWidthCard.id === "gmail" ? emailHref : fullWidthCard.href}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`group inline-flex items-center gap-1 bg-white/95 text-xs md:text-sm px-4 py-2 rounded-lg font-semibold shadow-xs hover:shadow-md hover:scale-[1.03] active:scale-[0.98] transition-all duration-200 w-fit ${fullWidthCard.buttonTextColor}`}
