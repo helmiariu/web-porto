@@ -9,6 +9,11 @@ export const GET: APIRoute = async (context) => {
   const GIPHY_API_KEY = cloudflareEnv.GIPHY_API_KEY || "dc6zaTOxFJmzC"; // Fallback to test key if not set
   const kv = cloudflareEnv["prod-web-porto"] as any; // Cast as KVNamespace
 
+  // Diagnostics for wrangler tail
+  console.log(`[STIKER PROXY] Request Query: "${q || "(trending)"}"`);
+  console.log(`[STIKER PROXY] GIPHY_API_KEY status: ${GIPHY_API_KEY === "dc6zaTOxFJmzC" ? "USING PUBLIC DEFAULT TEST KEY (often blocked/403)" : `KEY DETECTED: "${GIPHY_API_KEY.substring(0, 4)}..."`}`);
+  console.log(`[STIKER PROXY] KV Namespace: ${kv ? "ACTIVE (prod-web-porto)" : "INACTIVE"}`);
+
   // Curated Fallback stickers in case Giphy fails or key is missing
   const CURATED_STICKERS = [
     { id: "rocket", title: "Rocket", url: "https://cdn.jsdelivr.net/gh/Tarikul-Islam-Anik/Animated-Fluent-Emojis@main/Emojis/Travel%20and%20Places/Rocket.png" },
@@ -34,6 +39,7 @@ export const GET: APIRoute = async (context) => {
       }
 
       if (cachedTrending) {
+        console.log("[STIKER PROXY] Trending Cache HIT");
         return new Response(cachedTrending, {
           status: 200,
           headers: { "Content-Type": "application/json" }
@@ -41,10 +47,12 @@ export const GET: APIRoute = async (context) => {
       }
 
       // Fetch from Giphy trending
+      console.log("[STIKER PROXY] Trending Cache MISS. Fetching from Giphy...");
       const giphyUrl = `https://api.giphy.com/v1/stickers/trending?api_key=${GIPHY_API_KEY}&limit=15`;
       const res = await fetch(giphyUrl);
       
       if (!res.ok) {
+        console.error(`[STIKER PROXY] Giphy Trending API Error: ${res.status} ${res.statusText}`);
         throw new Error("Giphy API error status " + res.status);
       }
       
@@ -75,6 +83,7 @@ export const GET: APIRoute = async (context) => {
       }
 
       if (cachedSearch) {
+        console.log(`[STIKER PROXY] Search Cache HIT for: "${q.toLowerCase()}"`);
         return new Response(cachedSearch, {
           status: 200,
           headers: { "Content-Type": "application/json" }
@@ -82,10 +91,12 @@ export const GET: APIRoute = async (context) => {
       }
 
       // Fetch from Giphy search
+      console.log(`[STIKER PROXY] Search Cache MISS. Fetching from Giphy for: "${q}"...`);
       const giphyUrl = `https://api.giphy.com/v1/stickers/search?q=${encodeURIComponent(q)}&api_key=${GIPHY_API_KEY}&limit=15`;
       const res = await fetch(giphyUrl);
 
       if (!res.ok) {
+        console.error(`[STIKER PROXY] Giphy Search API Error: ${res.status} ${res.statusText}`);
         throw new Error("Giphy API error status " + res.status);
       }
 
