@@ -46,8 +46,17 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
   const [replyTo, setReplyTo] = useState<{ id: string; userName: string; content: string } | null>(null);
   const [showStickers, setShowStickers] = useState(false);
   const [stickerSearch, setStickerSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [stickers, setStickers] = useState<any[]>([]);
   const [loadingStickers, setLoadingStickers] = useState(false);
+
+  // Debounce sticker search input to prevent API spamming
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(stickerSearch);
+    }, 500);
+    return () => clearTimeout(handler);
+  }, [stickerSearch]);
 
   // Typing debounce timer references
   const typingTimeoutRef = useRef<any>(null);
@@ -85,55 +94,37 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
     { id: "hands", title: "Raised Hands", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/People%20body/Raised%20Hands.png" },
   ];
 
-  // Load Giphy Stickers (or fallback to curated fluent emojis if blocked/offline)
+  // Load Stickers from Cloudflare KV Cached Proxy Endpoint
   useEffect(() => {
     let active = true;
     if (showStickers) {
       setLoadingStickers(true);
-      const q = stickerSearch.trim();
+      const q = debouncedSearch.trim();
+      const url = q
+        ? `/api/chat/stickers?q=${encodeURIComponent(q)}`
+        : `/api/chat/stickers`;
 
-      if (q) {
-        // Filter curated stickers locally if searching
-        const filtered = CURATED_STICKERS.filter(s =>
-          s.title.toLowerCase().includes(q.toLowerCase())
-        );
-        setStickers(filtered);
-        setLoadingStickers(false);
-      } else {
-        const url = `https://api.giphy.com/v1/stickers/trending?api_key=dc6zaTOxFJmzC&limit=15`;
-        fetch(url)
-          .then((res) => {
-            if (!res.ok) throw new Error("Giphy API suspended or rate-limited");
-            return res.json();
-          })
-          .then((json) => {
-            if (active) {
-              if (json.data && json.data.length > 0) {
-                setStickers(json.data.map((item: any) => ({
-                  id: item.id,
-                  title: item.title,
-                  url: item.images.fixed_width.url
-                })));
-              } else {
-                setStickers(CURATED_STICKERS);
-              }
-            }
-          })
-          .catch((err) => {
-            console.warn("Giphy API suspended or rate-limited, falling back to Fluent Emojis:", err);
-            if (active) {
-              setStickers(CURATED_STICKERS);
-            }
-          })
-          .finally(() => {
-            if (active) setLoadingStickers(false);
-          });
-      }
+      fetch(url)
+        .then((res) => res.json())
+        .then((data) => {
+          if (active && data) {
+            setStickers(data);
+          }
+        })
+        .catch((err) => {
+          console.error("Gagal memuat stiker:", err);
+          if (active) {
+            setStickers(CURATED_STICKERS);
+          }
+        })
+        .finally(() => {
+          if (active) setLoadingStickers(false);
+        });
     }
     return () => {
       active = false;
     };
-  }, [showStickers, stickerSearch]);
+  }, [showStickers, debouncedSearch]);
 
   // Handle typing state
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {

@@ -226,3 +226,9 @@ ya buat dengan rapih dan tidak ada yg memanggil redundan, buatkan plan rinci dan
 
 1. tampilan sudah oke sekarang buatkan fitur hapus, edit, balas, online, typing dan fitur standar chat lainnya yang mungkin saya belum sebut, ke masing masing pengguna login
 2. tanyakan semua hal yang di perlukan kepada saya saat diskusi awal ini, dari backend, api, frontend dan lainya
+
+alternatif menggunakan API GIPHY, saya mau berdiskusi dulu, bagaimana implementasinya
+bisa menggunakan ekosistem serverless seperti Cloudflare Workers dipadukan dengan D1 atau KV untuk mengatasi limit ini:
+1. Sistem Caching: Ubah alur agar client tidak langsung menembak API GIPHY. Buat proxy middleware di worker. Saat seorang pengunjung mencari keyword (misalnya "kucing"), simpan response JSON-nya di dalam D1/KV. Ketika ada pengunjung lain di chat room yang juga mencari "kucing", sistem akan menyajikan data dari database/cache kamu sendiri tanpa menyentuh sisa kuota GIPHY sama sekali.
+2. Pre-fetched Trending Feed: Biasanya, sebelum pengguna mengetik pencarian, antarmuka GIF akan menampilkan daftar trending terbaru. Alih-alih melakukan fetch setiap kali antarmuka dibuka, buat cron job yang mengambil endpoint trending satu kali saja setiap jam. Response-nya disimpan sebagai file statis atau di R2, sehingga ribuan pengunjung bisa membuka menu GIF tanpa menambah beban API GIPHY.
+3. Debounce Input: Pastikan kolom pencarian chat room memiliki fitur debounce (misalnya jeda 500ms). Ini mencegah sistem menembak API di setiap ketikan huruf (mencegah "H", "Ha", "Hal", "Halo" terhitung sebagai 4 request terpisah).
