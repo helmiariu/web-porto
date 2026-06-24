@@ -16,7 +16,7 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
   // ==========================================
   // DEV UI CONFIG: Set to true to test input bar & sending locally without logging in
   // ==========================================
-  const FORCE_SHOW_INPUT_FOR_DEV = true;
+  const FORCE_SHOW_INPUT_FOR_DEV = false;
 
   const {
     messages,
@@ -31,6 +31,7 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
     deleteMessage,
     sendTypingState,
     loadMoreHistory,
+    hasLoadedHistory,
   } = useRealtimeChat(isLoggedIn, currentUser);
 
   const [inputText, setInputText] = useState("");
@@ -68,27 +69,66 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
     }
   }, [inputText]);
 
-  // Load Giphy Stickers when popover is open
+  // Curated 3D Animated Stickers (Fluent Emojis)
+  const CURATED_STICKERS = [
+    { id: "rocket", title: "Rocket", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/Travel%20and%20Places/Rocket.png" },
+    { id: "fire", title: "Fire", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/Activities/Fire.png" },
+    { id: "party", title: "Party", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/Activities/Party%20Popper.png" },
+    { id: "sunglasses", title: "Sunglasses", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/Smilies/Smiling%20Face%20with%20Sunglasses.png" },
+    { id: "clapping", title: "Clapping", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/People%20body/Clapping%20Hands.png" },
+    { id: "heart", title: "Heart", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/Smilies/Heart%20with%20Arrow.png" },
+    { id: "laughing", title: "Laughing", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/Smilies/Rolling%20on%20the%20Floor%20Laughing.png" },
+    { id: "eyes", title: "Eyes", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/People%20body/Eyes.png" },
+    { id: "sparkles", title: "Sparkles", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/Special%20Characters/Sparkles.png" },
+    { id: "thinking", title: "Thinking", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/Smilies/Thinking%20Face.png" },
+    { id: "explode", title: "Exploding", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/Smilies/Exploding%20Head.png" },
+    { id: "hands", title: "Raised Hands", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/People%20body/Raised%20Hands.png" },
+  ];
+
+  // Load Giphy Stickers (or fallback to curated fluent emojis if blocked/offline)
   useEffect(() => {
     let active = true;
     if (showStickers) {
       setLoadingStickers(true);
       const q = stickerSearch.trim();
-      const url = q
-        ? `https://api.giphy.com/v1/stickers/search?q=${encodeURIComponent(q)}&api_key=dc6zaTOxFJmzC&limit=15`
-        : `https://api.giphy.com/v1/stickers/trending?api_key=dc6zaTOxFJmzC&limit=15`;
 
-      fetch(url)
-        .then((res) => res.json())
-        .then((json) => {
-          if (active && json.data) {
-            setStickers(json.data);
-          }
-        })
-        .catch((err) => console.error("Gagal memuat stiker:", err))
-        .finally(() => {
-          if (active) setLoadingStickers(false);
-        });
+      if (q) {
+        // Filter curated stickers locally if searching
+        const filtered = CURATED_STICKERS.filter(s =>
+          s.title.toLowerCase().includes(q.toLowerCase())
+        );
+        setStickers(filtered);
+        setLoadingStickers(false);
+      } else {
+        const url = `https://api.giphy.com/v1/stickers/trending?api_key=dc6zaTOxFJmzC&limit=15`;
+        fetch(url)
+          .then((res) => {
+            if (!res.ok) throw new Error("Giphy API suspended or rate-limited");
+            return res.json();
+          })
+          .then((json) => {
+            if (active) {
+              if (json.data && json.data.length > 0) {
+                setStickers(json.data.map((item: any) => ({
+                  id: item.id,
+                  title: item.title,
+                  url: item.images.fixed_width.url
+                })));
+              } else {
+                setStickers(CURATED_STICKERS);
+              }
+            }
+          })
+          .catch((err) => {
+            console.warn("Giphy API suspended or rate-limited, falling back to Fluent Emojis:", err);
+            if (active) {
+              setStickers(CURATED_STICKERS);
+            }
+          })
+          .finally(() => {
+            if (active) setLoadingStickers(false);
+          });
+      }
     }
     return () => {
       active = false;
@@ -166,9 +206,20 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
   ];
 
   // Combine real and local/mock test messages, filtering out deleted mock/local messages
-  const baseMessages = (messages.length === 0 && localMessages.length === 0)
-    ? MOCK_MESSAGES
-    : [...messages, ...localMessages];
+  let baseMessages: any[] = [];
+  if (hasLoadedHistory) {
+    if (messages.length === 0 && localMessages.length === 0) {
+      if (!isLoggedIn && FORCE_SHOW_INPUT_FOR_DEV) {
+        baseMessages = MOCK_MESSAGES;
+      } else {
+        baseMessages = [];
+      }
+    } else {
+      baseMessages = [...messages, ...localMessages];
+    }
+  } else {
+    baseMessages = [];
+  }
 
   const displayMessages = baseMessages.filter((m) => !mockHiddenIds.includes(m.id));
 
@@ -344,8 +395,13 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
                 </div>
               )}
 
-              {displayMessages.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-12 text-muted-foreground text-sm">
+              {!hasLoadedHistory ? (
+                <div className="flex flex-col items-center justify-center py-12 text-muted-foreground text-sm gap-2 select-none">
+                  <Loader2 className="h-6 w-6 animate-spin text-sky-500" />
+                  <span>Loading chat history...</span>
+                </div>
+              ) : displayMessages.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-12 text-muted-foreground text-sm select-none">
                   No messages yet. Say hello!
                 </div>
               ) : (
@@ -360,7 +416,9 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
                       : isHelmi);
 
                   // Presence checking
-                  const isUserOnline = onlineUsers.some((u) => u.userId === msg.userId) || (msg.userEmail === "helmiarimbawa46@gmail.com" && isLoggedIn);
+                  const isUserOnline = isLoggedIn
+                    ? onlineUsers.some((u) => u.userEmail === msg.userEmail)
+                    : (msg.userEmail === "helmiarimbawa46@gmail.com" || msg.userEmail === "alice@example.com" || msg.userEmail === mockEmail);
 
                   const isSticker = msg.content.startsWith("[Sticker] ");
                   const stickerUrl = isSticker ? msg.content.replace("[Sticker] ", "") : "";
@@ -373,7 +431,7 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
                         }`}
                     >
                       {/* Avatar with dynamic online badge */}
-                      <div className="relative shrink-0 select-none">
+                      <div className="relative w-10 h-10 shrink-0 select-none">
                         <Avatar className="h-10 w-10 border border-border/40">
                           {msg.userImage ? (
                             <AvatarImage src={msg.userImage} alt={msg.userName} />
@@ -383,7 +441,7 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
                           </AvatarFallback>
                         </Avatar>
                         {isUserOnline && (
-                          <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-background animate-in zoom-in-50 duration-200" title="Online" />
+                          <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-background animate-in zoom-in-50 duration-200" title="Online" />
                         )}
                       </div>
 

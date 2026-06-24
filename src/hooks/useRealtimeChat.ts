@@ -31,6 +31,8 @@ export function useRealtimeChat(isLoggedIn: boolean, currentUser: any) {
   const [onlineUsers, setOnlineUsers] = useState<OnlineUser[]>([]);
   const [typingUsers, setTypingUsers] = useState<{ [userId: string]: string }>({});
   
+  const [hasLoadedHistory, setHasLoadedHistory] = useState(false);
+  
   const wsRef = useRef<WebSocket | null>(null);
   const typingTimeoutRef = useRef<{ [userId: string]: any }>({});
 
@@ -46,7 +48,8 @@ export function useRealtimeChat(isLoggedIn: boolean, currentUser: any) {
           }
         }
       })
-      .catch((err) => console.error("Gagal mengambil riwayat chat:", err));
+      .catch((err) => console.error("Gagal mengambil riwayat chat:", err))
+      .finally(() => setHasLoadedHistory(true));
   }, []);
 
   // 2. Fungsi Load More History
@@ -278,5 +281,6 @@ export function useRealtimeChat(isLoggedIn: boolean, currentUser: any) {
     deleteMessage,
     sendTypingState,
     loadMoreHistory,
+    hasLoadedHistory,
   };
 }
