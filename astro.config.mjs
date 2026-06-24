@@ -18,6 +18,11 @@ export default defineConfig({
 
   integrations: [react(), mdx(), auth()],
   vite: {
+    server: {
+      watch: {
+        ignored: ['**/.wrangler/**', '**/dist/**', '**/.astro/**', '**/node_modules/**']
+      }
+    },
     // @ts-ignore
     plugins: [tailwindcss()],
     resolve: {

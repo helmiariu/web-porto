@@ -5,24 +5,24 @@ export const GET: APIRoute = async (context) => {
   const url = new URL(context.request.url);
   const q = url.searchParams.get("q")?.trim();
   
-  const cloudflareEnv = (context.locals as any)?.runtime?.env || env || {};
+  const cloudflareEnv = env || {};
   const GIPHY_API_KEY = cloudflareEnv.GIPHY_API_KEY || "dc6zaTOxFJmzC"; // Fallback to test key if not set
   const kv = cloudflareEnv["prod-web-porto"] as any; // Cast as KVNamespace
 
   // Curated Fallback stickers in case Giphy fails or key is missing
   const CURATED_STICKERS = [
-    { id: "rocket", title: "Rocket", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/Travel%20and%20Places/Rocket.png" },
-    { id: "fire", title: "Fire", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/Activities/Fire.png" },
-    { id: "party", title: "Party", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/Activities/Party%20Popper.png" },
-    { id: "sunglasses", title: "Sunglasses", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/Smilies/Smiling%20Face%20with%20Sunglasses.png" },
-    { id: "clapping", title: "Clapping", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/People%20body/Clapping%20Hands.png" },
-    { id: "heart", title: "Heart", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/Smilies/Heart%20with%20Arrow.png" },
-    { id: "laughing", title: "Laughing", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/Smilies/Rolling%20on%20the%20Floor%20Laughing.png" },
-    { id: "eyes", title: "Eyes", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/People%20body/Eyes.png" },
-    { id: "sparkles", title: "Sparkles", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/Special%20Characters/Sparkles.png" },
-    { id: "thinking", title: "Thinking", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/Smilies/Thinking%20Face.png" },
-    { id: "explode", title: "Exploding", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/Smilies/Exploding%20Head.png" },
-    { id: "hands", title: "Raised Hands", url: "https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/main/Emojis/People%20body/Raised%20Hands.png" },
+    { id: "rocket", title: "Rocket", url: "https://cdn.jsdelivr.net/gh/Tarikul-Islam-Anik/Animated-Fluent-Emojis@main/Emojis/Travel%20and%20Places/Rocket.png" },
+    { id: "fire", title: "Fire", url: "https://cdn.jsdelivr.net/gh/Tarikul-Islam-Anik/Animated-Fluent-Emojis@main/Emojis/Activities/Fire.png" },
+    { id: "party", title: "Party", url: "https://cdn.jsdelivr.net/gh/Tarikul-Islam-Anik/Animated-Fluent-Emojis@main/Emojis/Activities/Party%20Popper.png" },
+    { id: "sunglasses", title: "Sunglasses", url: "https://cdn.jsdelivr.net/gh/Tarikul-Islam-Anik/Animated-Fluent-Emojis@main/Emojis/Smilies/Smiling%20Face%20with%20Sunglasses.png" },
+    { id: "clapping", title: "Clapping", url: "https://cdn.jsdelivr.net/gh/Tarikul-Islam-Anik/Animated-Fluent-Emojis@main/Emojis/People%20body/Clapping%20Hands.png" },
+    { id: "heart", title: "Heart", url: "https://cdn.jsdelivr.net/gh/Tarikul-Islam-Anik/Animated-Fluent-Emojis@main/Emojis/Smilies/Heart%20with%20Arrow.png" },
+    { id: "laughing", title: "Laughing", url: "https://cdn.jsdelivr.net/gh/Tarikul-Islam-Anik/Animated-Fluent-Emojis@main/Emojis/Smilies/Rolling%20on%20the%20Floor%20Laughing.png" },
+    { id: "eyes", title: "Eyes", url: "https://cdn.jsdelivr.net/gh/Tarikul-Islam-Anik/Animated-Fluent-Emojis@main/Emojis/People%20body/Eyes.png" },
+    { id: "sparkles", title: "Sparkles", url: "https://cdn.jsdelivr.net/gh/Tarikul-Islam-Anik/Animated-Fluent-Emojis@main/Emojis/Special%20Characters/Sparkles.png" },
+    { id: "thinking", title: "Thinking", url: "https://cdn.jsdelivr.net/gh/Tarikul-Islam-Anik/Animated-Fluent-Emojis@main/Emojis/Smilies/Thinking%20Face.png" },
+    { id: "explode", title: "Exploding", url: "https://cdn.jsdelivr.net/gh/Tarikul-Islam-Anik/Animated-Fluent-Emojis@main/Emojis/Smilies/Exploding%20Head.png" },
+    { id: "hands", title: "Raised Hands", url: "https://cdn.jsdelivr.net/gh/Tarikul-Islam-Anik/Animated-Fluent-Emojis@main/Emojis/People%20body/Raised%20Hands.png" },
   ];
 
   try {
