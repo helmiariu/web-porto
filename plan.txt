@@ -221,3 +221,6 @@ analisa lengkap semua file yang menggunakan link sosmed seperti email, link sosm
 
 
 ya buat dengan rapih dan tidak ada yg memanggil redundan, buatkan plan rinci dan terstruktur untuk mengerjakan ini yang akan dijalankan oleh junior programmer atau model ai yang lebih murah
+
+
+

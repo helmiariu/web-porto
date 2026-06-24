@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useRealtimeChat } from "@/hooks/useRealtimeChat";
 import { signIn } from "auth-astro/client";
-import { Input } from "@components/ui/input";
+import { Textarea } from "@components/ui/textarea";
 import { Button } from "@components/ui/button";
 import { ScrollArea } from "@components/ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "@components/ui/avatar";
-import { Pin, LogIn, CheckCircle2 } from "lucide-react";
+import { Pin, LogIn, CheckCircle2, Send } from "lucide-react";
 
 interface RealtimeChatProps {
   isLoggedIn: boolean;
@@ -16,12 +16,29 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
   // ==========================================
   // DEV UI CONFIG: Set to true to test input bar & sending locally without logging in
   // ==========================================
-  const FORCE_SHOW_INPUT_FOR_DEV = false;
+  const FORCE_SHOW_INPUT_FOR_DEV = true;
 
   const { messages, isConnected, sendMessage } = useRealtimeChat(isLoggedIn, currentUser);
   const [inputText, setInputText] = useState("");
   const [localMessages, setLocalMessages] = useState<any[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Auto-resize textarea height as user types & toggle scrollbar visibility
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+      const scrollHeight = textareaRef.current.scrollHeight;
+      textareaRef.current.style.height = `${Math.min(scrollHeight, 120)}px`;
+      
+      // Hide scrollbar track until it overflows the 120px max limit
+      if (scrollHeight > 120) {
+        textareaRef.current.style.overflowY = "auto";
+      } else {
+        textareaRef.current.style.overflowY = "hidden";
+      }
+    }
+  }, [inputText]);
 
   // Dynamic Mock Data for UI Dev
   const mockEmail = currentUser?.email || "mock-me@example.com";
@@ -104,8 +121,8 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
     }
   }, [displayMessages]);
 
-  const handleSend = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSend = (e?: React.FormEvent | React.KeyboardEvent) => {
+    if (e) e.preventDefault();
     if (!inputText.trim()) return;
 
     if (isLoggedIn && isConnected) {
@@ -123,6 +140,18 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
       setLocalMessages((prev) => [...prev, newLocalMsg]);
     }
     setInputText("");
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      if (inputText.trim()) {
+        handleSend(e);
+      }
+    }
   };
 
   return (
@@ -220,17 +249,26 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
         {/* 3. Bottom Bar Input (Rendered if logged in OR forced in dev mode) */}
         {(isLoggedIn || FORCE_SHOW_INPUT_FOR_DEV) && (
           <div className="p-4 border-t border-border/40">
-            <form onSubmit={handleSend} className="flex gap-2">
-              <Input
+            <form onSubmit={handleSend} className="flex gap-2 items-center">
+              <Textarea
+                ref={textareaRef}
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
+                onKeyDown={handleKeyDown}
                 placeholder="Type your message here..."
-                className="flex-1 bg-background border-border/40 focus-visible:ring-1"
+                className="flex-1 min-h-[40px] max-h-[120px] resize-none bg-background border-border/40 focus-visible:ring-1 py-2 px-3 overflow-y-auto"
+                rows={1}
                 maxLength={500}
               />
-              <Button type="submit" size="default" disabled={!inputText.trim()} className="cursor-pointer">
-                Send
-              </Button>
+              {inputText.trim() && (
+                <Button
+                  type="submit"
+                  size="icon"
+                  className="cursor-pointer shrink-0 animate-in fade-in zoom-in-95 duration-150 rounded-xl"
+                >
+                  <Send className="h-4 w-4" />
+                </Button>
+              )}
             </form>
           </div>
         )}
