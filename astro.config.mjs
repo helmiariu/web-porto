@@ -36,6 +36,17 @@ export default defineConfig({
         '@astrojs/cloudflare',
         '@astrojs/cloudflare/handler',
       ],
+      include: [
+        '@auth/d1-adapter',
+        'drizzle-orm',
+        'drizzle-orm/d1',
+        'hono',
+        'resend',
+        '@hono/zod-validator',
+        'zod',
+        'react',
+        'react-dom'
+      ]
     },
     ssr: {
       // Bundle auth packages inline via esbuild (CJS → ESM conversion)
