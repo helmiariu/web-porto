@@ -13,21 +13,115 @@ interface RealtimeChatProps {
 }
 
 export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
+  // ==========================================
+  // DEV UI CONFIG: Set to true to test input bar & sending locally without logging in
+  // ==========================================
+  const FORCE_SHOW_INPUT_FOR_DEV = false;
+
   const { messages, isConnected, sendMessage } = useRealtimeChat(isLoggedIn, currentUser);
   const [inputText, setInputText] = useState("");
+  const [localMessages, setLocalMessages] = useState<any[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Dynamic Mock Data for UI Dev
+  const mockEmail = currentUser?.email || "mock-me@example.com";
+  const MOCK_MESSAGES = [
+    {
+      id: "mock-1",
+      userName: "Alice Smith",
+      userEmail: "alice@example.com",
+      userImage: "https://api.dicebear.com/7.x/adventurer/svg?seed=Alice",
+      content: "Hi everyone! This chat application looks amazing! 🚀",
+      createdAt: new Date(Date.now() - 3600000 * 3).toISOString(),
+    },
+    {
+      id: "mock-2",
+      userName: "Helmi Arimbawa",
+      userEmail: "helmiarimbawa46@gmail.com",
+      userImage: "",
+      content: "Welcome to the lobby chat. Keep it clean and enjoy! 👋",
+      createdAt: new Date(Date.now() - 3600000 * 2.8).toISOString(),
+    },
+    {
+      id: "mock-3",
+      userName: "Bob Johnson",
+      userEmail: "bob@example.com",
+      userImage: "https://api.dicebear.com/7.x/adventurer/svg?seed=Bob",
+      content: "Is this built with Astro and Cloudflare Durable Objects? The real-time speed is impressive.",
+      createdAt: new Date(Date.now() - 3600000 * 2.5).toISOString(),
+    },
+    {
+      id: "mock-4",
+      userName: currentUser?.name || "You (Mock)",
+      userEmail: mockEmail,
+      userImage: currentUser?.image || "https://api.dicebear.com/7.x/adventurer/svg?seed=You",
+      content: "Yes, Bob! It uses Cloudflare Workers and Durable Objects for stateful WebSockets. Super responsive! ⚡",
+      createdAt: new Date(Date.now() - 3600000 * 2.2).toISOString(),
+    },
+    {
+      id: "mock-5",
+      userName: "Alice Smith",
+      userEmail: "alice@example.com",
+      userImage: "https://api.dicebear.com/7.x/adventurer/svg?seed=Alice",
+      content: "Can we share links or code snippets here too?",
+      createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
+    },
+    {
+      id: "mock-6",
+      userName: "Helmi Arimbawa",
+      userEmail: "helmiarimbawa46@gmail.com",
+      userImage: "",
+      content: "Sure! Just paste them. I'm working on markdown rendering support for the next update. Stay tuned!",
+      createdAt: new Date(Date.now() - 3600000 * 1.8).toISOString(),
+    },
+    {
+      id: "mock-7",
+      userName: "Diana Prince",
+      userEmail: "diana@example.com",
+      userImage: "https://api.dicebear.com/7.x/adventurer/svg?seed=Diana",
+      content: "Love the UI layout! The floating pinned message feels exactly like Telegram. Keep up the good work!",
+      createdAt: new Date(Date.now() - 3600000 * 1.5).toISOString(),
+    },
+    {
+      id: "mock-8",
+      userName: currentUser?.name || "You (Mock)",
+      userEmail: mockEmail,
+      userImage: currentUser?.image || "https://api.dicebear.com/7.x/adventurer/svg?seed=You",
+      content: "Thanks, Diana! Appreciate the feedback. We're testing scroll and bubble designs right now.",
+      createdAt: new Date(Date.now() - 3600000 * 0.5).toISOString(),
+    }
+  ];
+
+  // Combine real and local/mock test messages
+  const displayMessages = (messages.length === 0 && localMessages.length === 0)
+    ? MOCK_MESSAGES
+    : [...messages, ...localMessages];
 
   // Auto-scroll ke pesan terbaru saat ada chat baru masuk
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollIntoView({ behavior: "smooth" });
     }
-  }, [messages]);
+  }, [displayMessages]);
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputText.trim()) return;
-    sendMessage(inputText);
+
+    if (isLoggedIn && isConnected) {
+      sendMessage(inputText);
+    } else {
+      // Simulate local message appending for UI testing when not logged in or in dev mode
+      const newLocalMsg = {
+        id: `local-${Date.now()}`,
+        userName: currentUser?.name || "You (Mock)",
+        userEmail: mockEmail,
+        userImage: currentUser?.image || "https://api.dicebear.com/7.x/adventurer/svg?seed=You",
+        content: inputText,
+        createdAt: new Date().toISOString(),
+      };
+      setLocalMessages((prev) => [...prev, newLocalMsg]);
+    }
     setInputText("");
   };
 
@@ -53,24 +147,24 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
         {/* 2. Chat Feed Wrapper for Pinned Message overlay */}
         <div className="relative flex-1 min-h-0 flex flex-col">
           {/* Floating Pinned Message (Telegram/WhatsApp Style) */}
-          <div className="absolute top-4 left-8 right-8 z-10 flex items-start gap-2.5 bg-background/80 backdrop-blur-md border border-border/90 rounded-2xl p-2.5 shadow-md text-xs md:text-sm text-muted-foreground transition-all duration-300">
+          <div className="absolute top-4 left-4 right-4 z-10 flex items-start gap-2.5 bg-background/80 backdrop-blur-md border border-border/90 rounded-2xl p-2.5 shadow-md text-xs md:text-sm text-muted-foreground transition-all duration-300">
             <Pin className="h-3.5 w-3.5 text-sky-400 shrink-0 mt-0.5 rotate-45" />
             <div className="flex-1">
               <p className="font-bold text-[9px] md:text-[10px] text-sky-500 uppercase tracking-widest mb-0.5">Pinned Message</p>
-              <p className="text-foreground/90">Welcome to the lobby chat. Keep it clean and enjoy! 👋</p>
+              <p className="text-foreground/90">Welcome to lobby chat. Keep it clean and enjoy! 👋</p>
             </div>
           </div>
 
           {/* Scrollable Message Feed */}
-          <ScrollArea className="flex-1 p-14 bg-background">
-            {/* pt-14 to push content below the floating pinned message */}
-            <div className="pt-20 flex flex-col gap-4">
-              {messages.length === 0 ? (
+          <ScrollArea className="flex-1 h-full min-h-0 p-4 bg-background">
+            {/* pt-16 to push content below the floating pinned message */}
+            <div className="pt-16 flex flex-col gap-4">
+              {displayMessages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-muted-foreground text-sm">
                   No messages yet. Say hello!
                 </div>
               ) : (
-                messages.map((msg) => {
+                displayMessages.map((msg) => {
                   const isMe = isLoggedIn && currentUser && msg.userEmail === currentUser.email;
                   const isHelmi = msg.userEmail === "helmiarimbawa46@gmail.com";
 
@@ -123,8 +217,8 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
           </ScrollArea>
         </div>
 
-        {/* 3. Bottom Bar Input (Only rendered if logged in) */}
-        {isLoggedIn && (
+        {/* 3. Bottom Bar Input (Rendered if logged in OR forced in dev mode) */}
+        {(isLoggedIn || FORCE_SHOW_INPUT_FOR_DEV) && (
           <div className="p-4 border-t border-border/40">
             <form onSubmit={handleSend} className="flex gap-2">
               <Input
