@@ -16,7 +16,7 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
   // ==========================================
   // DEV UI CONFIG: Set to true to test input bar & sending locally without logging in
   // ==========================================
-  const FORCE_SHOW_INPUT_FOR_DEV = true;
+  const FORCE_SHOW_INPUT_FOR_DEV = false;
 
   const { messages, isConnected, sendMessage } = useRealtimeChat(isLoggedIn, currentUser);
   const [inputText, setInputText] = useState("");
@@ -30,7 +30,7 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
       textareaRef.current.style.height = "auto";
       const scrollHeight = textareaRef.current.scrollHeight;
       textareaRef.current.style.height = `${Math.min(scrollHeight, 120)}px`;
-      
+
       // Hide scrollbar track until it overflows the 120px max limit
       if (scrollHeight > 120) {
         textareaRef.current.style.overflowY = "auto";
@@ -187,7 +187,7 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
           {/* Scrollable Message Feed */}
           <ScrollArea className="flex-1 h-full min-h-0 p-4 bg-background">
             {/* pt-16 to push content below the floating pinned message */}
-            <div className="pt-16 flex flex-col gap-4">
+            <div className="pt-16 flex flex-col gap-8">
               {displayMessages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-muted-foreground text-sm">
                   No messages yet. Say hello!
@@ -197,13 +197,19 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
                   const isMe = isLoggedIn && currentUser && msg.userEmail === currentUser.email;
                   const isHelmi = msg.userEmail === "helmiarimbawa46@gmail.com";
 
+                  const isRightSide = isLoggedIn
+                    ? isMe
+                    : (FORCE_SHOW_INPUT_FOR_DEV
+                      ? msg.userEmail === mockEmail
+                      : isHelmi);
+
                   return (
                     <div
                       key={msg.id}
-                      className={`flex gap-3 max-w-[85%] ${isMe ? "ml-auto flex-row-reverse" : "mr-auto"
+                      className={`flex gap-3 max-w-[85%] ${isRightSide ? "ml-auto flex-row-reverse" : "mr-auto"
                         }`}
                     >
-                      <Avatar className="h-8 w-8 border border-border/40 shrink-0">
+                      <Avatar className="h-10 w-10 border border-border/40 shrink-0">
                         {msg.userImage ? (
                           <AvatarImage src={msg.userImage} alt={msg.userName} />
                         ) : null}
@@ -212,29 +218,50 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
                         </AvatarFallback>
                       </Avatar>
 
-                      <div className="flex flex-col gap-1">
-                        <div className={`flex items-center gap-1.5 text-[11px] text-muted-foreground ${isMe ? "justify-end" : ""
+                      <div className={`flex flex-col gap-1 ${isRightSide ? "items-end" : "items-start"}`}>
+                        <div className={`flex items-center gap-1.5 text-[11px] text-muted-foreground ${isRightSide ? "justify-end" : ""
                           }`}>
                           <span className="font-semibold text-foreground/90">{msg.userName}</span>
                           {isHelmi && (
-                            <CheckCircle2 className="h-3 w-3 text-sky-500 fill-sky-500/10 shrink-0" title="Verified Creator" />
+                            <span
+                              className="inline-flex h-3.5 w-3.5 flex-shrink-0 items-center justify-center rounded-full bg-white p-[0.5px] dark:bg-[hsl(var(--background))] select-none animate-none"
+                            >
+                              <svg
+                                stroke="currentColor"
+                                fill="currentColor"
+                                strokeWidth="0"
+                                viewBox="0 0 24 24"
+                                className="text-blue-400 w-full h-full"
+                                xmlns="http://www.w3.org/2000/svg"
+                                title="Verified Creator"
+                              >
+                                <path fill="none" d="M0 0h24v24H0z"></path>
+                                <path
+                                  d="m23 12-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"
+                                ></path>
+                              </svg>
+                            </span>
                           )}
-                          <span>•</span>
-                          <span>
-                            {new Date(msg.createdAt).toLocaleTimeString([], {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
-                          </span>
                         </div>
 
                         <div
-                          className={`px-3.5 py-2 rounded-2xl text-sm leading-relaxed ${isMe
-                            ? "bg-primary text-primary-foreground rounded-tr-none"
+                          className={`px-3.5 py-2 rounded-2xl text-sm leading-relaxed ${isRightSide
+                            ? "bg-muted text-foreground rounded-tr-none"
                             : "bg-muted text-foreground rounded-tl-none border border-border/30"
                             }`}
                         >
                           {msg.content}
+                        </div>
+
+                        <div className={`text-[11px] text-muted-foreground mt-0.5 ${isRightSide ? "text-right" : "text-left"}`}>
+                          {new Date(msg.createdAt).toLocaleDateString([], {
+                            day: "2-digit",
+                            month: "2-digit",
+                            year: "2-digit",
+                          })} • {new Date(msg.createdAt).toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
                         </div>
                       </div>
                     </div>
