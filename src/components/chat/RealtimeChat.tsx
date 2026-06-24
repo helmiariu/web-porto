@@ -16,7 +16,7 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
   // ==========================================
   // DEV UI CONFIG: Set to true to test input bar & sending locally without logging in
   // ==========================================
-  const FORCE_SHOW_INPUT_FOR_DEV = true;
+  const FORCE_SHOW_INPUT_FOR_DEV = false;
 
   const {
     messages,
