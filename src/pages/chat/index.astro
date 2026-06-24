@@ -9,14 +9,25 @@ const isLoggedIn = !!session?.user;
 ---
 
 <Layout title="Global Chat Lobby" fullHeight={true}>
-  <main class="w-full h-full flex items-center justify-center bg-background px-4 py-6 font-sans antialiased overflow-hidden">
-    <div class="relative w-full h-full flex items-center justify-center">
+  <main
+    class="w-full h-full flex md:items-start md:justify-start items-center justify-center bg-background font-sans antialiased overflow-hidden"
+  >
+    <div
+      class="relative w-full h-full flex md:items-start md:justify-start items-center justify-center md:pt-8"
+    >
       {/* Background Grid Pattern */}
-      <div class="absolute inset-0 bg-[linear-gradient(to_right,var(--color-border)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-border)_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] opacity-15 pointer-events-none"></div>
-      
+      <div
+        class="absolute inset-0 bg-[linear-gradient(to_right,var(--color-border)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-border)_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] opacity-15 pointer-events-none"
+      >
+      </div>
+
       {/* Container Chat */}
       <div class="relative z-10 w-full max-w-4xl">
-        <RealtimeChat client:only="react" isLoggedIn={isLoggedIn} currentUser={session?.user} />
+        <RealtimeChat
+          client:only="react"
+          isLoggedIn={isLoggedIn}
+          currentUser={session?.user}
+        />
       </div>
     </div>
   </main>
