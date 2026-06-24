@@ -1,9 +1,8 @@
 import type { APIRoute } from "astro";
+import { env } from "cloudflare:workers";
 
 export const GET: APIRoute = async (context) => {
-  // 1. Ambil env (termasuk Durable Object binding) dari Astro context
-  const env = context.locals.runtime?.env;
-
+  // 1. Ambil env (termasuk Durable Object binding) dari cloudflare:workers
   // 2. Cek apakah env dan CHAT_DO tersedia
   if (!env || !env.CHAT_DO) {
     return new Response(JSON.stringify({ messages: [] }), {
