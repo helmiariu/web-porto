@@ -224,3 +224,5 @@ ya buat dengan rapih dan tidak ada yg memanggil redundan, buatkan plan rinci dan
 
 
 
+1. tampilan sudah oke sekarang buatkan fitur hapus, edit, balas, online, typing dan fitur standar chat lainnya yang mungkin saya belum sebut, ke masing masing pengguna login
+2. tanyakan semua hal yang di perlukan kepada saya saat diskusi awal ini, dari backend, api, frontend dan lainya

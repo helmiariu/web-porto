@@ -14,9 +14,18 @@ export const GET: APIRoute = async (context) => {
   const doId = env.CHAT_DO.idFromName("global_lobby");
   const doStub = env.CHAT_DO.get(doId);
 
+  const url = new URL(context.request.url);
+  const before = url.searchParams.get("before");
+  const limit = url.searchParams.get("limit") || "20";
+
   try {
-    // Ambil riwayat chat via internal HTTP request ke Durable Object
-    const response = await doStub.fetch(new Request("https://chat-do/history"));
+    // Ambil riwayat chat via internal HTTP request ke Durable Object dengan parameter pagination
+    let doUrl = `https://chat-do/history?limit=${limit}`;
+    if (before) {
+      doUrl += `&before=${before}`;
+    }
+    
+    const response = await doStub.fetch(new Request(doUrl));
     const messages = await response.json();
 
     return new Response(JSON.stringify({ messages }), {

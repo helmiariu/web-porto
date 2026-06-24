@@ -1,5 +1,6 @@
 import { drizzle } from "drizzle-orm/durable-sqlite";
 import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
+import { eq, desc, lt } from "drizzle-orm";
 
 // Deklarasi tabel untuk Drizzle ORM
 export const doMessages = sqliteTable("messages", {
@@ -11,6 +12,9 @@ export const doMessages = sqliteTable("messages", {
   role: text("role").notNull(),
   content: text("content").notNull(),
   createdAt: integer("createdAt").notNull(),
+  replyToId: text("replyToId"),
+  replyToName: text("replyToName"),
+  replyToContent: text("replyToContent"),
 });
 
 export class ChatLobbyDO {
@@ -42,6 +46,23 @@ export class ChatLobbyDO {
         await state.storage.sql.exec(`
           CREATE INDEX IF NOT EXISTS idx_messages_created ON messages(createdAt);
         `);
+
+        // Auto-migration to add reply columns dynamically if not existing
+        try {
+          const tableInfo = await state.storage.sql.exec("PRAGMA table_info(messages);");
+          const columns = Array.from(tableInfo).map((col: any) => col.name);
+          if (!columns.includes("replyToId")) {
+            await state.storage.sql.exec("ALTER TABLE messages ADD COLUMN replyToId TEXT;");
+          }
+          if (!columns.includes("replyToName")) {
+            await state.storage.sql.exec("ALTER TABLE messages ADD COLUMN replyToName TEXT;");
+          }
+          if (!columns.includes("replyToContent")) {
+            await state.storage.sql.exec("ALTER TABLE messages ADD COLUMN replyToContent TEXT;");
+          }
+        } catch (err) {
+          console.error("Migration error:", err);
+        }
       } else {
         console.error("CRITICAL: state.storage.sql is undefined! SQLite migration was not applied.");
       }
@@ -63,49 +84,161 @@ export class ChatLobbyDO {
       return new Response(null, { status: 101, webSocket: client });
     }
 
-    // 2. Endpoint khusus untuk query HTTP riwayat chat
+    // 2. Endpoint khusus untuk query HTTP riwayat chat (dengan pagination /before)
     if (url.pathname === "/history") {
-      const messages = await this.db
+      const before = url.searchParams.get("before");
+      const limit = parseInt(url.searchParams.get("limit") || "20", 10);
+
+      let query = this.db
         .select()
         .from(doMessages)
-        .orderBy(doMessages.createdAt)
-        .limit(100);
-      return Response.json(messages);
+        .orderBy(desc(doMessages.createdAt))
+        .limit(limit);
+
+      if (before) {
+        query = query.where(lt(doMessages.createdAt, parseInt(before, 10)));
+      }
+
+      const messages = await query;
+      // Balik urutan agar kronologis dari yang terlama ke terbaru bagi klien
+      return Response.json(messages.reverse());
     }
 
     return new Response("Not Found", { status: 404 });
   }
 
+  // Helper untuk broadcast ke semua client terhubung
+  broadcast(payload: any) {
+    const str = JSON.stringify(payload);
+    this.state.getWebSockets().forEach((client: WebSocket) => {
+      try {
+        client.send(str);
+      } catch (err) {
+        // Safe check
+      }
+    });
+  }
+
+  // Helper untuk broadcast ke semua client terhubung KECUALI satu client
+  broadcastExcept(excludeWs: WebSocket, payload: any) {
+    const str = JSON.stringify(payload);
+    this.state.getWebSockets().forEach((client: WebSocket) => {
+      if (client !== excludeWs) {
+        try {
+          client.send(str);
+        } catch (err) {
+          // Safe check
+        }
+      }
+    });
+  }
+
+  // Kirim daftar pengguna online ke semua klien
+  broadcastPresence() {
+    const activeWs = this.state.getWebSockets();
+    const uniqueUsers = new Map<string, any>();
+
+    activeWs.forEach((client: WebSocket) => {
+      try {
+        const attachment = client.deserializeAttachment();
+        if (attachment && attachment.userId) {
+          uniqueUsers.set(attachment.userId, attachment);
+        }
+      } catch (err) {
+        // Abaikan jika attachment kosong
+      }
+    });
+
+    this.broadcast({
+      type: "presence",
+      data: {
+        onlineCount: activeWs.length,
+        onlineUsers: Array.from(uniqueUsers.values()),
+      },
+    });
+  }
+
   // Handle pesan baru yang masuk melalui WebSocket
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer) {
     try {
-      const data = JSON.parse(message as string);
-      const { id, userId, userName, userEmail, userImage, role, content } = data;
+      const payload = JSON.parse(message as string);
 
-      // Pengecekan Verified Badge khusus email Helmi Ari
-      const isHelmi = userEmail === "helmiarimbawa46@gmail.com";
-      const finalName = isHelmi ? "Helmi Ari" : userName;
-      const finalRole = isHelmi ? "admin" : role;
+      if (payload.action === "join") {
+        const { userId, userName, userEmail, userImage } = payload;
+        // Pengecekan Verified Badge khusus email Helmi Ari
+        const isHelmi = userEmail === "helmiarimbawa46@gmail.com";
+        const finalName = isHelmi ? "Helmi Ari" : userName;
+        
+        ws.serializeAttachment({
+          userId,
+          userName: finalName,
+          userEmail,
+          userImage,
+          onlineAt: Date.now(),
+        });
+        
+        // Pancing pengiriman daftar online terbaru ke semua orang
+        this.broadcastPresence();
+      }
+      else if (payload.action === "message") {
+        const { id, userId, userName, userEmail, userImage, role, content, replyToId, replyToName, replyToContent } = payload;
 
-      const newMsg = {
-        id,
-        userId,
-        userName: finalName,
-        userEmail,
-        userImage,
-        role: finalRole,
-        content,
-        createdAt: Date.now(),
-      };
+        // Pengecekan Verified Badge khusus email Helmi Ari
+        const isHelmi = userEmail === "helmiarimbawa46@gmail.com";
+        const finalName = isHelmi ? "Helmi Ari" : userName;
+        const finalRole = isHelmi ? "admin" : role;
 
-      // Simpan data pesan ke SQLite internal DO
-      await this.db.insert(doMessages).values(newMsg);
+        const newMsg = {
+          id,
+          userId,
+          userName: finalName,
+          userEmail,
+          userImage,
+          role: finalRole,
+          content,
+          createdAt: Date.now(),
+          replyToId: replyToId || null,
+          replyToName: replyToName || null,
+          replyToContent: replyToContent || null,
+        };
 
-      // Broadcast ke seluruh client yang sedang terhubung aktif
-      const broadcastPayload = JSON.stringify({ type: "message", data: newMsg });
-      this.state.getWebSockets().forEach((client: WebSocket) => {
-        client.send(broadcastPayload);
-      });
+        // Simpan data pesan ke SQLite internal DO
+        await this.db.insert(doMessages).values(newMsg);
+
+        // Broadcast ke seluruh client yang sedang terhubung aktif
+        this.broadcast({ type: "message", data: newMsg });
+      }
+      else if (payload.action === "edit") {
+        const { id, content, userEmail } = payload;
+
+        // Validasi pengirim pesan asli atau admin
+        const [existing] = await this.db.select().from(doMessages).where(eq(doMessages.id, id)).limit(1);
+        if (existing && (existing.userEmail === userEmail || userEmail === "helmiarimbawa46@gmail.com")) {
+          await this.db.update(doMessages).set({ content }).where(eq(doMessages.id, id));
+          this.broadcast({ type: "edit", data: { id, content } });
+        }
+      }
+      else if (payload.action === "delete") {
+        const { id, userEmail } = payload;
+
+        // Validasi pengirim pesan asli atau admin (Hard Delete)
+        const [existing] = await this.db.select().from(doMessages).where(eq(doMessages.id, id)).limit(1);
+        if (existing && (existing.userEmail === userEmail || userEmail === "helmiarimbawa46@gmail.com")) {
+          await this.db.delete(doMessages).where(eq(doMessages.id, id));
+          this.broadcast({ type: "delete", data: { id } });
+        }
+      }
+      else if (payload.action === "typing") {
+        const { userId, userName, isTyping } = payload;
+        
+        // Pengecekan Verified Badge khusus email Helmi Ari
+        const finalName = userName === "Helmi Arimbawa" ? "Helmi Ari" : userName;
+        
+        this.broadcastExcept(ws, {
+          type: "typing",
+          data: { userId, userName: finalName, isTyping }
+        });
+      }
     } catch (e) {
       console.error("DO WebSocket error:", e);
     }
@@ -113,9 +246,11 @@ export class ChatLobbyDO {
 
   async webSocketClose(ws: WebSocket, code: number, reason: string, wasClean: boolean) {
     console.log(`WebSocket closed: code=${code}, reason=${reason}`);
+    this.broadcastPresence();
   }
 
   async webSocketError(ws: WebSocket, error: any) {
     console.error("DO WebSocket error event:", error);
+    this.broadcastPresence();
   }
 }

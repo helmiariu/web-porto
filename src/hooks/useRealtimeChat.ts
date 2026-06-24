@@ -9,26 +9,75 @@ export interface ChatMessage {
   role: string;
   content: string;
   createdAt: number;
+  replyToId?: string | null;
+  replyToName?: string | null;
+  replyToContent?: string | null;
+}
+
+export interface OnlineUser {
+  userId: string;
+  userName: string;
+  userEmail: string;
+  userImage?: string;
+  onlineAt: number;
 }
 
 export function useRealtimeChat(isLoggedIn: boolean, currentUser: any) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [hasMore, setHasMore] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
+  const [onlineCount, setOnlineCount] = useState(0);
+  const [onlineUsers, setOnlineUsers] = useState<OnlineUser[]>([]);
+  const [typingUsers, setTypingUsers] = useState<{ [userId: string]: string }>({});
+  
   const wsRef = useRef<WebSocket | null>(null);
+  const typingTimeoutRef = useRef<{ [userId: string]: any }>({});
 
-  // 1. Ambil riwayat chat awal (Publik - Read Only)
+  // 1. Ambil riwayat chat awal (20 pesan pertama)
   useEffect(() => {
-    fetch("/api/chat/history")
+    fetch("/api/chat/history?limit=20")
       .then((res) => res.json())
       .then((data) => {
         if (data.messages) {
           setMessages(data.messages);
+          if (data.messages.length < 20) {
+            setHasMore(false);
+          }
         }
       })
       .catch((err) => console.error("Gagal mengambil riwayat chat:", err));
   }, []);
 
-  // 2. Setup WebSocket jika pengguna login (Read/Write)
+  // 2. Fungsi Load More History
+  const loadMoreHistory = async () => {
+    if (isLoadingMore || !hasMore || messages.length === 0) return;
+    setIsLoadingMore(true);
+
+    const oldestTimestamp = messages[0].createdAt;
+    try {
+      const res = await fetch(`/api/chat/history?limit=20&before=${oldestTimestamp}`);
+      const data = await res.json();
+      if (data.messages && data.messages.length > 0) {
+        setMessages((prev) => {
+          // Gabungkan history lama di depan
+          const newMessages = data.messages.filter((m: ChatMessage) => !prev.some((p) => p.id === m.id));
+          return [...newMessages, ...prev];
+        });
+        if (data.messages.length < 20) {
+          setHasMore(false);
+        }
+      } else {
+        setHasMore(false);
+      }
+    } catch (err) {
+      console.error("Gagal memuat pesan lama:", err);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  };
+
+  // 3. Setup WebSocket jika pengguna login (Read/Write)
   useEffect(() => {
     if (!isLoggedIn) return;
 
@@ -42,17 +91,74 @@ export function useRealtimeChat(isLoggedIn: boolean, currentUser: any) {
 
       socket.onopen = () => {
         setIsConnected(true);
+        // Kirim event join saat terhubung pertama kali
+        if (currentUser) {
+          socket?.send(
+            JSON.stringify({
+              action: "join",
+              userId: currentUser.id || "anonymous-id",
+              userName: currentUser.name || "User",
+              userEmail: currentUser.email || "",
+              userImage: currentUser.image || "",
+            })
+          );
+        }
       };
 
       socket.onmessage = (event) => {
         try {
           const payload = JSON.parse(event.data);
+          
           if (payload.type === "message") {
             setMessages((prev) => {
-              // Hindari duplikasi pesan jika dikirim ulang
               if (prev.some((m) => m.id === payload.data.id)) return prev;
               return [...prev, payload.data];
             });
+            // Bersihkan typing indicator jika user tersebut selesai mengirim pesan
+            setTypingUsers((prev) => {
+              const updated = { ...prev };
+              delete updated[payload.data.userId];
+              return updated;
+            });
+          } 
+          else if (payload.type === "edit") {
+            setMessages((prev) =>
+              prev.map((m) => (m.id === payload.data.id ? { ...m, content: payload.data.content } : m))
+            );
+          } 
+          else if (payload.type === "delete") {
+            setMessages((prev) => prev.filter((m) => m.id !== payload.data.id));
+          } 
+          else if (payload.type === "presence") {
+            setOnlineCount(payload.data.onlineCount);
+            setOnlineUsers(payload.data.onlineUsers || []);
+          } 
+          else if (payload.type === "typing") {
+            const { userId, userName, isTyping } = payload.data;
+            if (isTyping) {
+              setTypingUsers((prev) => ({ ...prev, [userId]: userName }));
+              
+              // Hapus typing indicator otomatis setelah 5 detik jika tidak ada update
+              if (typingTimeoutRef.current[userId]) {
+                clearTimeout(typingTimeoutRef.current[userId]);
+              }
+              typingTimeoutRef.current[userId] = setTimeout(() => {
+                setTypingUsers((prev) => {
+                  const updated = { ...prev };
+                  delete updated[userId];
+                  return updated;
+                });
+              }, 5000);
+            } else {
+              setTypingUsers((prev) => {
+                const updated = { ...prev };
+                delete updated[userId];
+                return updated;
+              });
+              if (typingTimeoutRef.current[userId]) {
+                clearTimeout(typingTimeoutRef.current[userId]);
+              }
+            }
           }
         } catch (e) {
           console.error("Gagal mengurai pesan WebSocket:", e);
@@ -86,17 +192,23 @@ export function useRealtimeChat(isLoggedIn: boolean, currentUser: any) {
       if (reconnectTimeout) {
         clearTimeout(reconnectTimeout);
       }
+      // Hapus semua timeout typing saat unmount
+      Object.values(typingTimeoutRef.current).forEach(clearTimeout);
     };
-  }, [isLoggedIn]);
+  }, [isLoggedIn, currentUser]);
 
-  // 3. Fungsi Kirim Pesan
-  const sendMessage = (content: string) => {
+  // 4. Fungsi Kirim Pesan (Mendukung Balasan/Reply)
+  const sendMessage = (
+    content: string,
+    replyTo?: { id: string; userName: string; content: string } | null
+  ) => {
     if (!wsRef.current || !isConnected || !currentUser) {
       console.warn("WebSocket tidak terhubung atau user belum login.");
       return;
     }
 
     const payload = {
+      action: "message",
       id: crypto.randomUUID(),
       userId: currentUser.id || "anonymous-id",
       userName: currentUser.name || "User",
@@ -104,10 +216,67 @@ export function useRealtimeChat(isLoggedIn: boolean, currentUser: any) {
       userImage: currentUser.image || "",
       role: "user",
       content: content.trim(),
+      replyToId: replyTo?.id || null,
+      replyToName: replyTo?.userName || null,
+      replyToContent: replyTo?.content || null,
     };
 
     wsRef.current.send(JSON.stringify(payload));
+    
+    // Matikan indikator mengetik secara instan setelah mengirim
+    sendTypingState(false);
   };
 
-  return { messages, isConnected, sendMessage };
+  // 5. Fungsi Edit Pesan
+  const editMessage = (id: string, newContent: string) => {
+    if (!wsRef.current || !isConnected || !currentUser) return;
+    wsRef.current.send(
+      JSON.stringify({
+        action: "edit",
+        id,
+        content: newContent.trim(),
+        userEmail: currentUser.email || "",
+      })
+    );
+  };
+
+  // 6. Fungsi Hapus Pesan (Hard Delete)
+  const deleteMessage = (id: string) => {
+    if (!wsRef.current || !isConnected || !currentUser) return;
+    wsRef.current.send(
+      JSON.stringify({
+        action: "delete",
+        id,
+        userEmail: currentUser.email || "",
+      })
+    );
+  };
+
+  // 7. Fungsi Kirim Status Mengetik (Typing)
+  const sendTypingState = (isTyping: boolean) => {
+    if (!wsRef.current || !isConnected || !currentUser) return;
+    wsRef.current.send(
+      JSON.stringify({
+        action: "typing",
+        userId: currentUser.id || "anonymous-id",
+        userName: currentUser.name || "User",
+        isTyping,
+      })
+    );
+  };
+
+  return {
+    messages,
+    hasMore,
+    isLoadingMore,
+    isConnected,
+    onlineCount,
+    onlineUsers,
+    typingUsers,
+    sendMessage,
+    editMessage,
+    deleteMessage,
+    sendTypingState,
+    loadMoreHistory,
+  };
 }
