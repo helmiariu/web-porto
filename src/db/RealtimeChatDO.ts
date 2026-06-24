@@ -21,9 +21,9 @@ export class ChatLobbyDO {
   constructor(state: DurableObjectState, env: any) {
     this.state = state;
     this.env = env;
-    
+
     console.log("Durable Object init - state.storage.sql exists:", !!state.storage?.sql);
-    
+
     // Inisialisasi/Auto-migrate tabel SQLite internal Durable Object
     state.blockConcurrencyWhile(async () => {
       if (state.storage?.sql) {
@@ -112,7 +112,7 @@ export class ChatLobbyDO {
   }
 
   async webSocketClose(ws: WebSocket, code: number, reason: string, wasClean: boolean) {
-    ws.close(code, reason);
+    console.log(`WebSocket closed: code=${code}, reason=${reason}`);
   }
 
   async webSocketError(ws: WebSocket, error: any) {

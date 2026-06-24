@@ -1,4 +1,5 @@
 import React from "react";
+import { SOCIAL_LINKS } from "@/lib/constants/socials";
 
 export const GmailLogo = (props: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
@@ -49,7 +50,7 @@ export const socialCards: SocialCardConfig[] = [
     title: "Stay in Touch",
     description: "Reach out via email for inquiries or collaborations.",
     buttonText: "Go to Gmail",
-    href: "mailto:helmiarimbawa46@gmail.com",
+    href: SOCIAL_LINKS.email,
     gradientClass: "bg-gradient-to-r from-[#9A1B1B] to-[#4C0E0E]",
     buttonTextColor: "text-[#9A1B1B] hover:bg-red-50",
     logo: GmailLogo,
@@ -59,7 +60,7 @@ export const socialCards: SocialCardConfig[] = [
     title: "Follow My Journey",
     description: "Follow my creative journey.",
     buttonText: "Go to Instagram",
-    href: "https://instagram.com",
+    href: SOCIAL_LINKS.instagram,
     gradientClass: "bg-gradient-to-br from-[#833ab4] via-[#fd1d1d] to-[#fcb045]",
     buttonTextColor: "text-[#fd1d1d] hover:bg-orange-50",
     logo: InstagramLogo,
@@ -69,7 +70,7 @@ export const socialCards: SocialCardConfig[] = [
     title: "Let's Connect",
     description: "Connect with me professionally.",
     buttonText: "Go to Linkedin",
-    href: "https://linkedin.com",
+    href: SOCIAL_LINKS.linkedin,
     gradientClass: "bg-gradient-to-br from-[#0077b5] to-[#004182]",
     buttonTextColor: "text-[#0077b5] hover:bg-blue-50",
     logo: LinkedinLogo,
@@ -79,7 +80,7 @@ export const socialCards: SocialCardConfig[] = [
     title: "Join the Fun",
     description: "Connect with me on my Facebook profile.",
     buttonText: "Go to Facebook",
-    href: "https://facebook.com",
+    href: SOCIAL_LINKS.facebook,
     gradientClass: "bg-gradient-to-br from-[#1877F2] to-[#0d52b1]",
     buttonTextColor: "text-[#1877F2] hover:bg-blue-50",
     logo: FacebookLogo,
@@ -89,7 +90,7 @@ export const socialCards: SocialCardConfig[] = [
     title: "Explore the Code",
     description: "Explore my open-source work.",
     buttonText: "Go to Github",
-    href: "https://github.com",
+    href: SOCIAL_LINKS.github,
     gradientClass: "bg-gradient-to-br from-[#0d1117] to-[#1a202c]",
     buttonTextColor: "text-zinc-950 hover:bg-slate-100",
     logo: GithubLogo,

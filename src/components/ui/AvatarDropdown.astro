@@ -3,17 +3,12 @@
 import { Image } from "astro:assets";
 import avatarImage from "@assets/avatar.jpg";
 import { ChevronDown } from "@lucide/astro";
+import { SOCIAL_LINKS } from "@lib/constants/socials";
 
 // ==========================================
 // CONFIG: UBAH SEMUA HREF KAMU DI SINI
 // ==========================================
-const LINKS = {
-    github: "https://github.com",
-    linkedin: "https://linkedin.com",
-    instagram: "https://instagram.com",
-    figma: "https://figma.com",
-    email: "mailto:your-email@example.com",
-};
+const LINKS = SOCIAL_LINKS;
 
 interface Props {
     sizeClass?: string;

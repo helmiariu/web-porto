@@ -215,3 +215,6 @@ anda adalah expert fullstack developer dan ui ux desainer level enterprice
 3. data chat akan di simpan dalam database durable object terpisah dari D1, sesuai user id atau email yang ada di database D1
 4. gunakan desain shadcn yang tersedia dan kalau butuh komponen lain bisa anda download dulu
 5. tanyakan semua hal yang di perlukan kepada saya saat diskusi awal ini
+
+
+analisa lengkap semua file yang menggunakan link sosmed seperti email, link sosmed di @AvatarDropdown.astro , contact.tsx dan mungkin ada di tempat lain, buat supaya semua memanggil link di 1 file terpusat
