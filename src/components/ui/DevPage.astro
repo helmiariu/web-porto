@@ -1,6 +1,15 @@
 ---
-import buttonVariants from "@components/components/ui/button";
-import ChevronLeft from "lucide-astro/icons/chevron-left";
+// @component/ui/DevPage.astro
+import { buttonVariants } from "@components/components/ui/button";
+import ChevronLeft from "@lucide/astro/icons/chevron-left";
+
+// Mendefinisikan tipe props (opsional tapi sangat disarankan jika menggunakan TypeScript)
+interface Props {
+    title: string;
+}
+
+// Menangkap nilai 'title' dari file yang memanggilnya, dengan nilai bawaan (default)
+const { title = "Page" } = Astro.props;
 ---
 
 <main
@@ -28,7 +37,11 @@ import ChevronLeft from "lucide-astro/icons/chevron-left";
             />
         </div>
 
-        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl mb-1">Chat</h1>
+        {/* Gunakan variabel {title} di sini */}
+        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl mb-1">
+            {title}
+        </h1>
+
         <h2
             class="text-xl font-medium tracking-tight text-muted-foreground sm:text-2xl mb-5"
         >
