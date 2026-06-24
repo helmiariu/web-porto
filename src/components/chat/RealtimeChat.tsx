@@ -638,9 +638,9 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
                       {stickers.map((s) => (
                         <img
                           key={s.id}
-                          src={s.images.fixed_width_small.url}
+                          src={s.url}
                           alt={s.title}
-                          onClick={() => handleStickerClick(s.images.fixed_width.url)}
+                          onClick={() => handleStickerClick(s.url)}
                           className="w-full h-14 object-contain rounded-lg hover:bg-muted/50 dark:hover:bg-muted/30 cursor-pointer transition-all duration-150 border border-transparent hover:border-sky-500/20 active:scale-95"
                         />
                       ))}

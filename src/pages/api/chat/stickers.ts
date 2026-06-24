@@ -5,8 +5,9 @@ export const GET: APIRoute = async (context) => {
   const url = new URL(context.request.url);
   const q = url.searchParams.get("q")?.trim();
   
-  const GIPHY_API_KEY = env.GIPHY_API_KEY || "dc6zaTOxFJmzC"; // Fallback to test key if not set
-  const kv = env["prod-web-porto"] as any; // Cast as KVNamespace
+  const cloudflareEnv = (context.locals as any)?.runtime?.env || env || {};
+  const GIPHY_API_KEY = cloudflareEnv.GIPHY_API_KEY || "dc6zaTOxFJmzC"; // Fallback to test key if not set
+  const kv = cloudflareEnv["prod-web-porto"] as any; // Cast as KVNamespace
 
   // Curated Fallback stickers in case Giphy fails or key is missing
   const CURATED_STICKERS = [
