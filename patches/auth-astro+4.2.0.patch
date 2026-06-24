@@ -1,0 +1,37 @@
+diff --git a/node_modules/auth-astro/server.ts b/node_modules/auth-astro/server.ts
+index 3614..patched 100644
+--- a/node_modules/auth-astro/server.ts
++++ b/node_modules/auth-astro/server.ts
+@@ -26,7 +26,35 @@ import { Auth } from '@auth/core'
+ import type { AuthAction, Session } from '@auth/core/types'
+ import type { APIContext } from 'astro'
+-import { parseString } from 'set-cookie-parser'
++// Inline ESM implementation of parseString to avoid CJS `set-cookie-parser`
++// which causes "module is not defined" in Cloudflare Workers sandbox.
++function parseString(cookieString: string, options: { decodeValues?: boolean } = {}): Record<string, any> {
++	if (!cookieString || typeof cookieString !== 'string') return {}
++	const parts = cookieString.split(';').map((p) => p.trim())
++	const [nameValue, ...attrs] = parts
++	const eqIdx = nameValue.indexOf('=')
++	const result: Record<string, any> = {
++		name: eqIdx < 0 ? nameValue : nameValue.slice(0, eqIdx),
++		value: eqIdx < 0 ? '' : nameValue.slice(eqIdx + 1),
++	}
++	for (const attr of attrs) {
++		const eqPos = attr.indexOf('=')
++		const key = (eqPos < 0 ? attr : attr.slice(0, eqPos)).toLowerCase().trim()
++		const val: any = eqPos < 0 ? true : attr.slice(eqPos + 1).trim()
++		if (key === 'expires') result.expires = new Date(val)
++		else if (key === 'max-age') result.maxAge = parseInt(val, 10)
++		else if (key === 'domain') result.domain = val
++		else if (key === 'path') result.path = val
++		else if (key === 'secure') result.secure = true
++		else if (key === 'httponly') result.httpOnly = true
++		else if (key === 'samesite') result.sameSite = val
++	}
++	if (options.decodeValues !== false) {
++		try { result.value = decodeURIComponent(result.value) } catch {}
++	}
++	return result
++}
+ import authConfig from 'auth:config'
