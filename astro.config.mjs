@@ -17,7 +17,7 @@ const isDev = (process.env.NODE_ENV === "development" || process.argv.includes("
 
 export default defineConfig({
   output: "server",
-  adapter: cloudflare({ 
+  adapter: isDev ? node({ mode: "standalone" }) : cloudflare({
     platformProxy: { enabled: isDev },
     prerenderEnvironment: "node"
   }),
@@ -32,7 +32,10 @@ export default defineConfig({
     },
     assetsInclude: ['**/*.glb'],
     optimizeDeps: {
-      include: ['auth-astro'],
+      exclude: ['auth-astro', '@auth/core', '@lucide/astro'],
+    },
+    ssr: {
+      noExternal: ['auth-astro', '@auth/core', '@lucide/astro'],
     },
   },
   image: {

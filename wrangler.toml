@@ -4,7 +4,7 @@ name = "auth-web-porto"
 main = "src/worker.ts"
 account_id = "aad5dedf7e6b22b552cd6c1184a70710"
 compatibility_date = "2026-05-19"
-compatibility_flags = [ "nodejs_compat_v2" ]
+compatibility_flags = [ "nodejs_compat" ]
 
 routes = [
     { pattern = "auth.helmiari.my.id", zone_name = "helmiari.my.id", custom_domain = true, enabled = true, previews_enabled = false }
@@ -38,10 +38,12 @@ binding = "DB"
 database_name = "prod-porto-db"
 database_id = "4b4c452c-c34d-4c2c-9de8-18cdbd9b0438"
 migrations_dir = "drizzle"
+remote = true
 
 [[r2_buckets]]
 binding = "GALLERY_BUCKET"
 bucket_name = "dev-web-porto-r2"
+remote = true
 
 [vars]
 GALLERY_BUCKET_NAME = "dev-web-porto-r2"
