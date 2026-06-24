@@ -214,10 +214,36 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
 
   const displayMessages = baseMessages.filter((m) => !mockHiddenIds.includes(m.id));
 
-  // Auto-scroll ke pesan terbaru saat ada chat baru masuk
+  // 1. Scroll instan ke bawah saat pertama kali riwayat chat selesai dimuat
+  useEffect(() => {
+    if (hasLoadedHistory && scrollRef.current) {
+      const timer = setTimeout(() => {
+        scrollRef.current?.scrollIntoView({ behavior: "auto" });
+      }, 80); // Small delay to allow DOM to paint and calculate dimensions
+      return () => clearTimeout(timer);
+    }
+  }, [hasLoadedHistory]);
+
+  // 2. Scroll halus ke bawah HANYA saat ada pesan baru masuk/dikirim di bagian bawah
+  const prevCountRef = useRef(displayMessages.length);
+  const prevLastIdRef = useRef<string | null>(null);
+
   useEffect(() => {
     if (scrollRef.current) {
-      scrollRef.current.scrollIntoView({ behavior: "smooth" });
+      const currentLength = displayMessages.length;
+      const lastMessageId = currentLength > 0 ? displayMessages[currentLength - 1].id : null;
+
+      // Hanya scroll jika jumlah pesan bertambah DAN pesan terakhir di bagian bawah adalah baru
+      if (
+        currentLength > prevCountRef.current &&
+        lastMessageId !== prevLastIdRef.current &&
+        prevCountRef.current > 0
+      ) {
+        scrollRef.current.scrollIntoView({ behavior: "smooth" });
+      }
+
+      prevCountRef.current = currentLength;
+      prevLastIdRef.current = lastMessageId;
     }
   }, [displayMessages]);
 
