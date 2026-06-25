@@ -17,6 +17,35 @@ export const doMessages = sqliteTable("messages", {
   replyToContent: text("replyToContent"),
 });
 
+function censorText(text: string): string {
+  if (!text) return "";
+  const badWords = [
+    // Bahasa Indonesia
+    "anjing", "bangsat", "kontol", "memek", "pepek", "ngentot", "ngewe", "jembut", 
+    "peler", "pler", "asu", "bajingan", "bego", "tolol", "goblok", "jablay", 
+    "lonte", "lonthe", "perek", "brengsek", "pantek", "pukimak", "pecun", "kampret",
+    "cabo", "babi", "monyet", "tetek", "toket", "pentil",
+    // English
+    "fuck", "shit", "bitch", "asshole", "dick", "pussy", "cunt", "bastard", 
+    "slut", "whore", "wanker", "motherfucker", "faggot", "nigga", "nigger", 
+    "cocksucker"
+  ];
+  
+  let censored = text;
+  for (const word of badWords) {
+    const pattern = new RegExp(
+      word.split("").map(char => `${char}+`).join("[\\s\\W_]*"),
+      "gi"
+    );
+    
+    censored = censored.replace(pattern, (match) => {
+      if (match.length <= 2) return "*".repeat(match.length);
+      return match[0] + "*".repeat(match.length - 2) + match[match.length - 1];
+    });
+  }
+  return censored;
+}
+
 export class ChatLobbyDO {
   state: DurableObjectState;
   env: any;
@@ -176,6 +205,24 @@ export class ChatLobbyDO {
         
         // Pancing pengiriman daftar online terbaru ke semua orang
         this.broadcastPresence();
+
+        // Broadcast pesan sistem masuk ke semua orang
+        this.broadcast({
+          type: "message",
+          data: {
+            id: `sys-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+            userId: "system",
+            userName: "System",
+            userEmail: "",
+            userImage: "",
+            role: "system",
+            content: `${userName} joined the lobby 👋`,
+            createdAt: Date.now(),
+            replyToId: null,
+            replyToName: null,
+            replyToContent: null
+          }
+        });
       }
       else if (payload.action === "message") {
         const { id, userId, userName, userEmail, userImage, role, content, replyToId, replyToName, replyToContent } = payload;
@@ -184,6 +231,9 @@ export class ChatLobbyDO {
         const isHelmi = userEmail === "helmiarimbawa46@gmail.com";
         const finalRole = isHelmi ? "admin" : role;
 
+        // Censor/filter kata kasar
+        const censoredContent = censorText(content);
+
         const newMsg = {
           id,
           userId,
@@ -191,7 +241,7 @@ export class ChatLobbyDO {
           userEmail,
           userImage,
           role: finalRole,
-          content,
+          content: censoredContent,
           createdAt: Date.now(),
           replyToId: replyToId || null,
           replyToName: replyToName || null,
@@ -210,8 +260,9 @@ export class ChatLobbyDO {
         // Validasi pengirim pesan asli atau admin
         const [existing] = await this.db.select().from(doMessages).where(eq(doMessages.id, id)).limit(1);
         if (existing && (existing.userEmail === userEmail || userEmail === "helmiarimbawa46@gmail.com")) {
-          await this.db.update(doMessages).set({ content }).where(eq(doMessages.id, id));
-          this.broadcast({ type: "edit", data: { id, content } });
+          const censoredContent = censorText(content);
+          await this.db.update(doMessages).set({ content: censoredContent }).where(eq(doMessages.id, id));
+          this.broadcast({ type: "edit", data: { id, content: censoredContent } });
         }
       }
       else if (payload.action === "delete") {

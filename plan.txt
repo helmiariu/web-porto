@@ -241,3 +241,6 @@ jumlah dropdown profile menyesuaikan input
 
 berapa lama rekomendasi jwt kadaluarsa atau timeout? bersihkan tabel d1 yang tidak terpakai lagi dengan drizzle dan langsung push ke remote
 buatkan plan detail dan terstruktur untuk mengerjakan 3 point di atas yang akan dijalankan oleh junior programmer atau model ai yang lebih murah
+
+implementasikan fitur 2, 3, dan pesan kasar tersebut disamarkan dengan tanda bintang (Masking)
+buatkan plan rinci dan terstruktur untuk mengerjakan ini yang akan dijalankan oleh junior programmer atau model ai yang lebih murah

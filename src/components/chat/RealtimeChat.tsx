@@ -5,7 +5,7 @@ import { Textarea } from "@components/ui/textarea";
 import { Button } from "@components/ui/button";
 import { ScrollArea } from "@components/ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "@components/ui/avatar";
-import { Pin, LogIn, CheckCircle2, Send, Edit2, Trash2, CornerUpLeft, Smile, X, Loader2 } from "lucide-react";
+import { Pin, LogIn, CheckCircle2, Send, Edit2, Trash2, CornerUpLeft, Smile, X, Loader2, Volume2, VolumeX } from "lucide-react";
 
 interface RealtimeChatProps {
   isLoggedIn: boolean;
@@ -49,6 +49,18 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [stickers, setStickers] = useState<any[]>([]);
   const [loadingStickers, setLoadingStickers] = useState(false);
+  const [isMuted, setIsMuted] = useState(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("chat-mute") === "true";
+    }
+    return false;
+  });
+
+  const toggleMute = () => {
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+    localStorage.setItem("chat-mute", String(nextMuted));
+  };
 
   // Debounce sticker search input to prevent API spamming
   useEffect(() => {
@@ -366,11 +378,24 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
                 </span>
               )}
             </div>
-            {isLoggedIn && (
-              <span className="text-xs text-muted-foreground bg-muted px-2.5 py-0.5 rounded-full">
-                {isConnected ? "Connected" : "Reconnecting..."}
-              </span>
-            )}
+            <div className="flex items-center gap-3">
+              {isLoggedIn && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={toggleMute}
+                  className="h-7 w-7 text-muted-foreground hover:text-foreground cursor-pointer rounded-lg flex items-center justify-center"
+                  title={isMuted ? "Unmute" : "Mute"}
+                >
+                  {isMuted ? <VolumeX className="h-4 w-4 text-red-400" /> : <Volume2 className="h-4 w-4" />}
+                </Button>
+              )}
+              {isLoggedIn && (
+                <span className="text-xs text-muted-foreground bg-muted px-2.5 py-0.5 rounded-full">
+                  {isConnected ? "Connected" : "Reconnecting..."}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -423,6 +448,20 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
                 </div>
               ) : (
                 displayMessages.map((msg) => {
+                  if (msg.role === "system") {
+                    return (
+                      <div
+                        key={msg.id}
+                        id={`msg-${msg.id}`}
+                        className="w-full flex justify-center py-1 select-none animate-in fade-in zoom-in-95 duration-200"
+                      >
+                        <div className="text-[11px] text-muted-foreground/70 bg-muted/10 px-3 py-1 rounded-full border border-border/10 italic">
+                          {msg.content}
+                        </div>
+                      </div>
+                    );
+                  }
+
                   const isMe = isLoggedIn && currentUser && msg.userEmail === currentUser.email;
                   const isHelmi = msg.userEmail === "helmiarimbawa46@gmail.com";
 

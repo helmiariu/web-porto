@@ -22,6 +22,47 @@ export interface OnlineUser {
   onlineAt: number;
 }
 
+export const playChatSound = (type: "send" | "receive") => {
+  if (typeof window === "undefined") return;
+  const isMuted = localStorage.getItem("chat-mute") === "true";
+  if (isMuted) return;
+
+  try {
+    const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    
+    if (type === "send") {
+      // Bunyi chime meluncur ke atas
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(900, audioCtx.currentTime + 0.08);
+      
+      gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+      
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.1);
+    } else {
+      // Bunyi pop ganda lembut
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(450, audioCtx.currentTime);
+      osc.frequency.setValueAtTime(550, audioCtx.currentTime + 0.04);
+      
+      gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+      
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.12);
+    }
+  } catch (err) {
+    console.error("Audio Context playback error:", err);
+  }
+};
+
 export function useRealtimeChat(isLoggedIn: boolean, currentUser: any) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [hasMore, setHasMore] = useState(true);
@@ -115,6 +156,13 @@ export function useRealtimeChat(isLoggedIn: boolean, currentUser: any) {
           if (payload.type === "message") {
             setMessages((prev) => {
               if (prev.some((m) => m.id === payload.data.id)) return prev;
+              
+              // Putar suara jika pesan dari orang lain dan bertipe normal/sticker (bukan system)
+              const isMe = currentUser && payload.data.userEmail === currentUser.email;
+              if (!isMe && payload.data.role !== "system") {
+                playChatSound("receive");
+              }
+              
               return [...prev, payload.data];
             });
             // Bersihkan typing indicator jika user tersebut selesai mengirim pesan
@@ -225,6 +273,7 @@ export function useRealtimeChat(isLoggedIn: boolean, currentUser: any) {
     };
 
     wsRef.current.send(JSON.stringify(payload));
+    playChatSound("send");
     
     // Matikan indikator mengetik secara instan setelah mengirim
     sendTypingState(false);
