@@ -165,13 +165,10 @@ export class ChatLobbyDO {
 
       if (payload.action === "join") {
         const { userId, userName, userEmail, userImage } = payload;
-        // Pengecekan Verified Badge khusus email Helmi Ari
-        const isHelmi = userEmail === "helmiarimbawa46@gmail.com";
-        const finalName = isHelmi ? "Helmi Ari" : userName;
         
         ws.serializeAttachment({
           userId,
-          userName: finalName,
+          userName,
           userEmail,
           userImage,
           onlineAt: Date.now(),
@@ -183,15 +180,14 @@ export class ChatLobbyDO {
       else if (payload.action === "message") {
         const { id, userId, userName, userEmail, userImage, role, content, replyToId, replyToName, replyToContent } = payload;
 
-        // Pengecekan Verified Badge khusus email Helmi Ari
+        // Pengecekan role admin khusus email Helmi Ari
         const isHelmi = userEmail === "helmiarimbawa46@gmail.com";
-        const finalName = isHelmi ? "Helmi Ari" : userName;
         const finalRole = isHelmi ? "admin" : role;
 
         const newMsg = {
           id,
           userId,
-          userName: finalName,
+          userName,
           userEmail,
           userImage,
           role: finalRole,
@@ -231,12 +227,9 @@ export class ChatLobbyDO {
       else if (payload.action === "typing") {
         const { userId, userName, isTyping } = payload;
         
-        // Pengecekan Verified Badge khusus email Helmi Ari
-        const finalName = userName === "Helmi Arimbawa" ? "Helmi Ari" : userName;
-        
         this.broadcastExcept(ws, {
           type: "typing",
-          data: { userId, userName: finalName, isTyping }
+          data: { userId, userName, isTyping }
         });
       }
     } catch (e) {

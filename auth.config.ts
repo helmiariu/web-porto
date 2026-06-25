@@ -34,13 +34,45 @@ export default defineConfig({
         }),
     ],
     events: {
-        async signIn({ user }) {
+        async signIn({ user, account, profile }: any) {
             try {
+                console.log(`[AUTH SIGNIN EVENT] Provider: ${account?.provider}, Email: ${user.email}`);
+
+                // 1. Catat aktivitas masuk pengguna
                 const { logActivity } = await import("./src/lib/activity");
                 const identity = user.name || user.email || "Seseorang";
                 await logActivity("user_login", `${identity} berhasil masuk (login)`);
+
+                // 2. Sinkronisasikan nama & avatar terbaru dari provider ke database D1
+                if (db && user.email) {
+                    const { drizzle } = await import("drizzle-orm/d1");
+                    const { eq } = await import("drizzle-orm");
+                    const { users } = await import("./src/db/schema");
+
+                    let targetName = user.name;
+                    let targetImage = user.image;
+
+                    if (account?.provider === "google" && profile) {
+                        targetName = profile.name || targetName;
+                        targetImage = profile.picture || targetImage;
+                    } else if (account?.provider === "github" && profile) {
+                        targetName = profile.name || profile.login || targetName;
+                        targetImage = profile.avatar_url || targetImage;
+                    }
+
+                    const drizzleDb = drizzle(db);
+                    await drizzleDb
+                        .update(users)
+                        .set({
+                            name: targetName,
+                            image: targetImage,
+                        })
+                        .where(eq(users.email, user.email));
+
+                    console.log(`[AUTH SINKRONISASI] Sukses memperbarui profil D1 untuk: ${user.email} (Nama: ${targetName}, Avatar: ${targetImage})`);
+                }
             } catch (e) {
-                console.error("Gagal mencatat log signIn:", e);
+                console.error("Gagal mencatat log signIn atau update profile:", e);
             }
         }
     },
