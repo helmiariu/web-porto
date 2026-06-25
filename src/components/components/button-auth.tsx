@@ -10,15 +10,17 @@ interface UserSession {
 
 interface SidebarAuthProps {
     user: UserSession | null
+    currentPath?: string
 }
 
-export function SidebarAuth({ user }: SidebarAuthProps) {
+export function SidebarAuth({ user, currentPath = "/" }: SidebarAuthProps) {
     const [isOpen, setIsOpen] = useState(false)
 
     // KONDISI 1: JIKA USER BELUM LOGIN (Menggunakan desain aslimu)
     if (!user) {
+        const loginUrl = `/auth?callbackUrl=${encodeURIComponent(currentPath)}`
         return (
-            <a href="/auth" className="group block outline-none hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 w-full">
+            <a href={loginUrl} className="group block outline-none hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 w-full">
                 <div className="flex flex-col rounded-2xl border border-border bg-background p-1 shadow-sm w-full group-hover:border-zinc-400 dark:group-hover:border-zinc-700 transition-colors duration-200">
                     <div className="flex w-full items-center justify-between gap-4 p-3 pb-3 border-border/60">
                         <div className="flex flex-col text-left">

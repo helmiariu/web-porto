@@ -232,3 +232,12 @@ bisa menggunakan ekosistem serverless seperti Cloudflare Workers dipadukan denga
 1. Sistem Caching: Ubah alur agar client tidak langsung menembak API GIPHY. Buat proxy middleware di worker. Saat seorang pengunjung mencari keyword (misalnya "kucing"), simpan response JSON-nya di dalam D1/KV. Ketika ada pengunjung lain di chat room yang juga mencari "kucing", sistem akan menyajikan data dari database/cache kamu sendiri tanpa menyentuh sisa kuota GIPHY sama sekali.
 2. Pre-fetched Trending Feed: Biasanya, sebelum pengguna mengetik pencarian, antarmuka GIF akan menampilkan daftar trending terbaru. Alih-alih melakukan fetch setiap kali antarmuka dibuka, buat cron job yang mengambil endpoint trending satu kali saja setiap jam. Response-nya disimpan sebagai file statis atau di R2, sehingga ribuan pengunjung bisa membuka menu GIF tanpa menambah beban API GIPHY.
 3. Debounce Input: Pastikan kolom pencarian chat room memiliki fitur debounce (misalnya jeda 500ms). Ini mencegah sistem menembak API di setiap ketikan huruf (mencegah "H", "Ha", "Hal", "Halo" terhitung sebagai 4 request terpisah).
+
+open diskusi dulu
+1. bagaimana membedakan pengguna login dari google atau dari github dengan email yang sama apakah bisa?
+2. bagaimana kalau pengguna login dari halaman chat di tombol sign in to use realtime chats, ketika sudah berhasil login di lempar ke halaman semula saat sebelum login, jadi misal pengguna saat di halaman my ai login lewat tombol button-auth.tsx di sidebar setelah berhasil login maka dilembar ke my ai lagi, begitu juga dari halaman lain
+3. kenapa saat pengunjung melihat halaman chat avatar akun admin ada tanda online terus?
+jumlah dropdown profile menyesuaikan input
+
+berapa lama rekomendasi jwt kadaluarsa atau timeout? bersihkan tabel d1 yang tidak terpakai lagi dengan drizzle dan langsung push ke remote
+buatkan plan detail dan terstruktur untuk mengerjakan 3 point di atas yang akan dijalankan oleh junior programmer atau model ai yang lebih murah

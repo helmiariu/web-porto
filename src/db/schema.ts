@@ -30,14 +30,7 @@ export const accounts = sqliteTable("accounts", {
   oauth_token: text("oauth_token"),
 });
 
-export const sessions = sqliteTable("sessions", {
-  id: text("id").primaryKey(),
-  sessionToken: text("sessionToken").unique().notNull(),
-  userId: text("userId")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  expires: integer("expires", { mode: "timestamp" }).notNull(),
-});
+
 
 export const verificationTokens = sqliteTable("verification_tokens", {
   identifier: text("identifier").notNull(),

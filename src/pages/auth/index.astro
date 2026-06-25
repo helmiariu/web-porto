@@ -8,9 +8,11 @@ import "@styles/global.css";
 import { getSession } from "auth-astro/server";
 export const prerender = false;
 
+const callbackUrl = Astro.url.searchParams.get("callbackUrl") || "/";
+
 const session = await getSession(Astro.request);
 if (session) {
-    return Astro.redirect("/");
+    return Astro.redirect(callbackUrl);
 }
 ---
 
@@ -45,7 +47,7 @@ if (session) {
         <!-- Kontainer ini akan mengambil full tinggi layar (min-h-screen) 
          dan menengahkan form di tengah-tengah secara vertikal & horizontal -->
         <main class="flex min-h-screen items-center justify-center p-4">
-            <LoginForm client:load />
+            <LoginForm client:load callbackUrl={callbackUrl} />
         </main>
     </body>
 </html>

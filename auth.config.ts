@@ -17,6 +17,10 @@ try {
 
 export default defineConfig({
     adapter: db ? D1Adapter(db) : undefined,
+    session: {
+        strategy: "jwt",
+        maxAge: 30 * 24 * 60 * 60, // 30 hari
+    },
     providers: [
         GitHub({
             clientId: cfEnv.GITHUB_CLIENT_ID || import.meta.env.GITHUB_CLIENT_ID,
@@ -38,6 +42,20 @@ export default defineConfig({
             } catch (e) {
                 console.error("Gagal mencatat log signIn:", e);
             }
+        }
+    },
+    callbacks: {
+        async jwt({ token, account }) {
+            if (account) {
+                token.provider = account.provider; // "google" atau "github"
+            }
+            return token;
+        },
+        async session({ session, token }: any) {
+            if (session?.user) {
+                session.user.provider = token.provider;
+            }
+            return session;
         }
     },
     secret: cfEnv.AUTH_SECRET || import.meta.env.AUTH_SECRET,

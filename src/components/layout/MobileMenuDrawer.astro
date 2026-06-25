@@ -58,7 +58,7 @@ if (session?.user) {
         </div>
       </div>
     </AvatarDropdown>
-    <SidebarAuth client:load user={currentUser} />
+    <SidebarAuth client:load user={currentUser} currentPath={Astro.url.pathname} />
 
     <div class="mt-3 space-y-3">
       {

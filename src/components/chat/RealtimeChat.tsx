@@ -435,7 +435,9 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
                   // Presence checking
                   const isUserOnline = isLoggedIn
                     ? onlineUsers.some((u) => u.userEmail === msg.userEmail)
-                    : (msg.userEmail === "helmiarimbawa46@gmail.com" || msg.userEmail === "alice@example.com" || msg.userEmail === mockEmail);
+                    : (FORCE_SHOW_INPUT_FOR_DEV
+                      ? (msg.userEmail === "helmiarimbawa46@gmail.com" || msg.userEmail === "alice@example.com" || msg.userEmail === mockEmail)
+                      : false);
 
                   const isSticker = msg.content.startsWith("[Sticker] ");
                   const stickerUrl = isSticker ? msg.content.replace("[Sticker] ", "") : "";
@@ -715,7 +717,9 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
       {!isLoggedIn && (
         <div className="flex justify-center">
           <Button
-            onClick={() => { window.location.href = "/auth"; }}
+            onClick={() => {
+              window.location.href = `/auth?callbackUrl=${encodeURIComponent(window.location.pathname)}`;
+            }}
             variant="default"
             size="default"
             className="rounded-xl flex items-center gap-2 cursor-pointer"

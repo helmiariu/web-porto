@@ -11,8 +11,9 @@ import { signIn } from "auth-astro/client"
 
 export function LoginForm({
   className,
+  callbackUrl = "/",
   ...props
-}: React.ComponentProps<"div">) {
+}: React.ComponentProps<"div"> & { callbackUrl?: string }) {
   return (
     <div className={cn("flex flex-col gap-6 w-full max-w-sm mx-auto", className)} {...props}>
       <Card className="border-border/60 shadow-sm">
@@ -30,7 +31,7 @@ export function LoginForm({
             <Button
               variant="outline"
               type="button"
-              onClick={() => signIn("google", { callbackUrl: "/" })}
+              onClick={() => signIn("google", { callbackUrl })}
               className="w-full flex items-center justify-center gap-2 h-11 transition-colors cursor-pointer"
             >
               <svg className="h-5 w-5" viewBox="0 0 488 512">
@@ -43,7 +44,7 @@ export function LoginForm({
             <Button
               variant="outline"
               type="button"
-              onClick={() => signIn("github", { callbackUrl: "/" })}
+              onClick={() => signIn("github", { callbackUrl })}
               className="w-full flex items-center justify-center gap-2 h-11 transition-colors cursor-pointer"
             >
               <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
