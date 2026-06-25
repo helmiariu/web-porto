@@ -50,6 +50,7 @@ export class ChatLobbyDO {
   state: DurableObjectState;
   env: any;
   db: ReturnType<typeof drizzle>;
+  rateLimits = new Map<string, number[]>();
 
   constructor(state: DurableObjectState, env: any) {
     this.state = state;
@@ -227,6 +228,26 @@ export class ChatLobbyDO {
       else if (payload.action === "message") {
         const { id, userId, userName, userEmail, userImage, role, content, replyToId, replyToName, replyToContent } = payload;
 
+        // Rate limiting: maks 5 pesan per 10 detik per email
+        const now = Date.now();
+        const windowMs = 10 * 1000;
+        const maxMessages = 5;
+        const userMsgs = this.rateLimits.get(userEmail) || [];
+        const activeTimestamps = userMsgs.filter((t) => now - t < windowMs);
+
+        if (activeTimestamps.length >= maxMessages) {
+          ws.send(
+            JSON.stringify({
+              type: "error",
+              message: "Kamu mengirim pesan terlalu cepat. Silakan tunggu beberapa detik.",
+            })
+          );
+          return;
+        }
+
+        activeTimestamps.push(now);
+        this.rateLimits.set(userEmail, activeTimestamps);
+
         // Pengecekan role admin khusus email Helmi Ari
         const isHelmi = userEmail === "helmiarimbawa46@gmail.com";
         const finalRole = isHelmi ? "admin" : role;
@@ -256,6 +277,26 @@ export class ChatLobbyDO {
       }
       else if (payload.action === "edit") {
         const { id, content, userEmail } = payload;
+
+        // Rate limiting untuk edit: maks 5 edit per 10 detik
+        const now = Date.now();
+        const windowMs = 10 * 1000;
+        const maxEdits = 5;
+        const userEdits = this.rateLimits.get(userEmail + "_edit") || [];
+        const activeEdits = userEdits.filter((t) => now - t < windowMs);
+
+        if (activeEdits.length >= maxEdits) {
+          ws.send(
+            JSON.stringify({
+              type: "error",
+              message: "Kamu mengedit pesan terlalu cepat. Silakan tunggu beberapa detik.",
+            })
+          );
+          return;
+        }
+
+        activeEdits.push(now);
+        this.rateLimits.set(userEmail + "_edit", activeEdits);
 
         // Validasi pengirim pesan asli atau admin
         const [existing] = await this.db.select().from(doMessages).where(eq(doMessages.id, id)).limit(1);

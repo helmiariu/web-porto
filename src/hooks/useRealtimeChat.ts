@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import { toast } from "sonner";
 
 export interface ChatMessage {
   id: string;
@@ -210,6 +211,9 @@ export function useRealtimeChat(isLoggedIn: boolean, currentUser: any) {
                 clearTimeout(typingTimeoutRef.current[userId]);
               }
             }
+          }
+          else if (payload.type === "error") {
+            toast.error(payload.message);
           }
         } catch (e) {
           console.error("Gagal mengurai pesan WebSocket:", e);

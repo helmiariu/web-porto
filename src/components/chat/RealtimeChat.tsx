@@ -6,6 +6,7 @@ import { Button } from "@components/ui/button";
 import { ScrollArea } from "@components/ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "@components/ui/avatar";
 import { Pin, LogIn, CheckCircle2, Send, Edit2, Trash2, CornerUpLeft, Smile, X, Loader2, Volume2, VolumeX } from "lucide-react";
+import { Toaster } from "@/components/ui/sonner";
 
 interface RealtimeChatProps {
   isLoggedIn: boolean;
@@ -364,7 +365,11 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
   return (
     <div className="flex flex-col gap-4 w-full">
       {/* Chat Container */}
-      <div className="relative flex flex-col h-[calc(100vh-170px)] bg-card border border-border/40 rounded-xl overflow-hidden shadow-lg transition-all duration-300">
+      <div className={`relative flex flex-col ${
+        isLoggedIn 
+          ? "h-[calc(100dvh-130px)] md:h-[calc(100dvh-170px)]" 
+          : "h-[calc(100dvh-200px)] md:h-[calc(100dvh-170px)]"
+      } bg-card border border-border/40 rounded-xl overflow-hidden shadow-lg transition-all duration-300`}>
         {/* 1. Header */}
         <div className="p-2 border-b border-border/40 bg-muted flex flex-col gap-2">
           <div className="flex items-center pl-5 justify-between">
@@ -754,7 +759,7 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
 
       {/* 4. Separate Sign In Button */}
       {!isLoggedIn && (
-        <div className="flex justify-center">
+        <div className="flex justify-center mt-2.5">
           <Button
             onClick={() => {
               window.location.href = `/auth?callbackUrl=${encodeURIComponent(window.location.pathname)}`;
@@ -768,6 +773,7 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
           </Button>
         </div>
       )}
+      <Toaster />
     </div>
   );
 }

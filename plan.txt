@@ -244,3 +244,15 @@ buatkan plan detail dan terstruktur untuk mengerjakan 3 point di atas yang akan 
 
 implementasikan fitur 2, 3, dan pesan kasar tersebut disamarkan dengan tanda bintang (Masking)
 buatkan plan rinci dan terstruktur untuk mengerjakan ini yang akan dijalankan oleh junior programmer atau model ai yang lebih murah
+
+
+sip, sekarang 
+1. bagaimana tampilan chat saat tampilan di mode hp bagian atas melewati layar sehingga head terpotong, juga supaya otomatis mengecil dan membesar bagian atas juga bawah saat browser memunculkan search bar atau broupbar seperti di chrome mobile yang otomatis terbuka tertutup, juga menyesuaikan ketika tombol sign in masih ada atau sudah digantikan dengan input form setelah login
+2. bagaimana menangani dan mengamankan kalau kalau ada orang iseng login dan input form langsung di bom bardir dengan program yang mengirim pesan dalam jumlah sangat besar
+buatkan plan rinci dan terstruktur untuk mengerjakan ini yang akan dijalankan oleh junior programmer atau model ai yang lebih murah
+
+
+sedikit penyesuaian, 
+1. posisi sooner saat limit ada dibalik bottom nav mungkin bisa di pindah lebih ke atas atau pindah ke atas di tempat head, mana menurut anda yang terbaik?
+2. pada tampilan hp tombol reply, edit, dan hapus apakah sebaiknya langsung ditampilkan karena tidak ada hover
+3. analisa kenapa saat pertama halaman chat dibuka di hp, head masih melewati search bar tapi saat discroll down baru mengikuti tinggi browser hp baik saat search bar menutup atau membuka
