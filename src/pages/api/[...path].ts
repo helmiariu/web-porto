@@ -70,6 +70,22 @@ app.get("/get-email", async (c) => {
   return c.json({ email });
 });
 
+// Endpoint Preview Template Email (Hanya aktif di Mode Development / Local)
+app.get("/dev/preview-email", (c) => {
+  const isLocal = import.meta.env.DEV || getCfEnv()?.IS_LOCAL === "true" || c.req.header("host")?.includes("localhost") || c.req.header("host")?.includes("127.0.0.1");
+  if (!isLocal) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
+  // Merender template auto-reply untuk pratinjau di browser
+  const previewHtml = getAutoReplyHtml(
+    "John Doe",
+    "Halo Helmi, saya sangat tertarik dengan karya 3D dan portofolio Anda. Apakah kita bisa mendiskusikan peluang kolaborasi?"
+  );
+
+  return c.html(previewHtml);
+});
+
 // Schema validasi untuk send-email
 const sendEmailSchema = z.object({
   email: z.string().email(),
