@@ -256,3 +256,5 @@ sedikit penyesuaian,
 1. posisi sooner saat limit ada dibalik bottom nav mungkin bisa di pindah lebih ke atas atau pindah ke atas di tempat head, mana menurut anda yang terbaik?
 2. pada tampilan hp tombol reply, edit, dan hapus apakah sebaiknya langsung ditampilkan karena tidak ada hover
 3. analisa kenapa saat pertama halaman chat dibuka di hp, head masih melewati search bar tapi saat discroll down baru mengikuti tinggi browser hp baik saat search bar menutup atau membuka
+
+

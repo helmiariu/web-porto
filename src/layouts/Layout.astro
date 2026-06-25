@@ -16,7 +16,7 @@ const { title, fullHeight = false } = Astro.props;
 import { ClientRouter } from "astro:transitions";
 ---
 
-<html lang="id">
+<html lang="id" class={fullHeight ? "h-[100dvh] overflow-hidden" : ""}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -72,7 +72,7 @@ import { ClientRouter } from "astro:transitions";
   </head>
 
   <body
-    class={`antialiased bg-background text-foreground min-h-screen ${fullHeight ? "h-[100dvh] overflow-hidden" : ""}`}
+    class={`antialiased bg-background text-foreground ${fullHeight ? "h-[100dvh] overflow-hidden" : "min-h-screen"}`}
   >
     <div class="prose dark:prose-invert hidden"></div>
     <TopProgressBar />

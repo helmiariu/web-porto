@@ -363,13 +363,9 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
   };
 
   return (
-    <div className="flex flex-col gap-4 w-full">
+    <div className="flex flex-col gap-4 sm:pb-14 w-full flex-1 min-h-0">
       {/* Chat Container */}
-      <div className={`relative flex flex-col ${
-        isLoggedIn 
-          ? "h-[calc(100dvh-130px)] md:h-[calc(100dvh-170px)]" 
-          : "h-[calc(100dvh-200px)] md:h-[calc(100dvh-170px)]"
-      } bg-card border border-border/40 rounded-xl overflow-hidden shadow-lg transition-all duration-300`}>
+      <div className="relative flex flex-col flex-1 min-h-0 bg-card border border-border/40 rounded-xl overflow-hidden shadow-lg transition-all duration-300">
         {/* 1. Header */}
         <div className="p-2 border-b border-border/40 bg-muted flex flex-col gap-2">
           <div className="flex items-center pl-5 justify-between">
@@ -407,7 +403,7 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
         {/* 2. Chat Feed Wrapper */}
         <div className="relative flex-1 min-h-0 flex flex-col">
           {/* Floating Pinned Message */}
-          <div className="absolute top-4 left-4 right-4 z-10 flex items-start gap-2.5 bg-background/80 backdrop-blur-md border border-border/90 rounded-2xl p-2.5 shadow-md text-xs md:text-sm text-muted-foreground transition-all duration-300">
+          <div className="absolute top-4 left-4 right-4 z-20 flex items-start gap-2.5 bg-background/80 backdrop-blur-md border border-border/90 rounded-2xl p-2.5 shadow-md text-xs md:text-sm text-muted-foreground transition-all duration-300">
             <Pin className="h-3.5 w-3.5 text-sky-400 shrink-0 mt-0.5 rotate-45" />
             <div className="flex-1">
               <p className="font-bold text-[9px] md:text-[10px] text-sky-500 uppercase tracking-widest mb-0.5">Pinned Message</p>
@@ -584,43 +580,45 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
                           </div>
 
                           {/* Action Toolbar placed side-by-side */}
-                          <div
-                            className="opacity-0 group-hover/bubble:opacity-100 transition-opacity duration-150 flex items-center gap-0.5 bg-background border border-border/60 rounded-xl p-0.5 shadow-sm shrink-0 select-none z-10"
-                          >
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              title="Reply"
-                              className="h-6 w-6 rounded-lg text-muted-foreground hover:text-foreground cursor-pointer"
-                              onClick={() => setReplyTo({ id: msg.id, userName: msg.userName, content: msg.content })}
+                          {isLoggedIn && (
+                            <div
+                              className="opacity-100 md:opacity-0 md:group-hover/bubble:opacity-100 transition-opacity duration-150 flex items-center gap-0.5 bg-background border border-border/60 rounded-xl p-0.5 shadow-sm shrink-0 select-none z-10"
                             >
-                              <CornerUpLeft className="h-3 w-3" />
-                            </Button>
-                            {(isMe || (isLoggedIn && currentUser?.email === "helmiarimbawa46@gmail.com")) && (
-                              <>
-                                {!isSticker && (
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                title="Reply"
+                                className="h-6 w-6 rounded-lg text-muted-foreground hover:text-foreground cursor-pointer"
+                                onClick={() => setReplyTo({ id: msg.id, userName: msg.userName, content: msg.content })}
+                              >
+                                <CornerUpLeft className="h-3 w-3" />
+                              </Button>
+                              {(isMe || (isLoggedIn && currentUser?.email === "helmiarimbawa46@gmail.com")) && (
+                                <>
+                                  {!isSticker && (
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      title="Edit"
+                                      className="h-6 w-6 rounded-lg text-muted-foreground hover:text-foreground cursor-pointer"
+                                      onClick={() => startEdit(msg)}
+                                    >
+                                      <Edit2 className="h-3 w-3" />
+                                    </Button>
+                                  )}
                                   <Button
                                     variant="ghost"
                                     size="icon"
-                                    title="Edit"
-                                    className="h-6 w-6 rounded-lg text-muted-foreground hover:text-foreground cursor-pointer"
-                                    onClick={() => startEdit(msg)}
+                                    title="Delete"
+                                    className="h-6 w-6 rounded-lg text-red-400 hover:text-red-600 hover:bg-red-500/10 cursor-pointer"
+                                    onClick={() => handleDelete(msg.id)}
                                   >
-                                    <Edit2 className="h-3 w-3" />
+                                    <Trash2 className="h-3 w-3" />
                                   </Button>
-                                )}
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  title="Delete"
-                                  className="h-6 w-6 rounded-lg text-red-400 hover:text-red-600 hover:bg-red-500/10 cursor-pointer"
-                                  onClick={() => handleDelete(msg.id)}
-                                >
-                                  <Trash2 className="h-3 w-3" />
-                                </Button>
-                              </>
-                            )}
-                          </div>
+                                </>
+                              )}
+                            </div>
+                          )}
                         </div>
                         {/* Timestamp */}
                         <div className={`text-[11px] text-muted-foreground mt-0.5 ${isRightSide ? "text-right" : "text-left"}`}>
@@ -773,7 +771,7 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
           </Button>
         </div>
       )}
-      <Toaster />
+      <Toaster position="top-center" />
     </div>
   );
 }
