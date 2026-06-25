@@ -47,6 +47,8 @@ remote = true
 
 [vars]
 GALLERY_BUCKET_NAME = "dev-web-porto-r2"
+PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAADqwbcbB7pMxinXu"
+RESEND_TO_EMAIL = "helmiarimbawa46@gmail.com"
 
 [durable_objects]
 bindings = [
