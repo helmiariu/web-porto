@@ -3,6 +3,8 @@ import { getKV, getCfEnv, getDB } from "@/lib/cloudflare";
 import { Resend } from "resend";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
+import { getAdminNotificationHtml, getAutoReplyHtml } from "@/lib/email/templates";
+
 
 export const app = new Hono().basePath("/api");
 
@@ -106,25 +108,40 @@ app.post("/send-email", zValidator("json", sendEmailSchema), async (c) => {
   }
 
   const resend = new Resend(resendApiKey);
-  const { data, error } = await resend.emails.send({
-    from: "Contact Form <onboarding@resend.dev>",
-    to: toEmail,
-    subject: `New Portfolio Message from ${name}`,
-    replyTo: email,
-    html: `
-      <h3>New Contact Form Submission</h3>
-      <p><strong>Name:</strong> ${name}</p>
-      <p><strong>Email:</strong> ${email}</p>
-      <p><strong>Message:</strong></p>
-      <p style="white-space: pre-wrap;">${message}</p>
-    `,
-  });
+  
+  // Alamat pengirim profesional menggunakan domain kustom terverifikasi
+  const fromEmail = "Helmi Arimbawa <hello@helmiari.my.id>";
 
-  if (error) {
-    return c.json({ error: error.message }, 500);
+  try {
+    // Kirim notifikasi admin dan auto-reply secara paralel
+    const [adminMail, autoReplyMail] = await Promise.all([
+      resend.emails.send({
+        from: fromEmail,
+        to: toEmail,
+        subject: `New Portfolio Message from ${name}`,
+        replyTo: email,
+        html: getAdminNotificationHtml(name, email, message),
+      }),
+      resend.emails.send({
+        from: fromEmail,
+        to: email, // Kirim ke pengirim pesan asli
+        subject: `Terima kasih telah menghubungi saya, ${name}!`,
+        html: getAutoReplyHtml(name, message),
+      })
+    ]);
+
+    if (adminMail.error) {
+      throw new Error(adminMail.error.message);
+    }
+
+    if (autoReplyMail.error) {
+      console.error("Gagal mengirim email auto-reply:", autoReplyMail.error.message);
+    }
+
+    return c.json({ success: true, message: "Email sent successfully", data: adminMail.data });
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
   }
-
-  return c.json({ success: true, message: "Email sent successfully", data });
 });
 
 import { drizzle } from "drizzle-orm/d1";
