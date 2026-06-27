@@ -1,26 +1,24 @@
 ---
 // src/components/home/FeaturedSection.astro
 import {
-  LayoutGrid,
   User,
-  Cpu,
-  Award,
-  MessageCircleCode,
   Briefcase,
+  Bot,
+  MessageCircle,
+  Rotate3d,
+  Rss,
 } from "@lucide/astro";
 ---
 
 <section class="w-full py-0 text-foreground antialiased">
   {/* Header Section */}
   <div class="flex flex-col gap-2 mb-8">
-    <div class="flex items-center gap-2">
-      <LayoutGrid class="w-6 h-6 text-primary" />
-      <h2
-        class="text-2xl font-bold tracking-tight text-foreground relative after:block after:w-12 after:h-[3px] after:bg-primary after:mt-1 after:rounded-full"
-      >
-        Featured Sections
-      </h2>
-    </div>
+    <h2
+      class="scroll-m-20 text-xl font-bold tracking-tight sm:text-3xl text-foreground"
+    >
+      Featured Sections
+    </h2>
+
     <p class="text-xs sm:text-sm text-muted-foreground">
       Explore everything I've crafted, contributed, and accomplished.
     </p>
@@ -32,7 +30,7 @@ import {
     <a
       href="/project"
       data-astro-reload
-      class="group relative md:col-span-2 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[220px]"
+      class="group relative md:col-span-2 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 sm:bg-card/60 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[220px]"
     >
       <div class="flex flex-col gap-4">
         <div
@@ -66,7 +64,7 @@ import {
     <a
       href="/cv/id"
       target="_blank"
-      class="group relative md:col-span-1 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[220px]"
+      class="group relative md:col-span-1 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 sm:bg-card/60 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[220px]"
     >
       <div class="flex flex-col gap-4">
         <div
@@ -103,16 +101,16 @@ import {
       </div>
     </a>
 
-    {/* Card 3: Skills & Tools */}
+    {/* Card 3: Blog */}
     <a
-      href="/tools"
-      class="group relative md:col-span-1 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[220px]"
+      href="/blog"
+      class="group relative md:col-span-1 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 sm:bg-card/60 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[220px]"
     >
       <div class="flex flex-col gap-4">
         <div
           class="w-10 h-10 rounded-lg bg-secondary/50 flex items-center justify-center border border-border group-hover:scale-105 transition-transform duration-300"
         >
-          <Cpu
+          <Rss
             class="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors"
           />
         </div>
@@ -120,38 +118,42 @@ import {
           <h3
             class="text-lg font-bold text-foreground group-hover:text-primary transition-colors"
           >
-            Skills & Tools
+            Blog
           </h3>
           <p class="text-xs text-muted-foreground leading-relaxed">
-            The languages, frameworks, and technologies I use to build.
+            Articles, tutorials, and insights on web development and tech.
           </p>
         </div>
       </div>
 
-      {/* Decorative Grid items pattern */}
+      {/* Decorative Blog card/article layout */}
       <div
-        class="absolute bottom-3 right-3 grid grid-cols-3 gap-1 opacity-20 dark:opacity-40 group-hover:scale-105 transition-transform duration-300"
+        class="absolute bottom-4 right-4 w-20 h-16 opacity-25 dark:opacity-40 flex flex-col gap-2 pointer-events-none select-none group-hover:scale-105 group-hover:translate-x-[-2px] group-hover:translate-y-[-2px] transition-all duration-300"
       >
-        <div class="w-4 h-4 rounded-sm bg-muted-foreground/30"></div>
-        <div class="w-4 h-4 rounded-sm bg-primary/40"></div>
-        <div class="w-4 h-4 rounded-sm bg-muted-foreground/30"></div>
-        <div class="w-4 h-4 rounded-sm bg-muted-foreground/30"></div>
-        <div class="w-4 h-4 rounded-sm bg-muted-foreground/30"></div>
-        <div class="w-4 h-4 rounded-sm bg-primary/40"></div>
+        <div
+          class="border border-border/80 bg-card rounded-lg p-2.5 flex flex-col gap-2 shadow-xs"
+        >
+          <div class="flex gap-1.5 items-center">
+            <div class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse">
+            </div>
+            <div class="h-1.5 w-8 bg-muted-foreground/40 rounded-xs"></div>
+          </div>
+          <div class="h-1 w-full bg-muted-foreground/30 rounded-xs"></div>
+          <div class="h-1 w-4/5 bg-muted-foreground/20 rounded-xs"></div>
+        </div>
       </div>
     </a>
 
-    {/* Card 4: Achievements */}
+    {/* Card 4: My AI */}
     <a
-      href="/cv/id"
-      target="_blank"
-      class="group relative md:col-span-1 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[260px] overflow-hidden"
+      href="/myAI"
+      class="group relative md:col-span-1 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 sm:bg-card/60 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[260px] overflow-hidden"
     >
       <div class="flex flex-col gap-4">
         <div
           class="w-10 h-10 rounded-lg bg-secondary/50 flex items-center justify-center border border-border group-hover:scale-105 transition-transform duration-300"
         >
-          <Award
+          <Bot
             class="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors"
           />
         </div>
@@ -159,79 +161,146 @@ import {
           <h3
             class="text-lg font-bold text-foreground group-hover:text-primary transition-colors"
           >
-            Achievements
+            My AI
           </h3>
           <p class="text-xs text-muted-foreground leading-relaxed">
-            Milestones from programs, projects, and communities.
+            A personal AI built on my knowledge, experience, and thinking.
           </p>
         </div>
       </div>
 
-      {/* Visual CSS Folder & Overlapping Milestone Cards */}
+      {/* Neural network visual */}
       <div
-        class="relative w-full h-24 mt-2 flex justify-center items-end select-none pointer-events-none"
+        class="relative w-full h-24 mt-2 flex justify-center items-center select-none pointer-events-none opacity-40 group-hover:opacity-70 transition-opacity duration-500"
       >
-        {/* Milestone Cards */}
-        <div
-          class="w-12 h-16 bg-card border border-border rounded-md shadow-md absolute z-10 transform -rotate-[15deg] -translate-x-6 translate-y-2 group-hover:-rotate-[25deg] group-hover:-translate-x-8 transition-transform duration-500"
+        <svg
+          width="140"
+          height="80"
+          viewBox="0 0 140 80"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
         >
-          <div class="w-full h-2 bg-zinc-700/50 rounded-t-sm"></div>
-          <div class="p-1 space-y-1">
-            <div class="w-6 h-1 bg-muted rounded-full"></div>
-            <div class="w-8 h-1 bg-muted rounded-full"></div>
-          </div>
-        </div>
-        <div
-          class="w-12 h-16 bg-card border border-border rounded-md shadow-lg absolute z-15 transform -translate-y-1 group-hover:-translate-y-3 transition-transform duration-500 flex flex-col justify-between"
-        >
-          <div class="w-full h-2 bg-yellow-500/50 rounded-t-sm"></div>
-          <div class="p-1 space-y-1 flex-1">
-            <div class="w-8 h-1 bg-muted rounded-full"></div>
-            <div class="w-5 h-1 bg-muted rounded-full"></div>
-          </div>
-          <div class="flex justify-end p-0.5">
-            <div class="w-2 h-2 rounded-full bg-yellow-500"></div>
-          </div>
-        </div>
-        <div
-          class="w-12 h-16 bg-card border border-border rounded-md shadow-md absolute z-10 transform rotate-[15deg] translate-x-6 translate-y-2 group-hover:rotate-[25deg] group-hover:translate-x-8 transition-transform duration-500"
-        >
-          <div class="w-full h-2 bg-zinc-700/50 rounded-t-sm"></div>
-          <div class="p-1 space-y-1">
-            <div class="w-8 h-1 bg-muted rounded-full"></div>
-            <div class="w-6 h-1 bg-muted rounded-full"></div>
-          </div>
-        </div>
-
-        {/* Yellow Folder shape wrapper */}
-        <div
-          class="w-28 h-10 bg-amber-500 dark:bg-amber-600 rounded-lg absolute bottom-0 z-20 shadow-[0_-4px_10px_rgba(245,158,11,0.15)] transform translate-y-1 flex items-center justify-center border border-amber-400/30"
-        >
-          <div class="w-1/3 h-1 bg-amber-400/50 rounded-full"></div>
-        </div>
+          {/* Connecting lines */}
+          <line
+            x1="20"
+            y1="20"
+            x2="60"
+            y2="10"
+            stroke="currentColor"
+            stroke-width="0.8"
+            stroke-opacity="0.4"></line>
+          <line
+            x1="20"
+            y1="20"
+            x2="60"
+            y2="40"
+            stroke="currentColor"
+            stroke-width="0.8"
+            stroke-opacity="0.4"></line>
+          <line
+            x1="20"
+            y1="60"
+            x2="60"
+            y2="40"
+            stroke="currentColor"
+            stroke-width="0.8"
+            stroke-opacity="0.4"></line>
+          <line
+            x1="20"
+            y1="60"
+            x2="60"
+            y2="70"
+            stroke="currentColor"
+            stroke-width="0.8"
+            stroke-opacity="0.4"></line>
+          <line
+            x1="60"
+            y1="10"
+            x2="100"
+            y2="25"
+            stroke="currentColor"
+            stroke-width="0.8"
+            stroke-opacity="0.4"></line>
+          <line
+            x1="60"
+            y1="40"
+            x2="100"
+            y2="25"
+            stroke="currentColor"
+            stroke-width="0.8"
+            stroke-opacity="0.4"></line>
+          <line
+            x1="60"
+            y1="40"
+            x2="100"
+            y2="55"
+            stroke="currentColor"
+            stroke-width="0.8"
+            stroke-opacity="0.4"></line>
+          <line
+            x1="60"
+            y1="70"
+            x2="100"
+            y2="55"
+            stroke="currentColor"
+            stroke-width="0.8"
+            stroke-opacity="0.4"></line>
+          <line
+            x1="100"
+            y1="25"
+            x2="130"
+            y2="40"
+            stroke="currentColor"
+            stroke-width="0.8"
+            stroke-opacity="0.4"></line>
+          <line
+            x1="100"
+            y1="55"
+            x2="130"
+            y2="40"
+            stroke="currentColor"
+            stroke-width="0.8"
+            stroke-opacity="0.4"></line>
+          {/* Input nodes */}
+          <circle cx="20" cy="20" r="4" fill="currentColor" fill-opacity="0.5"
+          ></circle>
+          <circle cx="20" cy="60" r="4" fill="currentColor" fill-opacity="0.5"
+          ></circle>
+          {/* Hidden layer nodes */}
+          <circle cx="60" cy="10" r="4" fill="currentColor" fill-opacity="0.6"
+          ></circle>
+          <circle cx="60" cy="40" r="5" fill="currentColor" fill-opacity="0.9"
+          ></circle>
+          <circle cx="60" cy="70" r="4" fill="currentColor" fill-opacity="0.6"
+          ></circle>
+          {/* Hidden layer 2 */}
+          <circle cx="100" cy="25" r="4" fill="currentColor" fill-opacity="0.7"
+          ></circle>
+          <circle cx="100" cy="55" r="4" fill="currentColor" fill-opacity="0.7"
+          ></circle>
+          {/* Output node — highlighted */}
+          <circle cx="130" cy="40" r="5" fill="currentColor" fill-opacity="1"
+          ></circle>
+          <circle cx="130" cy="40" r="9" fill="currentColor" fill-opacity="0.12"
+          ></circle>
+        </svg>
       </div>
     </a>
 
     {/* Card 5: Chat Room */}
     <a
       href="/chat"
-      class="group relative md:col-span-1 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[260px] overflow-hidden"
+      class="group relative md:col-span-1 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 sm:bg-card/60 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[260px] overflow-hidden"
     >
       <div class="flex flex-col gap-4">
         <div class="flex items-center justify-between">
           <div
             class="w-10 h-10 rounded-lg bg-secondary/50 flex items-center justify-center border border-border group-hover:scale-105 transition-transform duration-300"
           >
-            <MessageCircleCode
+            <MessageCircle
               class="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors"
             />
           </div>
-          {/* Badge Under Development */}
-          <span
-            class="inline-flex items-center bg-amber-500/10 text-amber-500 dark:text-amber-400 border border-amber-500/20 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide animate-pulse"
-          >
-            Under Dev
-          </span>
         </div>
         <div class="flex flex-col gap-1">
           <h3
@@ -250,66 +319,143 @@ import {
         <div
           class="bg-secondary/40 text-foreground border border-border rounded-2xl rounded-tl-none px-3 py-1.5 text-[11px] max-w-[85%] self-start leading-snug"
         >
-          Hi Helmi, good job!
+          Hi Helmi, great job!
         </div>
         <div
-          class="bg-blue-500 text-white rounded-2xl rounded-tr-none px-3 py-1.5 text-[11px] max-w-[85%] self-end leading-snug shadow-sm"
+          class="bg-primary/10 text-foreground rounded-2xl rounded-tr-none px-3 py-1.5 text-[11px] max-w-[85%] self-end leading-snug shadow-sm"
         >
           Hi sir, welcome and thank you!
         </div>
       </div>
     </a>
 
-    {/* Card 6: Services */}
+    {/* Card 6: 3D Gallery */}
     <a
-      href="/contact"
-      class="group relative md:col-span-2 flex flex-col md:flex-row justify-between items-start md:items-center p-6 rounded-2xl border border-border bg-card/40 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[260px] overflow-hidden gap-6"
+      href="/3Dgallery"
+      class="group relative md:col-span-2 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 sm:bg-card/60 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[260px] overflow-hidden gap-3"
     >
-      <div class="flex flex-col gap-4 max-w-sm">
+      {/* 3D Cubes — absolute background */}
+      <div
+        class="absolute inset-0 flex items-center justify-center pointer-events-none select-none opacity-[0.23] group-hover:opacity-[0.4] transition-opacity duration-500"
+        style="perspective: 700px;"
+      >
         <div
-          class="w-10 h-10 rounded-lg bg-secondary/50 flex items-center justify-center border border-border group-hover:scale-105 transition-transform duration-300"
+          style="display:flex; gap:28px; align-items:center; transform: translateY(40px);"
         >
-          <LayoutGrid
-            class="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors"
-          />
-        </div>
-        <div class="flex flex-col gap-1">
-          <h3
-            class="text-lg font-bold text-foreground group-hover:text-primary transition-colors"
+          {/* Cube A — small */}
+          <div
+            style="position:relative; width:48px; height:48px; transform-style:preserve-3d; transform: rotateX(-28deg) rotateY(45deg);"
           >
-            Services
-          </h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            End-to-end solutions in web, mobile, AI, and design.
-          </p>
+            <div
+              style="position:absolute; width:48px; height:48px; background:var(--cube-front); border:1px solid var(--cube-border-front); transform: rotateY(0deg) translateZ(24px); border-radius:4px;"
+            >
+            </div>
+            <div
+              style="position:absolute; width:48px; height:48px; background:var(--cube-side); border:1px solid var(--cube-border-side); transform: rotateY(90deg) translateZ(24px); border-radius:4px;"
+            >
+            </div>
+            <div
+              style="position:absolute; width:48px; height:48px; background:var(--cube-top); border:1px solid var(--cube-border-top); transform: rotateX(90deg) translateZ(24px); border-radius:4px;"
+            >
+            </div>
+          </div>
+
+          {/* Cube B — large center */}
+          <div
+            style="position:relative; width:72px; height:72px; transform-style:preserve-3d; transform: rotateX(-28deg) rotateY(45deg);"
+          >
+            <div
+              style="position:absolute; width:72px; height:72px; background:var(--cube-front); border:1px solid var(--cube-border-front); transform: rotateY(0deg) translateZ(36px); border-radius:7px;"
+            >
+            </div>
+            <div
+              style="position:absolute; width:72px; height:72px; background:var(--cube-side); border:1px solid var(--cube-border-side); transform: rotateY(90deg) translateZ(36px); border-radius:7px;"
+            >
+            </div>
+            <div
+              style="position:absolute; width:72px; height:72px; background:var(--cube-top); border:1px solid var(--cube-border-top); transform: rotateX(90deg) translateZ(36px); border-radius:7px;"
+            >
+            </div>
+          </div>
+
+          {/* Cube C — medium */}
+          <div
+            style="position:relative; width:56px; height:56px; transform-style:preserve-3d; transform: rotateX(-28deg) rotateY(45deg);"
+          >
+            <div
+              style="position:absolute; width:56px; height:56px; background:var(--cube-front); border:1px solid var(--cube-border-front); transform: rotateY(0deg) translateZ(28px); border-radius:5px;"
+            >
+            </div>
+            <div
+              style="position:absolute; width:56px; height:56px; background:var(--cube-side); border:1px solid var(--cube-border-side); transform: rotateY(90deg) translateZ(28px); border-radius:5px;"
+            >
+            </div>
+            <div
+              style="position:absolute; width:56px; height:56px; background:var(--cube-top); border:1px solid var(--cube-border-top); transform: rotateX(90deg) translateZ(28px); border-radius:5px;"
+            >
+            </div>
+          </div>
+
+          {/* Cube D — small */}
+          <div
+            style="position:relative; width:40px; height:40px; transform-style:preserve-3d; transform: rotateX(-28deg) rotateY(45deg);"
+          >
+            <div
+              style="position:absolute; width:40px; height:40px; background:var(--cube-front); border:1px solid var(--cube-border-front); transform: rotateY(0deg) translateZ(20px); border-radius:4px;"
+            >
+            </div>
+            <div
+              style="position:absolute; width:40px; height:40px; background:var(--cube-side); border:1px solid var(--cube-border-side); transform: rotateY(90deg) translateZ(20px); border-radius:4px;"
+            >
+            </div>
+            <div
+              style="position:absolute; width:40px; height:40px; background:var(--cube-top); border:1px solid var(--cube-border-top); transform: rotateX(90deg) translateZ(20px); border-radius:4px;"
+            >
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Focused depth-of-field stack text display */}
-      <div
-        class="flex-1 flex flex-col gap-1 items-end justify-center select-none font-bold text-xl md:text-2xl tracking-wide uppercase pr-2 pointer-events-none"
-      >
-        <span
-          class="text-zinc-500/40 dark:text-zinc-600/40 filter blur-[1.5px] group-hover:blur-0 group-hover:text-foreground transition-all duration-500 leading-none"
+      {/* Content (foreground) */}
+      <div class="relative z-10 flex flex-col gap-1">
+        <div
+          class="w-10 h-10 rounded-lg bg-secondary/50 flex items-center justify-center border border-border group-hover:scale-105 transition-transform duration-300 mb-3"
         >
-          Web
-        </span>
-        <span
-          class="text-zinc-400/50 dark:text-zinc-500/50 filter blur-[1px] group-hover:blur-0 group-hover:text-foreground transition-all duration-500 leading-none"
+          <Rotate3d
+            class="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors"
+          />
+        </div>
+        <h3
+          class="text-lg font-bold text-foreground group-hover:text-primary transition-colors"
         >
-          Mobile
-        </span>
-        <span
-          class="text-zinc-400/60 dark:text-zinc-500/60 filter blur-[1.2px] group-hover:blur-0 group-hover:text-foreground transition-all duration-500 leading-none"
-        >
-          AI
-        </span>
-        <span
-          class="text-foreground filter blur-0 scale-105 leading-none transition-transform duration-500 shadow-white/10 text-shadow-sm font-extrabold"
-        >
-          UI/UX
-        </span>
+          3D Gallery
+        </h3>
+        <p class="text-sm text-muted-foreground leading-relaxed">
+          An interactive showcase featuring 3D models, auto-synced via
+          Cloudflare R2 &amp; D1.
+        </p>
       </div>
     </a>
   </div>
 </section>
+
+<style>
+  /* 3D Cube face colors — theme aware (must use :global to bypass Astro scoping) */
+  :global(:root) {
+    --cube-front: rgba(0, 0, 0, 0.08);
+    --cube-side: rgba(0, 0, 0, 0.04);
+    --cube-top: rgba(0, 0, 0, 0.14);
+    --cube-border-front: rgba(0, 0, 0, 0.2);
+    --cube-border-side: rgba(0, 0, 0, 0.12);
+    --cube-border-top: rgba(0, 0, 0, 0.3);
+  }
+
+  :global(.dark) {
+    --cube-front: rgba(255, 255, 255, 0.12);
+    --cube-side: rgba(255, 255, 255, 0.06);
+    --cube-top: rgba(255, 255, 255, 0.22);
+    --cube-border-front: rgba(255, 255, 255, 0.3);
+    --cube-border-side: rgba(255, 255, 255, 0.18);
+    --cube-border-top: rgba(255, 255, 255, 0.45);
+  }
+</style>

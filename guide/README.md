@@ -18,3 +18,6 @@ Silakan pilih panduan yang Anda butuhkan di bawah ini:
 
 5. 🔄 **[Panduan Sinkronisasi Data Lokal ke Remote & Perintah Penting](file:///f:/Career/Web%20Design/porto-astro/web-porto/guide/local_to_remote_sync.md)**
    Panduan lengkap cara menyelaraskan data D1, R2, dan KV dari emulator lokal ke server produksi Cloudflare secara aman (tanpa menghapus data remote yang sudah ada) beserta rangkuman perintah CLI penting.
+
+6. 📦 **[Panduan Setup Aset 3D Gallery (Final, No Light, & Wireframe)](file:///f:/Career/Web%20Design/porto-astro/web-porto/guide/3d_gallery_setup.md)**
+   Langkah-langkah menyiapkan folder R2, skema penamaan file `.glb` wireframe dan utama, serta konfigurasi database D1 agar galeri 3D dapat menampilkan mode render Final, No Light, dan Wireframe.

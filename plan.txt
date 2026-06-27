@@ -258,3 +258,6 @@ sedikit penyesuaian,
 3. analisa kenapa saat pertama halaman chat dibuka di hp, head masih melewati search bar tapi saat discroll down baru mengikuti tinggi browser hp baik saat search bar menutup atau membuka
 
 
+
+
+
