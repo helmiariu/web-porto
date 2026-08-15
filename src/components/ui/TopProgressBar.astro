@@ -83,4 +83,30 @@
         // Hapus catatan agar bersih
         sessionStorage.removeItem("last-progress");
     });
+
+    // Jalankan reset jika halaman disembunyikan (mencegah BFCache menyimpan state progress bar yang macet)
+    window.addEventListener("pagehide", () => {
+        const progressBar = document.getElementById("top-progress-bar");
+        if (progressBar) {
+            progressBar.style.transition = "none";
+            progressBar.style.opacity = "0";
+            progressBar.style.width = "0%";
+        }
+        clearInterval(progressInterval);
+        currentProgress = 0;
+    });
+
+    // Reset jika halaman dimuat dari cache (BFCache)
+    window.addEventListener("pageshow", (event) => {
+        if (event.persisted) {
+            const progressBar = document.getElementById("top-progress-bar");
+            if (progressBar) {
+                progressBar.style.transition = "none";
+                progressBar.style.opacity = "0";
+                progressBar.style.width = "0%";
+            }
+            clearInterval(progressInterval);
+            currentProgress = 0;
+        }
+    });
 </script>
