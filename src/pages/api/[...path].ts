@@ -1775,6 +1775,12 @@ app.get("/news", async (c) => {
     ];
 
     const filteredRawNews = rawNewsList.filter((item: any) => {
+      // Filter out if no image or image is "None"
+      const hasImage = item.image && item.image !== "None";
+      if (!hasImage) {
+        return false;
+      }
+
       const titleLower = (item.title || "").toLowerCase();
       const descriptionLower = (item.description || "").toLowerCase();
       return !promoKeywords.some(keyword => 
@@ -1782,7 +1788,7 @@ app.get("/news", async (c) => {
       );
     });
 
-    console.log(`[API GET /news] Filtered out promotional articles. Remaining: ${filteredRawNews.length}`);
+    console.log(`[API GET /news] Filtered out articles without images & promotional articles. Remaining: ${filteredRawNews.length}`);
 
     if (filteredRawNews.length === 0) {
       console.warn("[API GET /news] Currents API returned 0 articles after filtering. Returning fallback news.");
@@ -1807,9 +1813,7 @@ app.get("/news", async (c) => {
         author: item.author || "Global News",
         url: item.url,
         timeAgo: timeAgo,
-        image: item.image && item.image !== "None" 
-          ? item.image 
-          : "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=60"
+        image: item.image
       };
     });
 
