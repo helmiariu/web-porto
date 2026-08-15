@@ -6,7 +6,6 @@ import { drizzle } from "drizzle-orm/d1";
 import { eq, sql } from "drizzle-orm";
 import { blogs } from "@/db/schema";
 import { ProjectDetailRenderer } from "@/components/components/ProjectDetailRenderer";
-import { formatDate } from "/utils/formatDate";
 
 export const prerender = false;
 
@@ -43,15 +42,7 @@ const allPosts = await db
   .limit(3);
 const recentPosts = allPosts.filter((p) => p.slug !== slug).slice(0, 2);
 
-const person = {
-  name: "Author Name",
-  avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100",
-};
 
-const rawDate = publishedAt || new Date().toISOString();
-const displayDate = formatDate
-  ? formatDate(rawDate)
-  : new Date(rawDate).toLocaleDateString("en-US");
 
 // Ekstrak heading markdown untuk Table of Contents (TOC) di sidebar
 function extractHeadings(markdownText: string) {
@@ -89,7 +80,7 @@ const headings = extractHeadings(content || "");
       "@type": "BlogPosting",
       headline: title,
       description: summary || description,
-      datePublished: publishedAt || pubDate,
+      datePublished: publishedAt || new Date().toISOString(),
       image:
         image ||
         `${baseURL}/api/og/generate?title=${encodeURIComponent(title)}`,
@@ -136,19 +127,7 @@ const headings = extractHeadings(content || "");
         }
       </div>
 
-      {/* METADATA & AVATAR PENULIS */}
-      <div
-        class="flex items-center gap-3 border-y py-3 w-full border-border/60 text-xs text-muted-foreground"
-      >
-        <img
-          src={person.avatar}
-          alt={person.name}
-          class="w-6 h-6 rounded-full object-cover border"
-        />
-        <span class="font-medium text-foreground">{person.name}</span>
-        <span>•</span>
-        <span>{displayDate}</span>
-      </div>
+
 
       {/* GAMBAR UTAMA (BANNER) */}
       {

@@ -1,6 +1,6 @@
 // src/components/ui/CardBlog.tsx
 import React from "react";
-import { ClockIcon, Calendar } from "lucide-react";
+import { ClockIcon } from "lucide-react";
 import { Card, CardContent } from "@components/components/ui/card";
 import { Badge } from "@components/components/ui/badge";
 
@@ -30,12 +30,7 @@ export function CardBlog({ postData, url }: CardBlogProps) {
         pubDate = new Date(),
     } = postData || {};
 
-    // Format tanggal dinamis dari markdown agar serasi dengan teks biasa
-    const formattedDate = new Date(pubDate).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-    });
+
 
     return (
         <a href={url} className="block group w-full cursor-pointer">
@@ -90,10 +85,7 @@ export function CardBlog({ postData, url }: CardBlogProps) {
                             <ClockIcon className="h-3.5 w-3.5 shrink-0" />
                             <span>{readTime}</span>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                            <Calendar className="h-3.5 w-3.5 shrink-0" />
-                            <span>{formattedDate}</span>
-                        </div>
+
                     </div>
 
                 </CardContent>

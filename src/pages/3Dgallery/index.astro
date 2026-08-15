@@ -44,15 +44,15 @@ const albumsMap: Record<string, AlbumData> = {};
 if (bucket) {
   try {
     const response = await bucket.list({ prefix: "assets/3Dgallery/" });
-    
+
     for (const obj of response.objects) {
       const key = obj.key; // Contoh: "assets/3Dgallery/helmet/model.glb"
       const parts = key.split("/");
-      
+
       if (parts.length >= 4) {
         const albumSlug = parts[2]; // "helmet"
-        const fileName = parts[3];  // "model.glb"
-        
+        const fileName = parts[3]; // "model.glb"
+
         // Lewati jika file berada langsung di folder root assets/3Dgallery/
         if (!albumSlug) continue;
 
@@ -64,7 +64,7 @@ if (bucket) {
 
         if (!albumsMap[albumSlug]) {
           let tools: any[] = [];
-          
+
           if (dbMeta) {
             try {
               const slugList = JSON.parse(dbMeta.softwareList) as string[];
@@ -72,7 +72,10 @@ if (bucket) {
                 .map((slug) => softwareMap.get(slug))
                 .filter(Boolean);
             } catch (jsonErr) {
-              console.error(`Gagal melakukan parse softwareList untuk ${albumSlug}:`, jsonErr);
+              console.error(
+                `Gagal melakukan parse softwareList untuk ${albumSlug}:`,
+                jsonErr,
+              );
             }
           }
 
@@ -123,7 +126,7 @@ const albumList = rawAlbumList.sort((a, b) => {
         3D Gallery
       </h2>
       <p class="text-muted-foreground text-xs sm:text-sm">
-        Semua album ter-update secara otomatis dari Cloudflare R2 & D1
+        All albums are updated automatically from Cloudflare R2 & D1
       </p>
     </div>
 
@@ -143,7 +146,9 @@ const albumList = rawAlbumList.sort((a, b) => {
           ))
         ) : (
           <div class="flex flex-col items-center justify-center p-12 border border-dashed rounded-xl">
-            <p class="text-muted-foreground text-sm">Tidak ada album galeri 3D yang ditemukan di R2.</p>
+            <p class="text-muted-foreground text-sm">
+              Tidak ada album galeri 3D yang ditemukan di R2.
+            </p>
           </div>
         )
       }

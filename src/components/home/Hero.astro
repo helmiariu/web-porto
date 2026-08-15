@@ -4,7 +4,7 @@ import { buttonVariants } from "@components/components/ui/button";
 import ResumeDropdown from "@components/ui/ResumeDropdown.astro";
 import { cn } from "@components/lib/utils";
 
-const title = "About";
+const title = "About ";
 const bio =
   "A versatile systems builder navigating both the digital and physical realms. With a solid foundation in Information Technology, I take a hands-on approach to designing solutions from scratch. From architecting modern, self-hosted server networks to crafting mechanical prototypes and detailed 3D models, I seamlessly blend infrastructure engineering with mechanical creativity to bring innovative projects to life.";
 ---
@@ -15,7 +15,7 @@ const bio =
   <div class="flex items-center w-full mb-2">
     <!-- Menghapus text-foreground redundan karena sudah diwariskan dari tag section di atasnya -->
     <h2
-      class="text-[clamp(1.4rem,5vw,1.70rem)] font-bold tracking-tight relative after:w-12 after:h-[3px] after:bg-primary after:mt-1 after:rounded-full"
+      class="scroll-m-20 text-xl font-bold tracking-tight sm:text-2xl text-foreground"
     >
       {title}
     </h2>

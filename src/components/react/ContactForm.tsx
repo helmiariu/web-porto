@@ -176,16 +176,16 @@ export default function ContactForm() {
   return (
     <section id="contact-section" className="w-full font-sans text-left">
       {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-1 text-zinc-900 dark:text-white">
+      <div className="sticky top-0 z-30 flex flex-col justify-center bg-background/95 backdrop-blur-md border-b pb-4 pt-4 mb-6">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
           Contact
         </h1>
-        <p className="text-zinc-500 dark:text-zinc-400 text-sm md:text-base">
+        <p className="text-muted-foreground text-xs sm:text-sm">
           Let&apos;s get in touch
         </p>
       </div>
 
-      <hr className="border-t border-dashed border-zinc-200 dark:border-zinc-800 my-6" />
+      <hr className="border-t border-dashed border-zinc-200 dark:border-zinc-800 my-4" />
 
       {/* Social Media Section */}
       <div className="space-y-6">
