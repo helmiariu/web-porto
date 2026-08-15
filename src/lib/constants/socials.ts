@@ -6,7 +6,7 @@ export const SOCIAL_LINKS = {
   figma: "https://figma.com",
 };
 
-// Base64 encoding of "me@helmiari.my.id" to hide from regex scanners
+// Base64 encoding of "[EMAIL_ADDRESS]" to hide from regex scanners
 const OBFUSCATED_FALLBACK = "bWVAaGVsbWlhcmkubXkuaWQ=";
 
 export function getFallbackEmail(): string {
