@@ -28,7 +28,7 @@ export const publicDashboardMenu: SidebarMenu[] = [
     menus: [
       { href: "/", label: "Home", icon: Home },
       { href: "/project", label: "Project", icon: Briefcase },
-      { href: "/3Dgallery", label: "3D Gallery", icon: Rotate3d },
+      { href: "/3Dgallery", label: "3D Gallery", icon: Activity },
 
       { href: "/blog", label: "Blog", icon: Rss },
       { href: "/contact", label: "Contact", icon: MessageSquareText },
