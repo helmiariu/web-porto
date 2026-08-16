@@ -28,7 +28,7 @@ export const publicDashboardMenu: SidebarMenu[] = [
     menus: [
       { href: "/", label: "Home", icon: Home },
       { href: "/project", label: "Project", icon: Briefcase },
-      { href: "/3Dgallery", label: "3D Gallery", icon: Activity },
+      { href: "/3Dgallery", label: "3D Gallery", icon: Rotate3d },
 
       { href: "/blog", label: "Blog", icon: Rss },
       { href: "/contact", label: "Contact", icon: MessageSquareText },
@@ -56,7 +56,7 @@ export const mainNavData = (isHaveToken: boolean) => [
   { href: "/", label: "Home", icon: Home },
   { href: "/project", label: "Project", icon: Briefcase },
   { href: "/3Dgallery", label: "3D Gallery", icon: Rotate3d },
-  { href: "/monitoring", label: "Monitoring", icon: Gauge },
+  { href: "/monitoring", label: "Monitoring", icon: Activity },
   // {
   //   href: isHaveToken ? "/profile" : "/auth",
   //   label: isHaveToken ? "Profile" : "Login",
