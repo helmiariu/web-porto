@@ -1,0 +1,71 @@
+# Example Cloudflare Wrangler configuration for Astro.js
+
+name = "prod-web-porto"
+main = "src/worker.ts"
+account_id = "aad5dedf7e6b22b552cd6c1184a70710"
+compatibility_date = "2026-05-19"
+compatibility_flags = [ "nodejs_compat" ]
+
+routes = [
+    { pattern = "helmiari.my.id", zone_name = "helmiari.my.id", custom_domain = true, enabled = true, previews_enabled = false },
+    { pattern = "www.helmiari.my.id", zone_name = "helmiari.my.id", custom_domain = true, enabled = true, previews_enabled = false }
+]
+
+[observability]
+enabled = true         # <-- Ubah bagian ini menjadi true
+head_sampling_rate = 1
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+persist = true
+invocation_logs = true
+
+[observability.traces]
+enabled = false        # Biarkan false jika Anda tidak ingin menggunakan Traces
+persist = true
+head_sampling_rate = 1
+
+[[kv_namespaces]]
+binding = "prod-web-porto"
+id = "76bea9b089d24d238e818a3059b511ee"
+
+[[kv_namespaces]]
+binding = "SESSION"
+id = "afe3bbe4dd5d446c908154f9446907dd"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "prod-porto-db"
+database_id = "4b4c452c-c34d-4c2c-9de8-18cdbd9b0438"
+migrations_dir = "drizzle"
+remote = true
+
+[[r2_buckets]]
+binding = "GALLERY_BUCKET"
+bucket_name = "prod-web-porto-r2"
+remote = true
+
+[vars]
+GALLERY_BUCKET_NAME = "prod-web-porto-r2"
+PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAADqwbcbB7pMxinXu"
+RESEND_TO_EMAIL = "helmiarimbawa46@gmail.com"
+
+[durable_objects]
+bindings = [
+    { name = "CHAT_DO", class_name = "ChatLobbyDO" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RealtimeChatDO"]
+
+[[migrations]]
+tag = "v_sqlite_init_chat"
+renamed_classes = [
+    { from = "RealtimeChatDO", to = "LobbyChatDO" }
+]
+
+[[migrations]]
+tag = "v_sqlite_chat_lobby"
+new_sqlite_classes = ["ChatLobbyDO"]

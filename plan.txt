@@ -261,3 +261,8 @@ sedikit penyesuaian,
 
 
 
+bagian
+routes = [
+    { pattern = "auth.helmiari.my.id", zone_name = "helmiari.my.id", custom_domain = true, enabled = true, previews_enabled = false }
+]
+bagaimana supaya domain ke helmiari.my.id ?

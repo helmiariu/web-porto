@@ -276,18 +276,11 @@ try {
                     
                     if (!carousel) return;
 
-                    const gap = 16; // gap-4 is 16px
-
-                    // Hitung scroll amount
+                    // Hitung scroll amount (bergeser 1 item per satu)
                     function getScrollAmount() {
-                      const isMobile = window.innerWidth < 640;
-                      if (isMobile) {
-                        const firstCard = carousel?.firstElementChild as HTMLElement;
-                        return firstCard ? firstCard.clientWidth + gap : 280 + gap;
-                      } else {
-                        // Desktop scroll 3 items sekaligus (satu full viewport width container)
-                        return (carousel?.clientWidth || 0) + gap;
-                      }
+                      const gap = window.innerWidth < 640 ? 12 : 16;
+                      const firstCard = carousel?.firstElementChild as HTMLElement;
+                      return firstCard ? firstCard.clientWidth + gap : 280 + gap;
                     }
 
                     // Update status disabled tombol
@@ -313,7 +306,7 @@ try {
                       carousel.addEventListener("scroll", updateButtons);
                     }
 
-                    // Autoplay (Auto-scroll bergantian 3-by-3)
+                    // Autoplay (Auto-scroll 1-by-1)
                     let autoPlayInterval: any;
                     
                     function startAutoplay() {
