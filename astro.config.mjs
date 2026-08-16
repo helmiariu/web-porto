@@ -13,6 +13,7 @@ export default defineConfig({
   output: "server",
   // Gunakan cloudflare adapter untuk dev dan prod.
   adapter: cloudflare({
+    imageService: 'passthrough',
     prerenderEnvironment: "node"
   }),
 

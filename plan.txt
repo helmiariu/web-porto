@@ -266,3 +266,58 @@ routes = [
     { pattern = "auth.helmiari.my.id", zone_name = "helmiari.my.id", custom_domain = true, enabled = true, previews_enabled = false }
 ]
 bagaimana supaya domain ke helmiari.my.id ?
+
+kenapa ada beberapa error ini dan foto profile tidak tampil analisa dan bagaimana cara mengatasinya? jangan langsung kerjakan apapun
+
+PS F:\Career\Web Design\porto-astro\web-porto> bunx wrangler tail --config wrangler.prod.toml  
+
+ ⛅️ wrangler 4.99.0 (update available 4.123.0)
+──────────────────────────────────────────────
+Successfully created tail, expires at 2026-08-16T21:30:07Z
+Connected to prod-web-porto, waiting for logs...
+GET https://helmiari.my.id/ - Ok @ 16/08/2026, 22.30.17
+GET https://helmiari.my.id/_image?href=%2F_astro%2Favatar.BePA2zDZ.jpg&w=150&h=150&f=webp - Ok @ 16/08/2026, 22.30.17
+  (error) 15:30:17 [ERROR] TypeError: Cannot read properties of undefined (reading 'fetch')
+    at transform (entry.js:7891:29)
+    at Module.GET (entry.js:7941:30)
+    at async renderEndpoint (entry.js:227371:18)
+    at async PagesHandler.handle (entry.js:245343:24)
+    at async callMiddleware (entry.js:229886:10)
+    at async AstroMiddleware.handle (entry.js:245316:22)
+    at async AstroHandler.render (entry.js:247061:24)
+    at async App.render (entry.js:247463:24)
+    at async handle (entry.js:242657:20)
+GET https://helmiari.my.id/api/get-email - Ok @ 16/08/2026, 22.30.17
+GET https://helmiari.my.id/api/cv-list - Ok @ 16/08/2026, 22.30.17
+GET https://www.helmiari.my.id/ - Ok @ 16/08/2026, 22.30.44
+GET https://www.helmiari.my.id/wp-json/ - Exception Thrown @ 16/08/2026, 22.30.51
+X [ERROR] TypeError: Cannot read properties of undefined (reading 'fetch')
+
+      at fallbackToAssets (entry.js:242583:35)
+      at handle (entry.js:242652:25)
+      at Object.fetch (entry.js:252574:16)
+
+
+GET https://www.helmiari.my.id/wp-login.php - Exception Thrown @ 16/08/2026, 22.30.57
+X [ERROR] TypeError: Cannot read properties of undefined (reading 'fetch')
+
+      at fallbackToAssets (entry.js:242583:35)
+      at handle (entry.js:242652:25)
+      at Object.fetch (entry.js:252574:16)
+
+
+GET https://helmiari.my.id/auth?callbackUrl=%2F - Ok @ 16/08/2026, 22.32.12
+GET https://helmiari.my.id/blog - Ok @ 16/08/2026, 22.32.12
+  (log) [Astro Server] Fetching breaking news in-memory from: /api/news
+  (log) [API GET /news] Request received
+  (log) [API GET /news] KV Cache Hit!
+  (log) [Astro Server] Breaking news response status: 200
+  (log) [Astro Server] Breaking news loaded successfully. Count: 14
+GET https://www.helmiari.my.id/robots.txt - Exception Thrown @ 16/08/2026, 22.35.08
+X [ERROR] TypeError: Cannot read properties of undefined (reading 'fetch')
+
+      at fallbackToAssets (entry.js:242583:35)
+      at handle (entry.js:242652:25)
+      at Object.fetch (entry.js:252574:16)
+
+

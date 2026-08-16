@@ -1,7 +1,9 @@
 # Example Cloudflare Wrangler configuration for Astro.js
 
 name = "prod-web-porto"
-main = "src/worker.ts"
+main = "dist/server/entry.mjs"
+assets = { directory = "dist/client" }
+
 account_id = "aad5dedf7e6b22b552cd6c1184a70710"
 compatibility_date = "2026-05-19"
 compatibility_flags = [ "nodejs_compat" ]
