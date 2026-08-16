@@ -21,3 +21,7 @@ Silakan pilih panduan yang Anda butuhkan di bawah ini:
 
 6. 📦 **[Panduan Setup Aset 3D Gallery (Final, No Light, & Wireframe)](file:///f:/Career/Web%20Design/porto-astro/web-porto/guide/3d_gallery_setup.md)**
    Langkah-langkah menyiapkan folder R2, skema penamaan file `.glb` wireframe dan utama, serta konfigurasi database D1 agar galeri 3D dapat menampilkan mode render Final, No Light, dan Wireframe.
+
+7. ☁️ **[Panduan Pemisahan Cloudflare Worker (Dev vs Prod)](file:///f:/Career/Web%20Design/porto-astro/web-porto/guide/cloudflare_worker_separate_environments.md)**
+   Petunjuk konfigurasi file Wrangler terpisah (`wrangler.toml` dan `wrangler.prod.toml`) untuk memisahkan deployment Cloudflare Worker antara branch development (`feature/*`) dan branch produksi (`main`).
+

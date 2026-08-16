@@ -9,7 +9,8 @@ import {
   Menu,
   MessageSquareText,
   Rss,
-  Bot
+  Bot,
+  Activity
 } from "@lucide/astro";
 
 export type SidebarMenu = {
@@ -39,7 +40,7 @@ export const publicDashboardMenu: SidebarMenu[] = [
       // { href: "/ai", label: "AI" },
       { href: "/myAI", label: "My AI", icon: Bot },
       { href: "/chat", label: "Chat", icon: MessageCircle },
-      { href: "/monitoring", label: "Monitoring", icon: Gauge },
+      { href: "/monitoring", label: "Monitoring", icon: Activity },
     ],
   },
   // {

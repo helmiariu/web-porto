@@ -1,7 +1,7 @@
 ---
 // src/components/home/FeaturedSection.astro
 import {
-  User,
+  Activity,
   Briefcase,
   Bot,
   MessageCircle,
@@ -30,9 +30,9 @@ import {
     <a
       href="/project"
       data-astro-reload
-      class="group relative md:col-span-2 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 sm:bg-card/60 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[220px]"
+      class="group relative md:col-span-2 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 sm:bg-card/60 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[220px] overflow-hidden"
     >
-      <div class="flex flex-col gap-4">
+      <div class="relative z-10 flex flex-col gap-4">
         <div
           class="w-10 h-10 rounded-lg bg-secondary/50 flex items-center justify-center border border-border group-hover:scale-105 transition-transform duration-300"
         >
@@ -54,49 +54,70 @@ import {
 
       {/* Background icon overlay */}
       <div
-        class="absolute bottom-4 right-4 opacity-5 group-hover:opacity-10 transition-opacity duration-300"
+        class="absolute bottom-4 right-4 opacity-5 group-hover:opacity-10 transition-opacity duration-300 pointer-events-none select-none z-0"
       >
         <Briefcase class="w-24 h-24" />
       </div>
     </a>
 
-    {/* Card 2: About Me */}
+    {/* Card 2: Monitoring (In Development) */}
     <a
-      href="/cv/id"
-      target="_blank"
-      class="group relative md:col-span-1 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 sm:bg-card/60 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[220px]"
+      href="/monitoring"
+      class="group relative md:col-span-1 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 sm:bg-card/60 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[220px] overflow-hidden"
     >
-      <div class="flex flex-col gap-4">
-        <div
-          class="w-10 h-10 rounded-lg bg-secondary/50 flex items-center justify-center border border-border group-hover:scale-105 transition-transform duration-300"
-        >
-          <User
-            class="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors"
-          />
+      <div class="relative z-10 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div
+            class="w-10 h-10 rounded-lg bg-secondary/50 flex items-center justify-center border border-border group-hover:scale-105 transition-transform duration-300"
+          >
+            <Activity
+              class="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors"
+            />
+          </div>
+          <span
+            class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-500 border border-amber-500/20"
+          >
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+            In Dev
+          </span>
         </div>
         <div class="flex flex-col gap-1">
           <h3
             class="text-lg font-bold text-foreground group-hover:text-primary transition-colors"
           >
-            About Me
+            Monitoring
           </h3>
           <p class="text-xs text-muted-foreground leading-relaxed">
-            Get to know my journey, professional experience, and passions.
+            Real-time system health, server metrics & live analytics.
           </p>
         </div>
       </div>
 
-      {/* Silhouette Graphic */}
+      {/* Waveform / Chart graphic */}
       <div
-        class="absolute bottom-0 right-0 w-24 h-20 opacity-20 dark:opacity-30 flex items-end justify-end pointer-events-none"
+        class="absolute bottom-3 right-3 w-28 h-16 opacity-30 group-hover:opacity-60 transition-opacity duration-300 pointer-events-none select-none flex items-end justify-end z-0"
       >
         <svg
-          class="w-full h-full text-muted-foreground/30 translate-y-2 translate-x-2"
-          viewBox="0 0 100 100"
-          fill="currentColor"
+          class="w-full h-full text-primary"
+          viewBox="0 0 120 60"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
         >
-          <circle cx="50" cy="35" r="20"></circle>
-          <path d="M50 60c-25 0-35 15-35 30h70c0-15-10-30-35-30z"></path>
+          <path
+            d="M 0 45 Q 15 40, 30 48 T 60 25 T 90 35 T 120 15"
+            class="opacity-40"
+            fill="none"
+          />
+          <path
+            d="M 0 50 Q 20 30, 40 42 T 75 18 T 100 28 T 120 10"
+            class="text-primary"
+            fill="none"
+          />
+          <circle cx="120" cy="10" r="3" fill="currentColor" class="animate-ping" />
+          <circle cx="120" cy="10" r="3" fill="currentColor" />
         </svg>
       </div>
     </a>
@@ -104,9 +125,9 @@ import {
     {/* Card 3: Blog */}
     <a
       href="/blog"
-      class="group relative md:col-span-1 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 sm:bg-card/60 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[220px]"
+      class="group relative md:col-span-1 flex flex-col justify-between p-6 rounded-2xl border border-border bg-card/40 sm:bg-card/60 hover:bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] cursor-pointer min-h-[220px] overflow-hidden"
     >
-      <div class="flex flex-col gap-4">
+      <div class="relative z-10 flex flex-col gap-4">
         <div
           class="w-10 h-10 rounded-lg bg-secondary/50 flex items-center justify-center border border-border group-hover:scale-105 transition-transform duration-300"
         >
@@ -128,7 +149,7 @@ import {
 
       {/* Decorative Blog card/article layout */}
       <div
-        class="absolute bottom-4 right-4 w-20 h-16 opacity-25 dark:opacity-40 flex flex-col gap-2 pointer-events-none select-none group-hover:scale-105 group-hover:translate-x-[-2px] group-hover:translate-y-[-2px] transition-all duration-300"
+        class="absolute bottom-4 right-4 w-20 h-16 opacity-30 group-hover:opacity-60 transition-all duration-300 pointer-events-none select-none group-hover:scale-105 group-hover:translate-x-[-2px] group-hover:translate-y-[-2px] z-0"
       >
         <div
           class="border border-border/80 bg-card rounded-lg p-2.5 flex flex-col gap-2 shadow-xs"
