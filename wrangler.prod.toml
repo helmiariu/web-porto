@@ -29,7 +29,7 @@ persist = true
 head_sampling_rate = 1
 
 [[kv_namespaces]]
-binding = "prod-web-porto-kv"
+binding = "prod-web-porto"
 id = "24fc0cb8d0df46509f2cca32ae0950bc"
 
 [[kv_namespaces]]
