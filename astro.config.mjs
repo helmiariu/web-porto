@@ -14,7 +14,11 @@ export default defineConfig({
   // Gunakan cloudflare adapter untuk dev dan prod.
   adapter: cloudflare({
     imageService: 'passthrough',
-    prerenderEnvironment: "node"
+    prerenderEnvironment: "node",
+    platformProxy: {
+      enabled: true,
+      configPath: process.env.WRANGLER_CONFIG || "./wrangler.toml",
+    }
   }),
 
   integrations: [react(), mdx(), auth()],
