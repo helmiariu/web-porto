@@ -29,8 +29,8 @@ persist = true
 head_sampling_rate = 1
 
 [[kv_namespaces]]
-binding = "prod-web-porto"
-id = "76bea9b089d24d238e818a3059b511ee"
+binding = "prod-web-porto-kv"
+id = "24fc0cb8d0df46509f2cca32ae0950bc"
 
 [[kv_namespaces]]
 binding = "SESSION"
@@ -38,8 +38,8 @@ id = "afe3bbe4dd5d446c908154f9446907dd"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "prod-porto-db"
-database_id = "4b4c452c-c34d-4c2c-9de8-18cdbd9b0438"
+database_name = "prod-web-porto-db"
+database_id = "3bd188b3-dade-4957-850f-3d398d0cd085"
 migrations_dir = "drizzle"
 remote = true
 
