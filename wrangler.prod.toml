@@ -34,7 +34,7 @@ id = "24fc0cb8d0df46509f2cca32ae0950bc"
 
 [[kv_namespaces]]
 binding = "SESSION"
-id = "afe3bbe4dd5d446c908154f9446907dd"
+id = "52b686260bb348bcbd8276257d0c0038"
 
 [[d1_databases]]
 binding = "DB"
