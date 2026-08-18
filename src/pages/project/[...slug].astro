@@ -28,10 +28,7 @@ const project = projectList[0];
 const { title, description, heroImage } = project;
 
 // Fetch software tools/technologies to extract icons/colors for tech stack
-let allTools: any[] = [];
-try {
-  allTools = await db.select().from(softwareTools);
-} catch (e) {}
+const allTools = await db.select().from(softwareTools);
 const toolsMap = new Map(allTools.map((t) => [t.slug, t]));
 
 let rawTechs = [];

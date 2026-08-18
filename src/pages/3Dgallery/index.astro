@@ -12,15 +12,8 @@ export const prerender = false;
 const rawDb = getDB();
 const db = drizzle(rawDb);
 
-let allSoftware: any[] = [];
-let allMeta: any[] = [];
-
-try {
-  allSoftware = await db.select().from(softwareTools);
-  allMeta = await db.select().from(albumMetadata);
-} catch (e) {
-  console.error("Gagal mengambil data dari database D1:", e);
-}
+const allSoftware = await db.select().from(softwareTools);
+const allMeta = await db.select().from(albumMetadata);
 
 // Buat Map untuk mempercepat pencarian data
 const softwareMap = new Map(allSoftware.map((s) => [s.slug, s]));
@@ -145,9 +138,33 @@ const albumList = rawAlbumList.sort((a, b) => {
             />
           ))
         ) : (
-          <div class="flex flex-col items-center justify-center p-12 border border-dashed rounded-xl">
-            <p class="text-muted-foreground text-sm">
-              Tidak ada album galeri 3D yang ditemukan di R2.
+          <div class="flex flex-col items-center justify-center py-16 px-4 text-center border border-dashed border-border/80 rounded-2xl bg-card/10 max-w-[52rem] w-full mx-auto">
+            <div class="h-10 w-10 rounded-full bg-muted flex items-center justify-center mb-3">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="h-5 w-5 text-muted-foreground/80"
+              >
+                <>
+                  <path d="m21 16-5.05-3.24a2 2 0 0 0-2.18-.01L9 16" />
+                  <path d="m9 16-3.95-2.54a2 2 0 0 0-2.2.02L2 16" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <rect width="20" height="20" x="2" y="2" rx="2" />
+                </>
+              </svg>
+            </div>
+            <h3 class="font-bold text-base text-foreground">
+              No 3D albums found
+            </h3>
+            <p class="text-muted-foreground text-xs max-w-xs mt-1 leading-relaxed">
+              No 3D gallery albums are available in R2 at the moment.
             </p>
           </div>
         )
