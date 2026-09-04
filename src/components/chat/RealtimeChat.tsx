@@ -7,6 +7,7 @@ import { ScrollArea } from "@components/ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "@components/ui/avatar";
 import { Pin, LogIn, CheckCircle2, Send, Edit2, Trash2, CornerUpLeft, Smile, X, Loader2, Volume2, VolumeX } from "lucide-react";
 import { Toaster } from "@/components/ui/sonner";
+import { formatChatMessageTime, formatChatMessageDate } from "@/utils/chatTimeFormatter";
 
 interface RealtimeChatProps {
   isLoggedIn: boolean;
@@ -622,14 +623,7 @@ export function RealtimeChat({ isLoggedIn, currentUser }: RealtimeChatProps) {
                         </div>
                         {/* Timestamp */}
                         <div className={`text-[11px] text-muted-foreground mt-0.5 ${isRightSide ? "text-right" : "text-left"}`}>
-                          {new Date(msg.createdAt).toLocaleDateString([], {
-                            day: "2-digit",
-                            month: "2-digit",
-                            year: "2-digit",
-                          })} • {new Date(msg.createdAt).toLocaleTimeString([], {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
+                          {formatChatMessageDate(msg.createdAt)} • {formatChatMessageTime(msg.createdAt)}
                         </div>
                       </div>
                     </div>
