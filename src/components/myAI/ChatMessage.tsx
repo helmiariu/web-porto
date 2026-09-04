@@ -1,13 +1,14 @@
 // @component/myAI/ChatMessage.tsx
 import * as React from "react";
 import { motion } from "framer-motion";
-import { Copy, Check } from "lucide-react";
+import { Copy, Check, ArrowRight } from "lucide-react";
 import { Button } from "@components/components/ui/button";
 import { cn } from "@components/lib/utils";
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { atomDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { formatChatMessageTime } from "@/utils/chatTimeFormatter";
 
 export interface Message {
   id: string;
@@ -96,10 +97,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
     }
   };
 
-  const formattedTime = message.timestamp.toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const formattedTime = formatChatMessageTime(message.timestamp);
 
   return (
     <motion.div
@@ -194,6 +192,35 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
                 strong: ({ node, ...props }) => (
                   <strong className="font-semibold text-foreground" {...props} />
                 ),
+
+                // Links & CTA Button
+                a: ({ node, href, children, ...props }) => {
+                  const isContactButton = href === "/contact" || href?.startsWith("/contact");
+                  if (isContactButton) {
+                    return (
+                      <a
+                        href={href}
+                        className="inline-flex items-center gap-1.5 my-2.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-medium shadow-sm hover:opacity-90 hover:scale-[1.02] active:scale-[0.98] transition-all no-underline group/btn"
+                        {...props}
+                      >
+                        <span>{children}</span>
+                        <ArrowRight className="size-3.5 transition-transform group-hover/btn:translate-x-0.5" />
+                      </a>
+                    );
+                  }
+
+                  return (
+                    <a
+                      href={href}
+                      className="text-primary underline underline-offset-4 hover:opacity-80 transition-opacity"
+                      target={href?.startsWith("http") ? "_blank" : undefined}
+                      rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
+                      {...props}
+                    >
+                      {children}
+                    </a>
+                  );
+                },
 
                 // Code handler (inline vs block)
                 code: ({ node, className, children, ...props }) => {

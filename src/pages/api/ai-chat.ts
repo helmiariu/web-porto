@@ -8,7 +8,7 @@ import { aiChatMessages, users } from "../../db/schema";
 
 export const POST: APIRoute = async (context) => {
     // Inisialisasi Deferred Promise untuk memantau proses simpan database latar belakang
-    let resolveDbSave: () => void = () => {};
+    let resolveDbSave: () => void = () => { };
     const dbSavePromise = new Promise<void>((resolve) => {
         resolveDbSave = resolve;
     });
@@ -108,8 +108,8 @@ export const POST: APIRoute = async (context) => {
         }
 
         // 2. Ambil Body Request dari Frontend Astro
-        const { messages, sessionId = "default-session" } = await request.json() as { 
-            messages: Array<{ role: string; content: string }>; 
+        const { messages, sessionId = "default-session" } = await request.json() as {
+            messages: Array<{ role: string; content: string }>;
             sessionId?: string;
         };
 
@@ -124,8 +124,8 @@ export const POST: APIRoute = async (context) => {
         const filteredMessages = messages.filter((msg) => {
             const trimmed = msg.content.trim();
             return !(
-                trimmed.startsWith("⚠️") || 
-                trimmed.startsWith("⏳") || 
+                trimmed.startsWith("⚠️") ||
+                trimmed.startsWith("⏳") ||
                 trimmed.startsWith("🛠️")
             );
         });
@@ -139,38 +139,99 @@ export const POST: APIRoute = async (context) => {
             parts: [{ text: msg.content }],
         }));
 
+        // Helper deteksi bahasa sederhana untuk respon fallback
+        const detectLanguage = (lastMessage: string, acceptLanguageHeader: string | null): "en" | "id" => {
+            const englishWords = /\b(hi|hello|who|what|where|how|can|you|tell|experience|projects?|skills?|cv|resume|work|about)\b/i;
+            if (englishWords.test(lastMessage)) {
+                return "en";
+            }
+            if (acceptLanguageHeader && !acceptLanguageHeader.toLowerCase().includes("id")) {
+                return "en";
+            }
+            return "id";
+        };
+
         // Await dynamic system instruction (telah diproses paralel sejak awal request)
         let systemInstruction = await systemInstructionPromise;
         if (!systemInstruction) {
-            systemInstruction = "Anda adalah asisten AI virtual untuk website portofolio milik Helmi, seorang profesional IT dan Web Developer. Tugas utama Anda adalah menjawab pertanyaan pengunjung tentang pengalaman, keahlian (seperti frontend, modern DevOps, dan engineering tools), serta karya-karyanya. Selalu gunakan Bahasa Indonesia yang ramah, profesional, dan relevan dengan dunia teknologi, meskipun pengunjung menggunakan bahasa lain atau salah ketik.";
+            systemInstruction = "Anda adalah asisten AI virtual untuk website portofolio milik Helmi, seorang profesional IT dan Web Developer. Tugas utama Anda adalah menjawab pertanyaan pengunjung tentang pengalaman, keahlian (seperti frontend, modern DevOps, dan engineering tools), serta karya-karyanya secara ramah dan profesional. Selalu sesuaikan bahasa jawaban dengan bahasa yang digunakan pengunjung (gunakan Bahasa Inggris jika pengunjung bertanya dalam Bahasa Inggris, dan gunakan Bahasa Indonesia jika pengunjung bertanya dalam Bahasa Indonesia).";
         }
 
-        // 4. Hubungi Gemini API (Menggunakan model gemini-3.1-flash-lite dengan streamGenerateContent)
-        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:streamGenerateContent?alt=sse&key=${getGeminiApiKey()}`;
-        const geminiResponse = await fetch(geminiUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                systemInstruction: {
-                    parts: [{
-                        text: systemInstruction
-                    }]
-                },
-                contents: contents
-            }),
+        // 4. Hubungi Gemini API dengan Fallback Multi-Model (gemini-3.1-flash-lite -> gemini-3.5-flash-lite)
+        const CANDIDATE_MODELS = [
+            "gemini-3.1-flash-lite",
+            "gemini-3.5-flash-lite",
+        ];
+
+        const apiKey = getGeminiApiKey();
+        const requestPayload = JSON.stringify({
+            systemInstruction: {
+                parts: [{ text: systemInstruction }]
+            },
+            contents: contents
         });
 
-        if (!geminiResponse.ok) {
-            const errText = await geminiResponse.text();
-            console.error("DEBUG - GEMINI ERROR:", errText);
-            return new Response(JSON.stringify({ error: "Gemini API Error" }), {
-                status: geminiResponse.status,
-                headers: { "Content-Type": "application/json" },
+        let geminiResponse: Response | null = null;
+        let activeModelUsed = "";
+
+        for (const model of CANDIDATE_MODELS) {
+            try {
+                const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${apiKey}`;
+                const res = await fetch(geminiUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: requestPayload,
+                });
+
+                if (res.ok) {
+                    geminiResponse = res;
+                    activeModelUsed = model;
+                    break;
+                }
+
+                const errSnippet = await res.text().catch(() => "");
+                console.warn(`⚠️ Model ${model} gagal (Status: ${res.status}):`, errSnippet);
+            } catch (netErr) {
+                console.warn(`⚠️ Koneksi ke model ${model} bermasalah:`, netErr);
+            }
+        }
+
+        // Graceful Fallback: Jika semua model gagal / limit kuota tercapai, kirim pesan ramah sesuai bahasa pengguna
+        if (!geminiResponse || !geminiResponse.ok) {
+            const latestUserText = messages[messages.length - 1]?.content || "";
+            const acceptLang = request.headers.get("Accept-Language");
+            const lang = detectLanguage(latestUserText, acceptLang);
+
+            const fallbackPortfolioReply = lang === "en"
+                ? "Hello! Thank you for stopping by. The AI assistant is currently resting as it has reached its interaction quota limit. " +
+                "However, you can still explore Helmi's projects and experience directly on this portfolio, or contact Helmi directly:\n\n" +
+                "[📬 Contact Helmi Directly](/contact)"
+                : "Halo! Terima kasih sudah mampir. Saat ini asisten AI sedang beristirahat karena batas kuota interaksi telah tercapai. " +
+                "Namun, Anda tetap dapat melihat portofolio proyek dan pengalaman Helmi secara langsung di website ini, atau hubungi Helmi secara langsung:\n\n" +
+                "[📬 Hubungi Helmi Langsung](/contact)";
+
+            const encoder = new TextEncoder();
+            const fallbackStream = new ReadableStream({
+                start(controller) {
+                    controller.enqueue(encoder.encode(fallbackPortfolioReply));
+                    controller.close();
+                    resolveDbSave();
+                }
+            });
+
+            return new Response(fallbackStream, {
+                headers: {
+                    "Content-Type": "text/plain; charset=utf-8",
+                    "Cache-Control": "no-cache, no-transform",
+                    "Connection": "keep-alive",
+                    "X-Content-Type-Options": "nosniff",
+                },
             });
         }
 
         const reader = geminiResponse.body?.getReader();
         if (!reader) {
+            resolveDbSave();
             return new Response(JSON.stringify({ error: "Gagal membaca body respon Gemini." }), {
                 status: 500,
                 headers: { "Content-Type": "application/json" },
@@ -193,7 +254,7 @@ export const POST: APIRoute = async (context) => {
                     .from(users)
                     .where(eq(users.email, user.email))
                     .limit(1);
-                
+
                 if (results && results.length > 0) {
                     dbUserId = results[0].id;
                 }
@@ -247,7 +308,7 @@ export const POST: APIRoute = async (context) => {
                                 accumulatedReply += textChunk;
                                 controller.enqueue(encoder.encode(textChunk));
                             }
-                        } catch (e) {}
+                        } catch (e) { }
                     }
                 } catch (err) {
                     console.error("Error membaca stream Gemini:", err);
@@ -323,7 +384,7 @@ export const GET: APIRoute = async (context) => {
     const request = context.request;
     const url = new URL(request.url);
     const sessionId = url.searchParams.get("sessionId");
-    
+
     if (!sessionId) {
         return new Response(JSON.stringify({ error: "sessionId diperlukan." }), {
             status: 400,
@@ -350,7 +411,7 @@ export const GET: APIRoute = async (context) => {
                     .from(users)
                     .where(eq(users.email, user.email))
                     .limit(1);
-                
+
                 if (results && results.length > 0) {
                     dbUserId = results[0].id;
                 }
@@ -469,7 +530,7 @@ export const DELETE: APIRoute = async (context) => {
                     .from(users)
                     .where(eq(users.email, user.email))
                     .limit(1);
-                
+
                 if (results && results.length > 0) {
                     dbUserId = results[0].id;
                 }
