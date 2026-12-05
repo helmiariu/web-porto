@@ -17,3 +17,74 @@ Set:
 RESEND_API_KEY: Enter your Resend API Key (mark it as Encrypt to hide it).
 RESEND_TO_EMAIL: Enter your recipient email address (e.g. helmiarimbawa46@gmail.com).
 Click Save and trigger a re-deployment to push the changes live.
+
+---
+
+## Step 5: Testing Kirim Email Template Secara Manual
+
+Ada 3 cara untuk melakukan testing email template (`src/lib/email/templates.ts`) di project ini:
+
+### Opsi 1: Preview Tampilan Template di Browser (Tanpa Kirim Email)
+Cocok untuk mengecek desain HTML/CSS sebelum benar-benar mengirim email.
+
+1. Jalankan server development lokal:
+   ```bash
+   bun run dev
+   ```
+2. Buka browser dan kunjungi:
+   ```
+   http://localhost:4321/api/dev/preview-email
+   ```
+3. Halaman akan menampilkan preview HTML dari template `getAutoReplyHtml`. Endpoint ini hanya aktif di mode local/development.
+
+---
+
+### Opsi 2: Kirim Email Manual via Terminal / Script (Paling Cepat, Tanpa Turnstile)
+Cocok untuk menguji pengiriman email asli ke inbox (Gmail, dll.) menggunakan template `getAdminNotificationHtml` dan `getAutoReplyHtml` tanpa perlu melewati verifikasi Cloudflare Turnstile.
+
+1. Pastikan file `.env` di root project sudah berisi API Key Resend:
+   ```env
+   RESEND_API_KEY=re_xxxxxxxxx
+   RESEND_TO_EMAIL=emailkamu@gmail.com
+   ```
+2. Jalankan perintah berikut di terminal (PowerShell / Bash) dari root project untuk mengirim **test email template**:
+   ```bash
+   bun -e '
+   import { Resend } from "resend";
+   import { getAdminNotificationHtml, getAutoReplyHtml } from "./src/lib/email/templates";
+
+   const resend = new Resend(process.env.RESEND_API_KEY);
+   const toEmail = process.env.RESEND_TO_EMAIL || "helmiarimbawa46@gmail.com";
+   const fromEmail = "Helmi Arimbawa <hello@helmiari.my.id>"; // Gunakan "onboarding@resend.dev" jika domain belum terverifikasi
+
+   const res = await resend.emails.send({
+     from: fromEmail,
+     to: toEmail,
+     subject: "[TEST] Auto-Reply Email Template",
+     html: getAutoReplyHtml("John Doe", "Ini adalah pesan percobaan untuk testing template email."),
+   });
+
+   console.log(res);
+   '
+   ```
+   > **Catatan:**
+   > - Untuk mengetes template notifikasi admin, ganti `getAutoReplyHtml(...)` menjadi `getAdminNotificationHtml("John Doe", "john@example.com", "Ini pesan test.")`.
+   > - Jika domain `helmiari.my.id` belum terverifikasi di Resend, ganti `fromEmail` menjadi `"onboarding@resend.dev"` dan pastikan `toEmail` adalah email yang terdaftar di akun Resend kamu.
+3. Jika berhasil, terminal akan menampilkan `{ data: { id: "..." }, error: null }`.
+4. Cek inbox (atau folder Spam) pada email tujuan, dan cek log pengiriman di **Resend Dashboard > Emails**.
+
+---
+
+### Opsi 3: Test End-to-End Melalui Form Kontak Website (Dengan Turnstile)
+Cocok untuk memastikan seluruh alur `POST /api/send-email` berjalan normal.
+
+1. Pastikan `.env` sudah memiliki:
+   - `RESEND_API_KEY`
+   - `RESEND_TO_EMAIL`
+   - `TURNSTILE_SECRET_KEY` (untuk testing lokal, bisa gunakan dummy secret key resmi Cloudflare yang selalu lolos: `1x0000000000000000000000000000000AA`)
+2. Jalankan server lokal (`bun run dev`) dan buka halaman form kontak di browser.
+3. Isi **Nama**, **Email** (gunakan email kamu yang aktif untuk mengecek auto-reply), dan **Pesan**, lalu klik kirim.
+4. Verifikasi hasil:
+   - **Email Admin (`RESEND_TO_EMAIL`)** menerima email template `getAdminNotificationHtml`.
+   - **Email Pengirim** menerima email template `getAutoReplyHtml`.
+   - Status pengiriman muncul sebagai **Delivered** di **Resend Dashboard > Emails**.
